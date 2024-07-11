@@ -44,7 +44,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 define( 'PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION', '1.0.0' );
 
 if ( ! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_FILE')) {
-    define('PAYMENT_PIX_FOR_WOOCOMMERCE_FILE', __DIR__ . '/lkn-integration-rede-for-woocommerce.php');
+    define('PAYMENT_PIX_FOR_WOOCOMMERCE_FILE', __DIR__ . '/payment-pix-for-woocommerce.php');
 }
 
 if ( ! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_DIR')) {

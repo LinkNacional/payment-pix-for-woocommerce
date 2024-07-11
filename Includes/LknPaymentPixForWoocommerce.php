@@ -3,6 +3,7 @@
 namespace Lkn\PaymentPixForWoocommerce\Includes;
 
 use Lkn\PaymentPixForWoocommerce\Admin\LknPaymentPixForWoocommerceAdmin;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePix;
 use Lkn\PaymentPixForWoocommerce\PublicView\LknPaymentPixForWoocommercePublic;
 
 /**
@@ -81,9 +82,19 @@ class LknPaymentPixForWoocommerce {
 
 		$this->load_dependencies();
 		$this->set_locale();
-		$this->define_admin_hooks();
-		$this->define_public_hooks();
+		$this->loader->add_action('plugins_loaded', $this, 'define_hook');	
 
+	}
+	
+	public $LknPaymentPixForWoocommercePixClass;
+	
+	public function define_hook(){		
+		if (class_exists('WC_Payment_Gateway')) {
+			$this->LknPaymentPixForWoocommercePixClass = new LknPaymentPixForWoocommercePix();
+			$this->define_admin_hooks();
+			$this->define_public_hooks();
+		}
+		$this->run();
 	}
 
 	/**
@@ -132,13 +143,26 @@ class LknPaymentPixForWoocommerce {
 	 * @access   private
 	 */
 	private function define_admin_hooks() {
+		$this->loader->add_filter('woocommerce_payment_gateways', $this, 'add_gateway');
 
 		$plugin_admin = new LknPaymentPixForWoocommerceAdmin( $this->get_plugin_name(), $this->get_version() );
 
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_styles' );
 		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts' );
-
+		$this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixClass->id, $this->LknPaymentPixForWoocommercePixClass, "process_admin_options");
+		$this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixClass, "showPix");
 	}
+
+	/**
+     * Add the Cielo Payment gateway to the list of available gateways.
+     *
+     * @param array
+     * @param mixed $gateways
+     */
+    public function add_gateway($gateways) {
+		$gateways[] = $this->LknPaymentPixForWoocommercePixClass;
+		return $gateways;
+    }
 
 	/**
 	 * Register all of the hooks related to the public-facing functionality

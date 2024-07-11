@@ -1,0 +1,26 @@
+.LknPaymentPixForWoocommercePixFieldsWrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+#LknPaymentPixForWoocommercePixCodeInput {
+    width: 100%;
+    border-radius: 0.33rem 0 0 0.33rem;
+}
+
+
+#LknPaymentPixForWoocommercePixCodeSpan {
+    display: block !important;
+}
+
+.LknPaymentPixForWoocommercePixCodeDiv {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+#LknPaymentPixForWoocommercePixCodeButton {
+    border-bottom-left-radius: 0;
+    border-top-left-radius: 0;
+}

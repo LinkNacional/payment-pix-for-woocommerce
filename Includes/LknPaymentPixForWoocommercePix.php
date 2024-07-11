@@ -13,10 +13,10 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
     public $debug;
 
     public function __construct() {
-        $this->id = 'lkn_payment_pix_for_woocommerce_pix';
+        $this->id = 'lkn_pix_for_woocommerce';
         $this->title = 'Pix QR Code';
         $this->has_fields = true; 
-        $this->method_title       = esc_attr__( 'Pay with the Pix', 'payment-pix-for-woocommerce' );
+        $this->method_title       = esc_attr__( 'Pay with the Pix QR Code', 'payment-pix-for-woocommerce' );
         $this->method_description = esc_attr__( 'Enables and configures payments with Pix', 'payment-pix-for-woocommerce' );
 
 
@@ -30,86 +30,92 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
         $this->debug = $this->get_option( 'debug' );
     }
 
+    public function showPix($orderWCID){
+        $order = wc_get_order( $orderWCID );
+        if($order->get_payment_method() == 'lkn_pix_for_woocommerce'){            
+            wc_get_template(
+                '/pixForWoocommercePaymentQRCode.php',
+                array(),
+                'woocommerce/payment/',
+                plugin_dir_path( __FILE__ ) . 'templates/'
+            );
+            
+            wp_enqueue_script( 'lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array(), '1.0.0', 'all' );
+            
+            wp_localize_script( 'lkn-woo-payment-pix-js', 'phpVariables', array( 
+                'pixAmount' => $order->get_total(),
+                'pixKeyType' => $this->get_option('pix_key_type'),
+                'pixKey' => $this->get_option('pix_key'),
+                'pixName' => $this->get_option('pix_name'),
+                'pixCity' => $this->get_option('pix_city'),
+            ));
+            
+            wp_enqueue_style( 'lkn-woo-payment-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
+        }        
+    }
+
     public function init_form_fields() {
         $this->form_fields = array(
             'enabled'       => array(
                 'title'   => esc_attr__( 'Enable/Disable', 'payment-pix-for-woocommerce'),
                 'type'    => 'checkbox',
-                'label'   => __('Enables payment with Maxipago Pix', 'payment-pix-for-woocommerce'),
+                'label'   => __('Enables payment with Pix', 'payment-pix-for-woocommerce'),
                 'default' => 'no'
             ),
             'title'         => array(
                 'title'       => esc_attr__('Title', 'payment-pix-for-woocommerce'),
                 'type'        => 'text',
                 'description' => __('This controls the title which the user sees during checkout.', 'payment-pix-for-woocommerce'),
-                'default'     => __('Pay with the Maxipago Pix', 'payment-pix-for-woocommerce'),
+                'default'     => __('Pay with the Pix QR Code', 'payment-pix-for-woocommerce'),
                 'desc_tip'    => true,
-            ),            
-            'maxipago' => array(
+            ),
+            'title_general' => array(
 				'title' => esc_attr__( 'General configuration', 'payment-pix-for-woocommerce' ),
 				'type'  => 'title',
 			),
-            'license' => array(
-                'title' => esc_attr__( 'License', 'payment-pix-for-woocommerce' ),
-                'type' => 'password',
+            'pix_key_type' => array(
+                'title'       => esc_attr__( 'Key Type', 'payment-pix-for-woocommerce' ),
+                'type'        => 'select',
+                'description' => esc_attr__( 'Enter the type of PIX key', 'payment-pix-for-woocommerce' ),
+                'desc_tip'    => true,
+                'class'       => 'wc-enhanced-select',
+                'default'     => esc_attr__( 'test', 'payment-pix-for-woocommerce' ),
+                'options' => array(
+                    'tel'   => esc_attr__( 'Phone', 'payment-pix-for-woocommerce' ),
+                    'cpf'   => esc_attr__( 'CPF', 'payment-pix-for-woocommerce' ),
+                    'cnpj'  => esc_attr__( 'CNPJ', 'payment-pix-for-woocommerce' ),
+                    'email' => esc_attr__( 'Email', 'payment-pix-for-woocommerce' ),
+                ),
+            ),
+            'pix_key' => array(
+                'title' => esc_attr__( 'Pix Key', 'payment-pix-for-woocommerce' ),
+                'type' => 'text',
                 'custom_attributes' => array(
                     'required' => 'required'
                 ),
-                'description' => esc_attr__( 'License for Rede for WooCommerce plugin extensions.', 'payment-pix-for-woocommerce' ),
+                'description' => esc_attr__( 'Enter the PIX key to be used for donations.', 'payment-pix-for-woocommerce' ),
                 'desc_tip' => true,
                 'default' => '',
             ),
-            'environment' => array(
-				'title'       => esc_attr__( 'Reference Number', 'payment-pix-for-woocommerce' ),
-				'type'        => 'select',
-				'description' => esc_attr__( 'Choose the environment', 'payment-pix-for-woocommerce' ),
-				'desc_tip'    => true,
-				'class'       => 'wc-enhanced-select',
-				'default'     => esc_attr__( 'test', 'payment-pix-for-woocommerce' ),
-				'options' => array(
-					'test'       => esc_attr__( 'Tests', 'payment-pix-for-woocommerce' ),
-					'production' => esc_attr__( 'Production', 'payment-pix-for-woocommerce' ),
-				),
-			),
-            'merchant_id'   => array(
-                'title'       => __('Merchant ID', 'payment-pix-for-woocommerce'),
-                'type'        => 'password',
-                'description' => __('Your Maxipago Merchant ID.', 'payment-pix-for-woocommerce'),
-                'default'     => '',
-                'desc_tip'    => true,
-                'required'    => true,
-            ),
-            'merchant_key'  => array(
-                'title'       => __('Merchant Key', 'payment-pix-for-woocommerce'),
-                'type'        => 'password',
-                'description' => __('Your Maxipago Merchant Key.', 'payment-pix-for-woocommerce'),
-                'default'     => '',
-                'desc_tip'    => true,
-                'required'    => true,
-            ),
-            'maxipago_pix' => array(
-				'title' => esc_attr__( 'Pix Settings', 'payment-pix-for-woocommerce' ),
-				'type'  => 'title',
-			),
-            'expiration_type' => array(
-                'title'       => esc_attr__( 'Validity Type', 'payment-pix-for-woocommerce' ),
-                'type'        => 'select',
-                'description' => esc_attr__( 'Choose the pix validity type', 'payment-pix-for-woocommerce' ),
-                'desc_tip'    => true,
-                'class'       => 'wc-enhanced-select',
-                'default'     => 'day',
-                'options'     => array(
-                    'day'    => esc_attr__( 'Day(s)', 'payment-pix-for-woocommerce' ),
-                    'month'  => esc_attr__( 'Month(s)', 'payment-pix-for-woocommerce' ),
+            'pix_name' => array(
+                'title' => esc_attr__( 'Beneficiary Name', 'payment-pix-for-woocommerce' ),
+                'type' => 'text',
+                'custom_attributes' => array(
+                    'required' => 'required'
                 ),
+                'description' => esc_attr__( 'Enter the name of the key beneficiary.', 'payment-pix-for-woocommerce' ),
+                'desc_tip' => true,
+                'default' => '',
             ),
-            'expiration_count' => array(
-                'title'       => esc_attr__( 'Validity Number', 'payment-pix-for-woocommerce' ),
-                'type'        => 'number',
-                'description' => esc_attr__( 'Enter the pix validity number', 'payment-pix-for-woocommerce' ),
-                'desc_tip'    => true,
-                'default'     => '1',
-                'required'    => true,
+            'pix_city' => array(
+                'title' => esc_attr__( 'Beneficiary City', 'payment-pix-for-woocommerce' ),
+                'type' => 'text',
+                'custom_attributes' => array(
+                    'required' => 'required'
+                ),
+                'description' => esc_attr__( 'Enter the city of the key beneficiary.', 'payment-pix-for-woocommerce' ),
+                'desc_tip' => true,
+                'default' => '',
             ),
             'developers' => array(
                 'title' => esc_attr__( 'Developer Settings', 'payment-pix-for-woocommerce' ),
@@ -127,16 +133,14 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
     public function payment_fields() { 
         
         wc_get_template(
-            '/maxipagoPaymentPaymentFields.php',
+            '/pixForWoocommercePaymentFields.php',
             array(),
-            'woocommerce/maxipago/',
+            'woocommerce/pix/',
             plugin_dir_path( __FILE__ ) . 'templates/'
         );
-		wp_enqueue_style( 'woo-maxipago-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknRedeForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
+		wp_enqueue_style( 'woo-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
     }
-
-   
-
+    
     final public function get_logger() {
         if ( class_exists( 'WC_Logger' ) ) {
             return new WC_Logger();
@@ -189,7 +193,5 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
 			$woocommerce->add_error( $title . $message );
 		}
 	}
-
-
 }
 ?>
