@@ -6,7 +6,7 @@ on:
     branches: [ main ]
 
 env:
-  PLUGIN_NAME: rede-for-woocommerce-pro
+  PLUGIN_NAME: payment-pix-for-woocommerce
   PHP_VERSION: "7.4"
 
 jobs:

@@ -13,13 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 </div>
 
 <div class="lknPaymentPixForWoocommercePixCodeDiv">
-    <span class="woocommerce-input-wrapper" id="lknPaymentPixForWoocommercePixCodeSpan">
-        <input 
-            type="text" 
-            class="input-text" 
-            id="lknPaymentPixForWoocommercePixCodeInput"
-            readonly>
-    </span>
+    <input 
+        type="text" 
+        class="input-text" 
+        id="lknPaymentPixForWoocommercePixCodeInput"
+        readonly>
     <button class="button alt wp-element-button" id="lknPaymentPixForWoocommercePixCodeButton">
         <?php esc_attr_e('Copy', 'payment-pix-for-woocommerce') ?>
     </button>

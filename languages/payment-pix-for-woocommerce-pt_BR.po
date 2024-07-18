@@ -1,0 +1,25 @@
+# Payment Gateway Pix for Woocommerce tradução pt_BR
+
+msgid "Enable/Disable"
+msgstr "Ativar/Desativar"
+
+msgid "Enables payment with Pix"
+msgstr "Permite pagamento com Pix"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "This controls the title which the user sees during checkout."
+msgstr "Isso controla o título que o usuário vê durante o checkout."
+
+msgid "Pay with the Pix QR Code"
+msgstr "Pague com o código QR do Pix"
+
+msgid "See logs"
+msgstr "Ver logs"
+
+msgid "PIX key is not configured. Please set the PIX key in the plugin settings."
+msgstr "Chave PIX não está configurada. Por favor, defina a chave PIX nas configurações do plugin."
+
+msgid "Copy"
+msgstr "Copiar"

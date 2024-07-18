@@ -5,8 +5,7 @@
 }
 
 #lknPaymentPixForWoocommercePixCodeInput {
-    width: 100%;
-    height: 100%;
+    width: 20%;
     border-radius: 0.33rem 0 0 0.33rem;
 }
 
@@ -24,4 +23,10 @@
 #lknPaymentPixForWoocommercePixCodeButton {
     border-bottom-left-radius: 0;
     border-top-left-radius: 0;
+}
+
+.LknPixForWoocommercePaymentFields {
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
