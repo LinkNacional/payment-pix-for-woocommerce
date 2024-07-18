@@ -1,7 +1,7 @@
-document.querySelector('#LknPaymentPixForWoocommercePixCodeButton').addEventListener('click', (e) => {
+document.querySelector('#lknPaymentPixForWoocommercePixCodeButton').addEventListener('click', (e) => {
     e.preventDefault();
 
-    const linkInput = document.querySelector('#LknPaymentPixForWoocommercePixCodeInput')
+    const linkInput = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
     linkInput.select()
     navigator.clipboard.writeText(linkInput.value)
 });
@@ -30,26 +30,27 @@ function lknPGPFGGiveWPCrcChecksum(string) {
 }
 
 function lknPGPFGGiveWPPixBuilder(amount = '') {
-    const pixType = phpVariables.pixType
+    const pixType = phpVariables.pixKeyType
     const pixKey = phpVariables.pixKey
     const pixName = phpVariables.pixName
     const pixCity = phpVariables.pixCity
-
+    
     let key
     switch (pixType) {
         case 'tel':
-            key = (pixKey.substr(0, 3) === '+55') ? pixKey : '+55' + pixKey
+            key = (pixKey.substr(0, 3) === '+55') ? pixKey : '+55' + pixKey.replace(/\D/g, '')
             break
         case 'cpf':
-            key = pixKey.replace(/[\u0300-\u036f]/g, '')
+            key = pixKey.replace(/\D/g, '')
             break
         case 'cnpj':
-            key = pixKey.replace(/[\u0300-\u036f]/g, '')
+            key = pixKey.replace(/\D/g, '')
             break
         default:
             key = pixKey
             break
     }
+    console.log(key)
     const keyName = (pixName.length > 25) ? pixName.substr(0, 25).normalize('NFD').replace(/[\u0300-\u036f]/g, '') : pixName.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     const keyCity = (pixCity.length > 15) ? pixCity.substr(0, 15).normalize('NFD').replace(/[\u0300-\u036f]/g, '') : pixCity.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     const keyId = '***'
@@ -83,11 +84,15 @@ function lknPGPFGGiveWPPixBuilder(amount = '') {
     return qr
 }
 
-const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount)
-document.querySelector('#LknPaymentPixForWoocommercePixCodeInput').value = pixCode
-var typeNumber = 0;
-var errorCorrectionLevel = 'L';
-var qr = qrcode(typeNumber, errorCorrectionLevel);
+const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
+document.querySelector('#lknPaymentPixForWoocommercePixCodeInput').value = pixCode;
+
+// Increase the size of the QR Code
+const qr = qrcode(10, 'L'); // Set the typeNumber to 10 for larger size and errorCorrectionLevel to 'L'
 qr.addData(pixCode);
 qr.make();
-document.getElementById('placeHolder').innerHTML = qr.createImgTag();
+
+// Generate the QR Code image
+const qrImage = qr.createImgTag(3); // Set the cellSize to 10 for larger size
+
+document.getElementById('lknPaymentPixForWoocommercePixQRCode').innerHTML = qrImage;

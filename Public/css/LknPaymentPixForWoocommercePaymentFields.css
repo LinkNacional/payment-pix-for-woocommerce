@@ -1,26 +1,27 @@
-.LknPaymentPixForWoocommercePixFieldsWrapper {
+.lknPaymentPixForWoocommercePixFieldsWrapper {
     display: flex;
     justify-content: center;
     margin-top: 20px;
 }
 
-#LknPaymentPixForWoocommercePixCodeInput {
+#lknPaymentPixForWoocommercePixCodeInput {
     width: 100%;
+    height: 100%;
     border-radius: 0.33rem 0 0 0.33rem;
 }
 
 
-#LknPaymentPixForWoocommercePixCodeSpan {
+#lknPaymentPixForWoocommercePixCodeSpan {
     display: block !important;
 }
 
-.LknPaymentPixForWoocommercePixCodeDiv {
+.lknPaymentPixForWoocommercePixCodeDiv {
     display: flex;
     justify-content: center;
     margin-top: 20px;
 }
 
-#LknPaymentPixForWoocommercePixCodeButton {
+#lknPaymentPixForWoocommercePixCodeButton {
     border-bottom-left-radius: 0;
     border-top-left-radius: 0;
 }

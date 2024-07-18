@@ -51,7 +51,20 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
             ));
             
             wp_enqueue_style( 'lkn-woo-payment-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
-        }        
+        }  
+        if ($this->debug === 'yes' && !$order->get_meta('_payment_pix_log_added')) {
+            $this->log->log('info', $this->id, array(
+                'Pix' => array(
+                    'pixAmount' => $order->get_total(),
+                    'pixKeyType' => $this->get_option('pix_key_type'),
+                    'pixKey' => $this->get_option('pix_key'),
+                    'pixName' => $this->get_option('pix_name'),
+                    'pixCity' => $this->get_option('pix_city'),
+                ),
+            ));
+            $order->update_meta_data('_payment_pix_log_added', true);
+            $order->save();
+        }     
     }
 
     public function init_form_fields() {
@@ -100,9 +113,6 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
             'pix_name' => array(
                 'title' => esc_attr__( 'Beneficiary Name', 'payment-pix-for-woocommerce' ),
                 'type' => 'text',
-                'custom_attributes' => array(
-                    'required' => 'required'
-                ),
                 'description' => esc_attr__( 'Enter the name of the key beneficiary.', 'payment-pix-for-woocommerce' ),
                 'desc_tip' => true,
                 'default' => '',
@@ -110,9 +120,6 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
             'pix_city' => array(
                 'title' => esc_attr__( 'Beneficiary City', 'payment-pix-for-woocommerce' ),
                 'type' => 'text',
-                'custom_attributes' => array(
-                    'required' => 'required'
-                ),
                 'description' => esc_attr__( 'Enter the city of the key beneficiary.', 'payment-pix-for-woocommerce' ),
                 'desc_tip' => true,
                 'default' => '',
@@ -122,9 +129,10 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
                 'type'  => 'title',
             ),
             'debug' => array(
-                'title'   => esc_attr__( 'Debug', 'payment-pix-for-woocommerce' ),
-                'type'    => 'checkbox',
-                'label'   => esc_attr__( 'Enable debug logs', 'payment-pix-for-woocommerce' ),
+                'title' => esc_attr__( 'Debug', 'integration-rede-for-woocommerce' ),
+                'type' => 'checkbox',
+                'label' => esc_attr__( 'Enable debug logs.' . ' ', 'integration-rede-for-woocommerce' ) . wp_kses_post( '<a href="' . esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ) . '" target="_blank">'. __('See logs', 'payment-pix-for-woocommerce') .'</a>'),
+                'default' => esc_attr__( 'no', 'integration-rede-for-woocommerce' ),
             )
             
         );
@@ -160,7 +168,9 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
 		if ( $valid) {        
             
 			try {
-                
+                if ($this->get_option('pix_key') == '') {
+                    throw new Exception(__('PIX key is not configured. Please set the PIX key in the plugin settings.', 'payment-pix-for-woocommerce'));
+                }                
             } catch ( Exception $e ) {
 				$this->add_error( $e->getMessage() );
                 $valid = false;
@@ -193,5 +203,9 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
 			$woocommerce->add_error( $title . $message );
 		}
 	}
+
+    public function checkoutScripts(): void {
+        wp_enqueue_script( 'LknPaymentPixForWoocommerceFixInfiniteLoading-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceFixInfiniteLoading.js', array(), '1.0.0', true );
+    }
 }
 ?>

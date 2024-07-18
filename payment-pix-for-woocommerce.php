@@ -45,10 +45,10 @@ if ( ! extension_loaded('ionCube Loader')) {
         unset($_GET['activate']);
     }
 
-    add_action('admin_notices', '__lkn_cielo_api_pro_ioncube_inactive_notice');
+    add_action('admin_notices', 'lknPaymentPixForWoocommercePluginRowMetaIoncubeInactiveNotice');
 }
 
-function __lkn_cielo_api_pro_ioncube_inactive_notice(): void {
+function lknPaymentPixForWoocommercePluginRowMetaIoncubeInactiveNotice(): void {
     $message = '<div id="message" class="error"><p><b>Atenção: </b>Este plugin necessita do <a href="https://www.ioncube.com/loaders.php" target="_blank">IonCube Loader</a> entre em contato com sua hospedagem.</p></div>';
 
     echo $message;

@@ -177,8 +177,29 @@ class LknPaymentPixForWoocommerce {
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
 		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
-
+		$this->loader->add_filter( 'plugin_action_links_' . PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME, $this, 'lknPaymentPixForWoocommercePluginRowMeta',10,2);
 	}
+
+	/**
+     * Plugin row meta links.
+     *
+     * @since
+     *
+     * @param array  $plugin_meta an array of the plugin's metadata
+     * @param string $plugin_file path to the plugin file, relative to the plugins directory
+     *
+     * @return array
+     */
+    public static function lknPaymentPixForWoocommercePluginRowMeta($plugin_meta, $plugin_file) {
+        $new_meta_links['setting'] = sprintf(
+            '<a href="%1$s">%2$s</a>',
+            admin_url('admin.php?page=wc-settings&tab=checkout'),
+            __('Settings', 'lkn-wc-gateway-cielo')
+        );
+
+        return array_merge($plugin_meta, $new_meta_links);
+    }
+
 
 	/**
 	 * Run the loader to execute all of the hooks with WordPress.
