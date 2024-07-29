@@ -1,0 +1,26 @@
+window.jQuery(function ($) {
+    lknPaymentPixForWoocommercePagHiperInput = document.querySelector('#lknPaymentPixForWoocommercePagHiperInput')
+    if (lknPaymentPixForWoocommercePagHiperInput) {
+        lknPaymentPixForWoocommercePagHiperInput.addEventListener('focus', function () {
+            var inputValue = lknPaymentPixForWoocommercePagHiperInput.value;
+            var maskedValue = applyMask(inputValue);
+            lknPaymentPixForWoocommercePagHiperInput.value = maskedValue;
+        });
+
+        lknPaymentPixForWoocommercePagHiperInput.addEventListener('blur', function () {
+            var inputValue = lknPaymentPixForWoocommercePagHiperInput.value;
+            var maskedValue = applyMask(inputValue);
+            lknPaymentPixForWoocommercePagHiperInput.value = maskedValue;
+        });
+
+        function applyMask(value) {
+            if (value.length === 11) {
+                return value.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+            } else if (value.length === 14) {
+                return value.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+            } else {
+                return value;
+            }
+        }
+    }
+})

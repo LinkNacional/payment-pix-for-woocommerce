@@ -145,7 +145,7 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
             'woocommerce/pix/',
             plugin_dir_path( __FILE__ ) . 'templates/'
         );
-		wp_enqueue_style( 'woo-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
+		wp_enqueue_style( 'lknPaymentPixForWoocommercePixCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
     }
     
     final public function get_logger() {

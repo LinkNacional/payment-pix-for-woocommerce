@@ -1,0 +1,13 @@
+.lknPaymentPixForWoocommercePagHiperTitle {
+    text-align: center;
+}
+
+.lknPaymentPixForWoocommercePagHiperInputLabel {
+    display: flex !important;
+    margin: 0 !important;
+}
+
+#lknPaymentPixForWoocommercePagHiperInputIcon {
+    display: flex !important;
+    align-items: center !important;
+}
