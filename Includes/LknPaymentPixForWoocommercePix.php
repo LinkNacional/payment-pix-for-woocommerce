@@ -78,21 +78,20 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
             'title'         => array(
                 'title'       => esc_attr__('Title', 'payment-pix-for-woocommerce'),
                 'type'        => 'text',
-                'description' => __('This controls the title which the user sees during checkout.', 'payment-pix-for-woocommerce'),
+                'description' => __('This field controls the title which the user sees during checkout.', 'payment-pix-for-woocommerce'),
                 'default'     => __('Pay with the Pix QR Code', 'payment-pix-for-woocommerce'),
                 'desc_tip'    => true,
             ),
             'title_general' => array(
-				'title' => esc_attr__( 'General configuration', 'payment-pix-for-woocommerce' ),
+				'title' => esc_attr__( 'General settings', 'payment-pix-for-woocommerce' ),
 				'type'  => 'title',
 			),
             'pix_key_type' => array(
                 'title'       => esc_attr__( 'Key Type', 'payment-pix-for-woocommerce' ),
                 'type'        => 'select',
-                'description' => esc_attr__( 'Enter the type of PIX key', 'payment-pix-for-woocommerce' ),
+                'description' => esc_attr__( 'Select the type of PIX key.', 'payment-pix-for-woocommerce' ),
                 'desc_tip'    => true,
                 'class'       => 'wc-enhanced-select',
-                'default'     => esc_attr__( 'test', 'payment-pix-for-woocommerce' ),
                 'options' => array(
                     'tel'   => esc_attr__( 'Phone', 'payment-pix-for-woocommerce' ),
                     'cpf'   => esc_attr__( 'CPF', 'payment-pix-for-woocommerce' ),
@@ -129,10 +128,10 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
                 'type'  => 'title',
             ),
             'debug' => array(
-                'title' => esc_attr__( 'Debug', 'integration-rede-for-woocommerce' ),
+                'title' => esc_attr__( 'Debug', 'payment-pix-for-woocommerce' ),
                 'type' => 'checkbox',
-                'label' => esc_attr__( 'Enable debug logs.' . ' ', 'integration-rede-for-woocommerce' ) . wp_kses_post( '<a href="' . esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ) . '" target="_blank">'. __('See logs', 'payment-pix-for-woocommerce') .'</a>'),
-                'default' => esc_attr__( 'no', 'integration-rede-for-woocommerce' ),
+                'label' => esc_attr__( 'Enable debug logs.', 'payment-pix-for-woocommerce' ) . ' ' . wp_kses_post( '<a href="' . esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ) . '" target="_blank">'. __('See logs', 'payment-pix-for-woocommerce') .'</a>'),
+                'default' =>  'no',
             )
             
         );

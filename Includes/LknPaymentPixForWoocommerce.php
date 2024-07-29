@@ -177,6 +177,7 @@ class LknPaymentPixForWoocommerce {
 
 		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_styles' );
 		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'enqueue_scripts' );
+		$this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixClass, 'checkoutScripts');
 		$this->loader->add_filter( 'plugin_action_links_' . PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME, $this, 'lknPaymentPixForWoocommercePluginRowMeta',10,2);
 
 		$this->loader->add_action('before_woocommerce_init', $this, 'wcEditorBlocksActive');		

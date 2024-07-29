@@ -23,3 +23,75 @@ msgstr ""
 
 msgid "Copy"
 msgstr ""
+
+msgid "Enable and configure Pix payments"
+msgstr ""
+
+msgid "General setting"
+msgstr ""
+
+msgid "Key type"
+msgstr ""
+
+msgid "Pay for your purchase with pix using Pix QR Code"
+msgstr ""
+
+msgid "Pix key"
+msgstr ""
+
+msgid "Beneficiary name"
+msgstr ""
+
+msgid "Beneficiary city"
+msgstr ""
+
+msgid "Developer settings"
+msgstr ""
+
+msgid "Debug"
+msgstr ""
+
+msgid "Enable debug logs."
+msgstr ""
+
+msgid "This field controls the title that the user sees during checkout."
+msgstr ""
+
+msgid "Enter the type of Pix key"
+msgstr ""
+
+msgid "Phone"
+msgstr ""
+
+msgid "CPF"
+msgstr ""
+
+msgid "CNPJ"
+msgstr ""
+
+msgid "Email"
+msgstr ""
+
+msgid "Enter the Pix key to be used for donations."
+msgstr ""
+
+msgid "Enter the beneficiary name for the key."
+msgstr ""
+
+msgid "Enter the beneficiary city for the key."
+msgstr ""
+
+msgid "This field controls the title which the user sees during checkout."
+msgstr ""
+
+msgid "Enter the type of PIX key."
+msgstr ""
+
+msgid "Enter the PIX key to be used for donations."
+msgstr ""
+
+msgid "Enter the name of the key beneficiary."
+msgstr ""
+
+msgid "Enter the city of the key beneficiary."
+msgstr ""

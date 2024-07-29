@@ -23,3 +23,57 @@ msgstr "Chave PIX não está configurada. Por favor, defina a chave PIX nas conf
 
 msgid "Copy"
 msgstr "Copiar"
+
+msgid "General settings"
+msgstr "Configurações gerais"
+
+msgid "Pay for your purchase with pix using Pix QR Code"
+msgstr "Pague sua compra com Pix utilizando o código QR do Pix"
+
+msgid "Enables and configures payments with Pix"
+msgstr "Habilita e configura pagamentos com Pix"
+
+msgid "Key Type"
+msgstr "Tipo de Chave"
+
+msgid "Tipo de Chave"
+msgstr "Tipo de Chave"
+
+msgid "Pix Key"
+msgstr "Chave Pix"
+
+msgid "Beneficiary Name"
+msgstr "Nome do Beneficiário"
+
+msgid "Beneficiary City"
+msgstr "Cidade do Beneficiário"
+
+msgid "Developer Settings"
+msgstr "Configurações do Desenvolvedor"
+
+msgid "Debug"
+msgstr "Depuração"
+
+msgid "Enable debug logs."
+msgstr "Habilitar registros de depuração."
+
+msgid "Phone"
+msgstr "Telefone"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "This field controls the title which the user sees during checkout."
+msgstr "Este campo controla o título que o usuário vê durante o checkout."
+
+msgid "Select the type of PIX key."
+msgstr "Selecione o tipo de chave PIX."
+
+msgid "Enter the PIX key to be used for donations."
+msgstr "Digite a chave PIX para ser usada para doações."
+
+msgid "Enter the name of the key beneficiary."
+msgstr "Digite o nome do beneficiário da chave."
+
+msgid "Enter the city of the key beneficiary."
+msgstr "Digite a cidade do beneficiário da chave."
