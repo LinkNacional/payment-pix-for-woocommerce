@@ -1,10 +1,13 @@
-document.querySelector('#lknPaymentPixForWoocommercePixCodeButton').addEventListener('click', (e) => {
-    e.preventDefault();
+lknPaymentPixForWoocommercePixCodeButton = document.querySelector('#lknPaymentPixForWoocommercePixCodeButton')
+if(lknPaymentPixForWoocommercePixCodeButton){
+    lknPaymentPixForWoocommercePixCodeButton.addEventListener('click', function (e) {
+        e.preventDefault();
 
-    const linkInput = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
-    linkInput.select()
-    navigator.clipboard.writeText(linkInput.value)
-});
+        const linkInput = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
+        linkInput.select()
+        navigator.clipboard.writeText(linkInput.value)
+    });
+}
 
 function lknPGPFGGiveWPCrcChecksum(string) {
     let crc = 0xFFFF

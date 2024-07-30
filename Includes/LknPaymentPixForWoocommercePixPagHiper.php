@@ -32,25 +32,21 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
 
     public function showPix($orderWCID){
         $order = wc_get_order( $orderWCID );
-        if($order->get_payment_method() == 'lkn_pix_for_woocommerce'){            
+
+        if($order->get_payment_method() == 'lkn_pix_for_woocommerce_paghiper'){   
             wc_get_template(
-                '/pixForWoocommercePaymentQRCode.php',
-                array(),
+                '/pixForWoocommercePaymentQRCodePixPagHiper.php',
+                array(
+                    'pixCodeBase64' => $order->get_meta('_pix_qrcode_base64'),
+                    'pixCodeImageUrl' => $order->get_meta('_pix_qrcode_image_url'),
+                    'pixCodeEmv' => $order->get_meta('_pix_qrcode_emv')
+                ),
                 'woocommerce/payment/',
                 plugin_dir_path( __FILE__ ) . 'templates/'
             );
             
-            wp_enqueue_script( 'lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array(), '1.0.0', 'all' );
-            
-            wp_localize_script( 'lkn-woo-payment-pix-js', 'phpVariables', array( 
-                'pixAmount' => $order->get_total(),
-                'pixKeyType' => $this->get_option('pix_key_type'),
-                'pixKey' => $this->get_option('pix_key'),
-                'pixName' => $this->get_option('pix_name'),
-                'pixCity' => $this->get_option('pix_city'),
-            ));
-            
-            wp_enqueue_style( 'lkn-woo-payment-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
+            wp_enqueue_script( 'lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixPagHiper.js', array(), '1.0.0', 'all' );
+            wp_enqueue_style( 'lkn-woo-payment-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixPagHiper.css', array(), '1.0.0', 'all' );
         }
     }
 
@@ -158,22 +154,27 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                     "payer_cpf_cnpj" => $cpf,
                     "days_due_date" => $this->get_option('pix_key_type'),
                     "notification_url" => "",
-                    "items" => array(
-                        array(
-                            "item_id" => "1",
-                            "description" => "Teste",
-                            "quantity" => 1,
-                            "price_cents" => "300"
-                        )
-                    )
+                    "items" => array()
                 );
 
+                // Adicione os itens da ordem ao array de itens
+                foreach ($order->get_items() as $item) {                    
+                    $product = $item->get_product();
+                    $data['items'][] = array(
+                        "item_id" => $product->get_id(),
+                        "description" => $product->get_name(),
+                        "quantity" => $item->get_quantity(),
+                        "price_cents" => $product->get_price() * 100
+                    );
+                }
+
+                
                 $url = "https://pix.paghiper.com/invoice/create/";
 
                 $response = wp_remote_post( $url, array(
                     'method' => 'POST',
                     'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
-                    'body' => json_encode($data),
+                    'body' => json_encode($data)
                     )
                 );
                 
@@ -182,31 +183,31 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                     $error_message = $response->get_error_message();
                 } else {
                     $bodyResponse = json_decode(wp_remote_retrieve_body( $response ))->pix_create_request;
-                    throw new Exception($this->get_option('debug'));
                     if ($this->get_option('debug') === 'yes') { //TODO corrigir log
                         $this->log->log('info', $this->id, array(
                             'response' => array(
-                                'image_url' => $bodyResponse->qrcode_image_url,
-                                'qrcode_base64' => $bodyResponse->qrcode_base64,
+                                'image_url' => $bodyResponse->pix_code->qrcode_image_url,
+                                'qrcode_base64' => $bodyResponse->pix_code->qrcode_base64,
+                                'qrcode_emv' => $bodyResponse->pix_code->qrcode_emv,
                                 'transaction_id' => $bodyResponse->transaction_id,
                                 'result' => $bodyResponse->result,
-                                'response_message' => $bodyResponse->response_message,
+                                'response_message' => $bodyResponse->response_message
                             ),
                             'request' => array(
                                 'url' => $url,
-                                'data' => $data,
+                                'data' => $data
                             ),
                         ));
                     }
                     if($bodyResponse->result == 'success'){
-                        $order->update_meta_data('_pix_qrcode_image_url', $bodyResponse->qrcode_image_url);
-                        $order->update_meta_data('_pix_qrcode_base64', $bodyResponse->qrcode_base64);
+                        $order->update_meta_data('_pix_qrcode_image_url', $bodyResponse->pix_code->qrcode_image_url);
+                        $order->update_meta_data('_pix_qrcode_base64', $bodyResponse->pix_code->qrcode_base64);
+                        $order->update_meta_data('_pix_qrcode_emv', $bodyResponse->pix_code->emv);
                         $order->update_meta_data('_pix_transaction_id', $bodyResponse->transaction_id);
                         $order->save();
-                    }else{                        
-                        throw new Exception($bodyResponse->response_message);                        
+                    }else{
+                        throw new Exception($bodyResponse->response_message);
                     }
-                    throw new Exception(json_encode($bodyResponse->result));
                 }
             } catch ( Exception $e ) {
 				$this->add_error( $e->getMessage() );
@@ -217,12 +218,12 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
 		if ( $valid ) {
             return array(
                 'result'   => 'success',
-                'redirect' => $this->get_return_url( $order ),
+                'redirect' => $this->get_return_url( $order )
             );
 		} else {
             return array(
                 'result'   => 'fail',
-                'redirect' => '',
+                'redirect' => ''
             );
 		}
         
