@@ -79,6 +79,16 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                 'desc_tip' => true,
                 'default' => '',
             ),
+            'api_token' => array(
+                'title' => esc_attr__( 'PagHiper API Token', 'payment-pix-for-woocommerce' ),
+                'type' => 'password',
+                'custom_attributes' => array(
+                    'required' => 'required'
+                ),
+                'description' => esc_attr__( 'Enter your PagHiper API token.', 'payment-pix-for-woocommerce' ),
+                'desc_tip' => true,
+                'default' => '',
+            ),
             'pix_key_type' => array(
                 'title'       => esc_attr__( 'Pix validity in days', 'payment-pix-for-woocommerce' ),
                 'type'        => 'number',
@@ -145,7 +155,6 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                 $email = $order->get_billing_email();
                 $tel = $order->get_billing_phone();
                 
-                /* $order->update_meta_data( '_wc_maxipago_transaction_return_message', $xml_decode['processorMessage'] ) */
                 $data = array(
                     "apiKey" => $this->get_option('api_key'),
                     "order_id" => $order->get_id(),
@@ -153,7 +162,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                     "payer_name" => $order->get_billing_first_name() . ' ' . $order->get_billing_last_name(),
                     "payer_cpf_cnpj" => $cpf,
                     "days_due_date" => $this->get_option('pix_key_type'),
-                    "notification_url" => "",
+                    "notification_url" => home_url('/wp-json/pixPagHiper/verifyPix'),
                     "items" => array()
                 );
 
@@ -184,7 +193,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                     throw new Exception($error_message);
                 } else {
                     $bodyResponse = json_decode(wp_remote_retrieve_body( $response ))->pix_create_request;
-                    if ($this->get_option('debug') === 'yes') { //TODO corrigir log
+                    if ($this->get_option('debug') === 'yes') {
                         $this->log->log('info', $this->id, array(
                             'response' => array(
                                 'image_url' => $bodyResponse->pix_code->qrcode_image_url,

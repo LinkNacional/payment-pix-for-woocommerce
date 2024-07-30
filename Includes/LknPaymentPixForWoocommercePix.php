@@ -52,7 +52,7 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
             
             wp_enqueue_style( 'lkn-woo-payment-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
         }  
-        if ($this->debug === 'yes' && !$order->get_meta('_payment_pix_log_added')) {
+        if ($this->get_option('debug') === 'yes' && !$order->get_meta('_payment_pix_log_added')) {
             $this->log->log('info', $this->id, array(
                 'Pix' => array(
                     'pixAmount' => $order->get_total(),

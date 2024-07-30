@@ -5,6 +5,7 @@ namespace Lkn\PaymentPixForWoocommerce\Includes;
 use Lkn\PaymentPixForWoocommerce\Admin\LknPaymentPixForWoocommerceAdmin;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePix;
 use Lkn\PaymentPixForWoocommerce\PublicView\LknPaymentPixForWoocommercePublic;
+use WC_Order;
 
 /**
  * The file that defines the core plugin class
@@ -88,11 +89,13 @@ class LknPaymentPixForWoocommerce {
 	
 	public $LknPaymentPixForWoocommercePixClass;
 	public $LknPaymentPixForWoocommercePixPagHiperClass;
+	public $LknPaymentPixForWoocommercePixPagHiperEndpointClass;
 	
 	public function define_hook(){		
 		if (class_exists('WC_Payment_Gateway')) {
 			$this->LknPaymentPixForWoocommercePixClass = new LknPaymentPixForWoocommercePix();
 			$this->LknPaymentPixForWoocommercePixPagHiperClass = new LknPaymentPixForWoocommercePixPagHiper();
+			$this->LknPaymentPixForWoocommercePixPagHiperEndpointClass = new LknPaymentPixForWoocommercePixPagHiperEndpoint();
 			$this->define_admin_hooks();
 			$this->define_public_hooks();
 		}
@@ -186,6 +189,7 @@ class LknPaymentPixForWoocommerce {
 		$this->loader->add_action( 'wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixClass, 'checkoutScripts');
 		$this->loader->add_action( 'wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixPagHiperClass, 'checkoutScripts');
 		$this->loader->add_filter( 'plugin_action_links_' . PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME, $this, 'lknPaymentPixForWoocommercePluginRowMeta',10,2);
+		$this->loader->add_filter( 'rest_api_init', $this->LknPaymentPixForWoocommercePixPagHiperEndpointClass, 'registerVerifyPixEndPoint');
 
 		$this->loader->add_action( 'before_woocommerce_init', $this, 'wcEditorBlocksActive');		
 		$this->loader->add_action( 'woocommerce_blocks_payment_method_type_registration', $this, 'wcEditorBlocksAddPaymentMethod' );
