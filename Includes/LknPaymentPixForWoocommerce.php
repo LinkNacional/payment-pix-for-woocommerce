@@ -205,6 +205,7 @@ class LknPaymentPixForWoocommerce {
 		}	
 		
 		$payment_method_registry->register( new LknPaymentPixForWoocommercePixBlocks );
+		$payment_method_registry->register( new LknPaymentPixForWoocommercePixPagHiperBlocks );
 	}
 
 	/**

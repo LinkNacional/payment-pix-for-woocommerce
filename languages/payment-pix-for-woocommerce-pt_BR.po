@@ -77,3 +77,12 @@ msgstr "Digite o nome do beneficiário da chave."
 
 msgid "Enter the city of the key beneficiary."
 msgstr "Digite a cidade do beneficiário da chave."
+
+msgid "Please enter a valid CPF or CNPJ."
+msgstr "Por favor, insira um CPF ou CNPJ válido."
+
+msgid "API key is not configured. Please set the API key in the plugin settings."
+msgstr "A chave da API não está configurada. Por favor, defina a chave da API nas configurações do plugin."
+
+msgid "Pay for your purchase with pix using Pix PagHiper"
+msgstr "Pague sua compra com Pix usando o Pix PagHiper"

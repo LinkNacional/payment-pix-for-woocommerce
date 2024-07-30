@@ -95,3 +95,12 @@ msgstr ""
 
 msgid "Enter the city of the key beneficiary."
 msgstr ""
+
+msgid "Please enter a valid CPF or CNPJ."
+msgstr ""
+
+msgid "API key is not configured. Please set the API key in the plugin settings."
+msgstr ""
+
+msgid "Pay for your purchase with pix using Pix PagHiper"
+msgstr ""
