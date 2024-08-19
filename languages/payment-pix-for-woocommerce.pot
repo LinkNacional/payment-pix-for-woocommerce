@@ -104,3 +104,21 @@ msgstr ""
 
 msgid "Pay for your purchase with pix using Pix PagHiper"
 msgstr ""
+
+msgid "PagHiper API Key"
+msgstr ""
+
+msgid "Enter your PagHiper API key."
+msgstr ""
+
+msgid "PagHiper API Token"
+msgstr ""
+
+msgid "Enter your PagHiper API Token."
+msgstr ""
+
+msgid "Pix validity in days"
+msgstr ""
+
+msgid "Enter the validity of the pix in days. By default, the validity lasts until the end of the day."
+msgstr ""

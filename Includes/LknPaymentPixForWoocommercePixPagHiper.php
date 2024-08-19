@@ -183,7 +183,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                 $response = wp_remote_post( $url, array(
                     'method' => 'POST',
                     'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
-                    'body' => json_encode($data)
+                    'body' => wp_json_encode($data)
                     )
                 );
                 

@@ -86,3 +86,21 @@ msgstr "A chave da API não está configurada. Por favor, defina a chave da API 
 
 msgid "Pay for your purchase with pix using Pix PagHiper"
 msgstr "Pague sua compra com Pix usando o Pix PagHiper"
+
+msgid "PagHiper API Key"
+msgstr "Chave da API PagHiper"
+
+msgid "Enter your PagHiper API key."
+msgstr "Digite sua chave da API PagHiper."
+
+msgid "PagHiper API Token"
+msgstr "Token da API PagHiper"
+
+msgid "Enter your PagHiper API Token."
+msgstr "Digite seu token da API PagHiper."
+
+msgid "Pix validity in days"
+msgstr "Validade do Pix em dias"
+
+msgid "Enter the validity of the pix in days. By default, the validity lasts until the end of the day."
+msgstr "Digite a validade do Pix em dias. Por padrão, a validade dura até o final do dia."
