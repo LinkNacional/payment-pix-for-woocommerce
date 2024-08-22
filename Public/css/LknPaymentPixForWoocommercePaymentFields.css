@@ -1,0 +1,38 @@
+.lknPaymentPixForWoocommercePixFieldsWrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+#lknPaymentPixForWoocommercePixCodeInput {
+    width: 20%;
+    border-radius: 0.33rem 0 0 0.33rem;
+}
+
+
+#lknPaymentPixForWoocommercePixCodeSpan {
+    display: block !important;
+}
+
+.lknPaymentPixForWoocommercePixCodeDiv {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+#lknPaymentPixForWoocommercePixCodeButton {
+    border-bottom-left-radius: 0;
+    border-top-left-radius: 0;
+}
+
+.lknPaymentPixForWoocommercePaymentFields {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.LknPixForWoocommercePaymentFields {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
