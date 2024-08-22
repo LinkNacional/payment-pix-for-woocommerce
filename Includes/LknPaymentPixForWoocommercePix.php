@@ -93,10 +93,11 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
                 'desc_tip'    => true,
                 'class'       => 'wc-enhanced-select',
                 'options' => array(
-                    'tel'   => esc_attr__( 'Phone', 'payment-pix-for-woocommerce' ),
-                    'cpf'   => esc_attr__( 'CPF', 'payment-pix-for-woocommerce' ),
-                    'cnpj'  => esc_attr__( 'CNPJ', 'payment-pix-for-woocommerce' ),
-                    'email' => esc_attr__( 'Email', 'payment-pix-for-woocommerce' ),
+                    'tel'       => esc_attr__( 'Phone', 'payment-pix-for-woocommerce' ),
+                    'cpf'       => esc_attr__( 'CPF', 'payment-pix-for-woocommerce' ),
+                    'cnpj'      => esc_attr__( 'CNPJ', 'payment-pix-for-woocommerce' ),
+                    'email'     => esc_attr__( 'Email', 'payment-pix-for-woocommerce' ),
+                    'randomKey' => esc_attr__( 'Random key', 'payment-pix-for-woocommerce' ),
                 ),
             ),
             'pix_key' => array(
@@ -122,10 +123,6 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
                 'description' => esc_attr__( 'Enter the city of the key beneficiary.', 'payment-pix-for-woocommerce' ),
                 'desc_tip' => true,
                 'default' => '',
-            ),
-            'developers' => array(
-                'title' => esc_attr__( 'Developer Settings', 'payment-pix-for-woocommerce' ),
-                'type'  => 'title',
             ),
             'debug' => array(
                 'title' => esc_attr__( 'Debug', 'payment-pix-for-woocommerce' ),

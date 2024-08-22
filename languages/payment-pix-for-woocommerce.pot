@@ -45,9 +45,6 @@ msgstr ""
 msgid "Beneficiary city"
 msgstr ""
 
-msgid "Developer settings"
-msgstr ""
-
 msgid "Debug"
 msgstr ""
 
@@ -121,4 +118,10 @@ msgid "Pix validity in days"
 msgstr ""
 
 msgid "Enter the validity of the pix in days. By default, the validity lasts until the end of the day."
+msgstr ""
+
+msgid "Random key"
+msgstr ""
+
+msgid "Pay with the Pix PagHiper"
 msgstr ""

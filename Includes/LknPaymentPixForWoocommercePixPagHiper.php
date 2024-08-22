@@ -14,10 +14,10 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
 
     public function __construct() {
         $this->id = 'lkn_pix_for_woocommerce_paghiper';
-        $this->title = 'Pix PagHiper';
+        $this->title = 'Pix PagHiper';        
         $this->has_fields = true; 
         $this->method_title       = esc_attr__( 'Pay with the Pix PagHiper', 'payment-pix-for-woocommerce' );
-        $this->method_description = esc_attr__( 'Enables and configures payments with Pix PagHiper', 'payment-pix-for-woocommerce' );
+        $this->method_description = esc_attr__( 'Enable automatic payment confirmation through a PagHiper account', 'payment-pix-for-woocommerce' );
 
 
         // Define os campos de configuração do método de pagamento
@@ -100,9 +100,18 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                     'step' => '1',
                 ),
             ),
-            'developers' => array(
-                'title' => esc_attr__( 'Developer Settings', 'payment-pix-for-woocommerce' ),
-                'type'  => 'title',
+            'pix_min_value' => array(
+                'title'       => esc_attr__( 'Minimum value to generate Pix', 'payment-pix-for-woocommerce' ),
+                'type'        => 'number',
+                'description' => esc_attr__( 'Enter the minimum purchase value to generate the pix', 'payment-pix-for-woocommerce' ),
+                'default'        => 3,
+                'desc_tip'    => true,
+                'custom_attributes' => array(
+                    'min'  => '3',
+                    'max'  => '3',
+                    'step' => '1',
+                    'readonly' => 'readonly',
+                ),
             ),
             'debug' => array(
                 'title' => esc_attr__( 'Debug', 'payment-pix-for-woocommerce' ),
@@ -163,6 +172,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                     "payer_cpf_cnpj" => $cpf,
                     "days_due_date" => $this->get_option('pix_key_type'),
                     "notification_url" => home_url('/wp-json/pixPagHiper/verifyPix'),
+                    'partners_id' => '14P9ZE4C',
                     "items" => array()
                 );
 

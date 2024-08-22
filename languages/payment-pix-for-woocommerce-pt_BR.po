@@ -48,9 +48,6 @@ msgstr "Nome do Beneficiário"
 msgid "Beneficiary City"
 msgstr "Cidade do Beneficiário"
 
-msgid "Developer Settings"
-msgstr "Configurações do Desenvolvedor"
-
 msgid "Debug"
 msgstr "Depuração"
 
@@ -104,3 +101,18 @@ msgstr "Validade do Pix em dias"
 
 msgid "Enter the validity of the pix in days. By default, the validity lasts until the end of the day."
 msgstr "Digite a validade do Pix em dias. Por padrão, a validade dura até o final do dia."
+
+msgid "Random key"
+msgstr "Chave aleatória"
+
+msgid "Pay with the Pix PagHiper"
+msgstr "Pague com o Pix PagHiper"
+
+msgid "Enable automatic payment confirmation through a PagHiper account"
+msgstr "Habilitar o recebimento com confirmação de pagamento automática através de uma conta PagHiper"
+
+msgid "Minimum value to generate Pix"
+msgstr "Valor mínimo para gerar Pix"
+
+msgid "Enter the minimum purchase value to generate the pix"
+msgstr "Digite o valor mínimo da compra para gerar o pix"
