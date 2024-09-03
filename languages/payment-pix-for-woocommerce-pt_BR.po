@@ -116,3 +116,12 @@ msgstr "Valor mínimo para gerar Pix"
 
 msgid "Enter the minimum purchase value to generate the pix"
 msgstr "Digite o valor mínimo da compra para gerar o pix"
+
+msgid "Hide Pix after payment"
+msgstr "Ocultar Pix após pagamento"
+
+msgid "Hide Pix QRCode for logged in customers with processing or completed order"
+msgstr "Ocultar QRCode Pix para clientes logado com pedido processando ou concluido"
+
+msgid "Enable this option to hide the Pix QR Code in my customer account that is processing or completed."
+msgstr "Ative esta opção para ocultar o QR Code do Pix no minha conta do cliente que estiver com pedido processando ou concluído."

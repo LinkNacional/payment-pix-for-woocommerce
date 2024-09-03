@@ -34,6 +34,9 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
         $order = wc_get_order( $orderWCID );
 
         if($order->get_payment_method() == 'lkn_pix_for_woocommerce_paghiper'){   
+            if((($order->get_status() == 'processing' || $order->get_status() == 'completed') && $this->get_option('hidde_paid_pix') === 'yes')){
+                return;
+            }            
             wc_get_template(
                 '/pixForWoocommercePaymentQRCodePixPagHiper.php',
                 array(
@@ -112,6 +115,14 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                     'step' => '1',
                     'readonly' => 'readonly',
                 ),
+            ),
+            'hidde_paid_pix' => array(
+                'title' => esc_attr__( 'Hide Pix after payment', 'payment-pix-for-woocommerce' ),
+                'label' => esc_attr__( 'Hide Pix QRCode for logged in customers with processing or completed order', 'payment-pix-for-woocommerce' ),
+                'type' => 'checkbox',
+                'desc_tip'    => true,
+                'description' => esc_attr__( 'Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'payment-pix-for-woocommerce' ),
+                'default' =>  'no',
             ),
             'debug' => array(
                 'title' => esc_attr__( 'Debug', 'payment-pix-for-woocommerce' ),

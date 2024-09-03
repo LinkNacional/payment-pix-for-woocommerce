@@ -125,3 +125,12 @@ msgstr ""
 
 msgid "Pay with the Pix PagHiper"
 msgstr ""
+
+msgid "Hide Pix after payment"
+msgstr ""
+
+msgid "Hide Pix QRCode for logged in customers with processing or completed order"
+msgstr ""
+
+msgid "Enable this option to hide the Pix QR Code in my customer account that is processing or completed."
+msgstr ""
