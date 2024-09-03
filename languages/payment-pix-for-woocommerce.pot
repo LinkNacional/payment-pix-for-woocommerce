@@ -134,3 +134,6 @@ msgstr ""
 
 msgid "Enable this option to hide the Pix QR Code in my customer account that is processing or completed."
 msgstr ""
+
+msgid "Download QR Code"
+msgstr ""

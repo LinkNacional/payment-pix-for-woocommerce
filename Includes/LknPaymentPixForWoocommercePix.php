@@ -135,14 +135,32 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
                 'description' => esc_attr__( 'Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'payment-pix-for-woocommerce' ),
                 'default' =>  'no',
             ),
+            'title_additional_resources' => array(
+				'title' => esc_attr__( 'Recursos adicionais', 'payment-pix-for-woocommerce' ),
+				'type'  => 'title',
+			),
             'debug' => array(
                 'title' => esc_attr__( 'Debug', 'payment-pix-for-woocommerce' ),
                 'type' => 'checkbox',
                 'label' => esc_attr__( 'Enable debug logs.', 'payment-pix-for-woocommerce' ) . ' ' . wp_kses_post( '<a href="' . esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ) . '" target="_blank">'. __('See logs', 'payment-pix-for-woocommerce') .'</a>'),
                 'default' =>  'no',
+            ),
+            'pix_qr_code' => array(
+                'title' => esc_attr__( 'QR Code', 'payment-pix-for-woocommerce' ),
+                'type' => 'hidden',
+                'id' => 'lknPaymentPixForWoocommercePixQRCode',
+                'description' => esc_attr__( 'O QRCode só será válido se a chave foi definida em uma instituição financeira (Banco).', 'payment-pix-for-woocommerce' ),
+                'desc_tip' => true,
+                'default' => '',
             )
-            
         );
+
+        wp_enqueue_script( 'lkn-woo-payment-pix-qrcode-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceQRCode.js', array(), '1.0.0', 'all' );
+        wp_enqueue_script( 'lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array(), '1.0.0', 'all' );
+            
+        wp_localize_script( 'lkn-woo-payment-pix-js', 'phpVariables', array( 
+            'downloadQRCodeText' => __( 'Download QR Code', 'payment-pix-for-woocommerce' ),
+        ));
     }
 
     public function payment_fields() { 

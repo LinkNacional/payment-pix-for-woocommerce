@@ -125,3 +125,6 @@ msgstr "Ocultar QRCode Pix para clientes logado com pedido processando ou conclu
 
 msgid "Enable this option to hide the Pix QR Code in my customer account that is processing or completed."
 msgstr "Ative esta opção para ocultar o QR Code do Pix no minha conta do cliente que estiver com pedido processando ou concluído."
+
+msgid "Download QR Code"
+msgstr "Baixar QR Code"
