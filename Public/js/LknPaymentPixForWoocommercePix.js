@@ -33,11 +33,16 @@ function lknPGPFGGiveWPCrcChecksum(string) {
 }
 
 if(document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code')){
-    phpVariables.pixKeyType = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_key_type').value
-    phpVariables.pixKey = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_key').value
-    phpVariables.pixName = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_name').value
-    phpVariables.pixCity = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_city').value
-    phpVariables.pixAmount = ''
+    let keyTypeElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_key_type');
+    let keyElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_key');
+    let nameElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_name');
+    let cityElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_city');
+
+    phpVariables.pixKeyType = keyTypeElement && keyTypeElement.value;
+    phpVariables.pixKey = keyElement && keyElement.value;
+    phpVariables.pixName = nameElement && nameElement.value;
+    phpVariables.pixCity = cityElement && cityElement.value;
+    phpVariables.pixAmount = '';
 }
 
 function lknPGPFGGiveWPPixBuilder(amount = '') {
@@ -94,44 +99,61 @@ function lknPGPFGGiveWPPixBuilder(amount = '') {
     return qr
 }
 
-const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
-pixCodeInput  = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
-if(pixCodeInput){
-    pixCodeInput.value = pixCode;
-}
-
-// Increase the size of the QR Code
-const qr = qrcode(10, 'L'); // Set the typeNumber to 10 for larger size and errorCorrectionLevel to 'L'
-qr.addData(pixCode);
-qr.make();
-
-// Generate the QR Code image
-const qrImage = qr.createImgTag(3); // Set the cellSize to 10 for larger size
 
 divPixQRCode = document.querySelector('#lknPaymentPixForWoocommercePixQRCode')
 if(divPixQRCode){
+    console.log('divPixQRCode', divPixQRCode)
+
+    const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
+    pixCodeInput  = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
+    if(pixCodeInput){
+        pixCodeInput.value = pixCode;
+    }
+    
+    // Increase the size of the QR Code
+    const qr = qrcode(10, 'L'); // Set the typeNumber to 10 for larger size and errorCorrectionLevel to 'L'
+    qr.addData(pixCode);
+    qr.make();
+    
+    // Generate the QR Code image
+    const qrImage = qr.createImgTag(3); // Set the cellSize to 10 for larger size
     divPixQRCode.innerHTML = qrImage;
 }else{
-    pixQRCodeInput = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code');
-    if(pixQRCodeInput){
-        divPixQRCode = pixQRCodeInput.parentNode
 
-        pixQRCodeInput.parentNode.innerHTML = qrImage;
-
-        parser = new DOMParser();
-        qrCodeImage = qr.createImgTag(8);
-        img = parser.parseFromString(qrCodeImage, 'text/html').querySelector('img');
-
-        aDownloadQRCode = document.createElement('a');
-        aDownloadQRCode.href = img.src;
-        aDownloadQRCode.download = 'QRCode.png';
-        aDownloadQRCode.textContent = phpVariables.downloadQRCodeText;
-
-        divPixQRCode.appendChild(aDownloadQRCode);
-        divPixQRCode.style.width = 'fit-content';
-        divPixQRCode.style.display = 'flex';
-        divPixQRCode.style.flexDirection = 'column';
-        divPixQRCode.style.alignItems = 'center';
-        divPixQRCode.style.gap = '10px';
+    pixCodeInput  = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
+    if(pixCodeInput){
+        const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
+        pixCodeInput.value = pixCode;
+        // Increase the size of the QR Code
+        const qr = qrcode(10, 'L'); // Set the typeNumber to 10 for larger size and errorCorrectionLevel to 'L'
+        qr.addData(pixCode);
+        qr.make();
+        
+        // Generate the QR Code image
+        const qrImage = qr.createImgTag(3); // Set the cellSize to 10 for larger size
+        
+        pixQRCodeInput = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code');
+        if(pixQRCodeInput){
+            divPixQRCode = pixQRCodeInput.parentNode
+        
+            pixQRCodeInput.parentNode.innerHTML = qrImage;
+        
+            parser = new DOMParser();
+            qrCodeImage = qr.createImgTag(8);
+            img = parser.parseFromString(qrCodeImage, 'text/html').querySelector('img');
+        
+            aDownloadQRCode = document.createElement('a');
+            aDownloadQRCode.href = img.src;
+            aDownloadQRCode.download = 'QRCode.png';
+            aDownloadQRCode.textContent = phpVariables.downloadQRCodeText;
+        
+            divPixQRCode.appendChild(aDownloadQRCode);
+            divPixQRCode.style.width = 'fit-content';
+            divPixQRCode.style.display = 'flex';
+            divPixQRCode.style.flexDirection = 'column';
+            divPixQRCode.style.alignItems = 'center';
+            divPixQRCode.style.gap = '10px';
+        }
     }
+    
 }

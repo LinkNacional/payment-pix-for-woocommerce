@@ -44,6 +44,8 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
             );
             
             wp_enqueue_script( 'lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array(), '1.0.0', 'all' );
+            wp_enqueue_script( 'lkn-woo-payment-pix-share-modal-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixShareModal.js', array(), '1.0.0', 'all' );
+            wp_localize_script('lkn-woo-payment-pix-share-modal-js', 'currentTheme', wp_get_theme()->get('Name'));
             
             wp_localize_script( 'lkn-woo-payment-pix-js', 'phpVariables', array( 
                 'pixAmount' => $order->get_total(),

@@ -137,3 +137,6 @@ msgstr ""
 
 msgid "Download QR Code"
 msgstr ""
+
+msgid "Share"
+msgstr ""

@@ -128,3 +128,6 @@ msgstr "Ative esta opção para ocultar o QR Code do Pix no minha conta do clien
 
 msgid "Download QR Code"
 msgstr "Baixar QR Code"
+
+msgid "Share"
+msgstr "Compartilhar"
