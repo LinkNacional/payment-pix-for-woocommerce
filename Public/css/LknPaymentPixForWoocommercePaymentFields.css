@@ -142,12 +142,12 @@
 }
 
 .lknPaymentPixForWoocommerceShareButtonIcon{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: xx-large;
-    width: 32px;
-    color: white;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: xx-large !important;
+    width: 32px !important;
+    color: white !important;
 }
 
 .lknPaymentPixForWoocommerceShareButtonLink{

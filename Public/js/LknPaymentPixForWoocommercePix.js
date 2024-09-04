@@ -99,54 +99,40 @@ function lknPGPFGGiveWPPixBuilder(amount = '') {
     return qr
 }
 
-
-divPixQRCode = document.querySelector('#lknPaymentPixForWoocommercePixQRCode')
-if(divPixQRCode){
-    console.log('divPixQRCode', divPixQRCode)
-
+if(!document.querySelector('#lknPaymentPixForWoocommercePixQRCodePagHiper')){
     const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
     pixCodeInput  = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
     if(pixCodeInput){
         pixCodeInput.value = pixCode;
     }
-    
+
     // Increase the size of the QR Code
     const qr = qrcode(10, 'L'); // Set the typeNumber to 10 for larger size and errorCorrectionLevel to 'L'
     qr.addData(pixCode);
     qr.make();
-    
+
     // Generate the QR Code image
     const qrImage = qr.createImgTag(3); // Set the cellSize to 10 for larger size
-    divPixQRCode.innerHTML = qrImage;
-}else{
 
-    pixCodeInput  = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
-    if(pixCodeInput){
-        const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
-        pixCodeInput.value = pixCode;
-        // Increase the size of the QR Code
-        const qr = qrcode(10, 'L'); // Set the typeNumber to 10 for larger size and errorCorrectionLevel to 'L'
-        qr.addData(pixCode);
-        qr.make();
-        
-        // Generate the QR Code image
-        const qrImage = qr.createImgTag(3); // Set the cellSize to 10 for larger size
-        
+    divPixQRCode = document.querySelector('#lknPaymentPixForWoocommercePixQRCode')
+    if(divPixQRCode){
+        divPixQRCode.innerHTML = qrImage;
+    }else{
         pixQRCodeInput = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code');
         if(pixQRCodeInput){
             divPixQRCode = pixQRCodeInput.parentNode
-        
+
             pixQRCodeInput.parentNode.innerHTML = qrImage;
-        
+
             parser = new DOMParser();
             qrCodeImage = qr.createImgTag(8);
             img = parser.parseFromString(qrCodeImage, 'text/html').querySelector('img');
-        
+
             aDownloadQRCode = document.createElement('a');
             aDownloadQRCode.href = img.src;
             aDownloadQRCode.download = 'QRCode.png';
             aDownloadQRCode.textContent = phpVariables.downloadQRCodeText;
-        
+
             divPixQRCode.appendChild(aDownloadQRCode);
             divPixQRCode.style.width = 'fit-content';
             divPixQRCode.style.display = 'flex';
@@ -155,5 +141,4 @@ if(divPixQRCode){
             divPixQRCode.style.gap = '10px';
         }
     }
-    
 }

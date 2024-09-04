@@ -2,52 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit();
 }
-//TODO terminar modal de compartilhar com whatsapp, email e telegram
 ?>
-
-<div id="lknPaymentPixForWoocommerceShareModal">
-	
-    <div id="lknPaymentPixForWoocommerceShareModalContent">
-        <div id="lknPaymentPixForWoocommerceCloseModalDiv">
-            <button  id="lknPaymentPixForWoocommerceCloseModal" onclick="changeModalVisibility()">×</button>
-        </div>
-        <div id="lknPaymentPixForWoocommerceTitleButtonsDiv">        
-            <p id="lknPaymentPixForWoocommerceShareTitle">Compartilhe com</p>
-            <div id="lknPaymentPixForWoocommerceShareButtons">
-                <a id="lknPaymentPixForWoocommerceShareButtonIconWhatsapp" class="lknPaymentPixForWoocommerceShareButtonLink">
-                    <button  class="button alt wp-element-button lknPaymentPixForWoocommerceShareButton">
-                        <div class="lknPaymentPixForWoocommerceShareButtonIcon dashicons dashicons-whatsapp"></div>
-                    </button>
-                </a>
-                <a id="lknPaymentPixForWoocommerceShareButtonIconEmail" class="lknPaymentPixForWoocommerceShareButtonLink">
-                    <button id="lknPaymentPixForWoocommerceShareButtonIconEmail" class="button alt wp-element-button lknPaymentPixForWoocommerceShareButton">
-                        <div class="lknPaymentPixForWoocommerceShareButtonIcon dashicons dashicons-email"></div>
-                    </button>
-                </a>
-                <a id="lknPaymentPixForWoocommerceShareButtonIconTelegram" class="lknPaymentPixForWoocommerceShareButtonLink">
-                    <button id="lknPaymentPixForWoocommerceShareButtonIconTelegram" class="button alt wp-element-button lknPaymentPixForWoocommerceShareButton">
-                        <div class="lknPaymentPixForWoocommerceShareButtonIcon dashicons">
-                            <?php echo $telegramIconContent; ?>
-                        </div>
-                    </button>
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<div class="lknPaymentPixForWoocommerceSharePixCodeDiv">
-    <button
-        class="button alt wp-element-button"
-        id="lknPaymentPixForWoocommerceSharePixCodeButton"
-    >
-        <p>
-            <?php esc_attr_e('Share', 'payment-pix-for-woocommerce') ?>
-        </p>
-    </button>
-</div>
-
 <div>
     <p class="lknPaymentPixForWoocommercePagHiperTitle"><?php esc_html_e( 'Pay for your purchase with pix using Pix PagHiper', 'payment-pix-for-woocommerce' ); ?></p>
     <div class="form-row form-row">

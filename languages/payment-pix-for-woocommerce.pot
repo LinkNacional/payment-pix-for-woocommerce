@@ -140,3 +140,9 @@ msgstr ""
 
 msgid "Share"
 msgstr ""
+
+msgid "Additional Resources"
+msgstr ""
+
+msgid "The QR code will only be valid if the key has been registered with a financial institution (Bank)."
+msgstr ""
