@@ -16,7 +16,7 @@
  * Plugin Name:       Payment Gateway Pix for Woocommerce
  * Plugin URI:        https://linknacional.com.br/wordpress
  * Description:       This is a description of the plugin.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Author:            Link Nacional
  * Author URI:        https://linknacional.com.br/
  * License:           GPL-2.0+

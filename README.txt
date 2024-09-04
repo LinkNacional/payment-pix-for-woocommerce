@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce,payment,pix
 Requires at least: 5.0
 Tested up to: 6.6
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://opensource.org/licenses/MIT
@@ -67,9 +67,19 @@ The Pix Payment Gateway for WooCommerce plugin is now live and working.
 
 == Changelog ==
 
-= 1.0.0 = *2024/09/19*
+= 1.1.0 = *2024/09/04*
+* Add modal to share Pix code;
+* Add Pix QRCode in the administrator settings;
+* Add setting to hide Pix code when the order is paid.
+
+= 1.0.0 = *2024/08/19*
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.1.0 =
+* Add modal to share Pix code;
+* Add Pix QRCode in the administrator settings;
+* Add setting to hide Pix code when the order is paid.
+
 = 1.0.0 =
 * Plugin launch.
