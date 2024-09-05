@@ -33,6 +33,9 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
     public function showPix($orderWCID){
         $order = wc_get_order( $orderWCID );
         if($order->get_payment_method() == 'lkn_pix_for_woocommerce'){            
+            if((($order->get_status() == 'processing' || $order->get_status() == 'completed') && $this->get_option('hidde_paid_pix') === 'yes')){
+                return;
+            }           
             wc_get_template(
                 '/pixForWoocommercePaymentQRCode.php',
                 array(),
@@ -41,6 +44,8 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
             );
             
             wp_enqueue_script( 'lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array(), '1.0.0', 'all' );
+            wp_enqueue_script( 'lkn-woo-payment-pix-share-modal-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixShareModal.js', array(), '1.0.0', 'all' );
+            wp_localize_script('lkn-woo-payment-pix-share-modal-js', 'currentTheme', wp_get_theme()->get('Name'));
             
             wp_localize_script( 'lkn-woo-payment-pix-js', 'phpVariables', array( 
                 'pixAmount' => $order->get_total(),
@@ -48,6 +53,7 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
                 'pixKey' => $this->get_option('pix_key'),
                 'pixName' => $this->get_option('pix_name'),
                 'pixCity' => $this->get_option('pix_city'),
+                'copiedText' => __('Copied!', 'payment-pix-for-woocommerce'),
             ));
             
             wp_enqueue_style( 'lkn-woo-payment-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
@@ -124,14 +130,43 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
                 'desc_tip' => true,
                 'default' => '',
             ),
+            'hidde_paid_pix' => array(
+                'title' => esc_attr__( 'Hide Pix after payment', 'payment-pix-for-woocommerce' ),
+                'label' => esc_attr__( 'Hide Pix QRCode for logged in customers with processing or completed order', 'payment-pix-for-woocommerce' ),
+                'type' => 'checkbox',
+                'desc_tip'    => true,
+                'description' => esc_attr__( 'Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'payment-pix-for-woocommerce' ),
+                'default' =>  'no',
+            ),
+            'title_additional_resources' => array(
+				'title' => esc_attr__( 'Additional Resources', 'payment-pix-for-woocommerce' ),
+				'type'  => 'title',
+			),
             'debug' => array(
                 'title' => esc_attr__( 'Debug', 'payment-pix-for-woocommerce' ),
                 'type' => 'checkbox',
                 'label' => esc_attr__( 'Enable debug logs.', 'payment-pix-for-woocommerce' ) . ' ' . wp_kses_post( '<a href="' . esc_url( admin_url( 'admin.php?page=wc-status&tab=logs' ) ) . '" target="_blank">'. __('See logs', 'payment-pix-for-woocommerce') .'</a>'),
                 'default' =>  'no',
+            ),
+            'pix_qr_code' => array(
+                'title' => esc_attr__( 'QR Code', 'payment-pix-for-woocommerce' ),
+                'type' => 'hidden',
+                'id' => 'lknPaymentPixForWoocommercePixQRCode',
+                'description' => esc_attr__( 'The QR code will only be valid if the key has been registered with a financial institution (Bank).', 'payment-pix-for-woocommerce' ),
+                'desc_tip' => true,
+                'default' => '',
             )
-            
         );
+
+        global $pagenow;
+
+        if (is_admin() && $pagenow == 'admin.php' && $_GET['section'] == 'lkn_pix_for_woocommerce') {
+            wp_enqueue_script( 'lkn-woo-payment-pix-qrcode-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceQRCode.js', array(), '1.0.0', 'all' );
+            wp_enqueue_script( 'lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array(), '1.0.0', 'all' );
+            wp_localize_script( 'lkn-woo-payment-pix-js', 'phpVariables', array( 
+                'downloadQRCodeText' => __( 'Download QR Code', 'payment-pix-for-woocommerce' ),
+            ));
+        }
     }
 
     public function payment_fields() { 

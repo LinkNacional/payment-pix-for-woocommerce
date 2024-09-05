@@ -1,11 +1,20 @@
 lknPaymentPixForWoocommercePixCodeButton = document.querySelector('#lknPaymentPixForWoocommercePixCodeButton')
 if(lknPaymentPixForWoocommercePixCodeButton){
+    // Armazena o texto original do botão
+    let originalButtonText = lknPaymentPixForWoocommercePixCodeButton.textContent;
     lknPaymentPixForWoocommercePixCodeButton.addEventListener('click', function (e) {
         e.preventDefault();
 
         const linkInput = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
         linkInput.select()
         navigator.clipboard.writeText(linkInput.value)
+        if (lknPaymentPixForWoocommercePixCodeButton.textContent === originalButtonText) {
+            lknPaymentPixForWoocommercePixCodeButton.textContent = phpVariables.copiedText;
+    
+            setTimeout(function() {
+                lknPaymentPixForWoocommercePixCodeButton.textContent = originalButtonText;
+            }, 1000);
+        }
     });
 }
 
@@ -30,6 +39,19 @@ function lknPGPFGGiveWPCrcChecksum(string) {
     hex = parseInt(hex, 10).toString(16).toUpperCase().padStart(4, '0')
 
     return hex
+}
+
+if(document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code')){
+    let keyTypeElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_key_type');
+    let keyElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_key');
+    let nameElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_name');
+    let cityElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_city');
+
+    phpVariables.pixKeyType = keyTypeElement && keyTypeElement.value;
+    phpVariables.pixKey = keyElement && keyElement.value;
+    phpVariables.pixName = nameElement && nameElement.value;
+    phpVariables.pixCity = cityElement && cityElement.value;
+    phpVariables.pixAmount = '';
 }
 
 function lknPGPFGGiveWPPixBuilder(amount = '') {
@@ -86,15 +108,46 @@ function lknPGPFGGiveWPPixBuilder(amount = '') {
     return qr
 }
 
-const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
-document.querySelector('#lknPaymentPixForWoocommercePixCodeInput').value = pixCode;
+if(!document.querySelector('#lknPaymentPixForWoocommercePixQRCodePagHiper')){
+    const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
+    pixCodeInput  = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
+    if(pixCodeInput){
+        pixCodeInput.value = pixCode;
+    }
 
-// Increase the size of the QR Code
-const qr = qrcode(10, 'L'); // Set the typeNumber to 10 for larger size and errorCorrectionLevel to 'L'
-qr.addData(pixCode);
-qr.make();
+    // Increase the size of the QR Code
+    const qr = qrcode(10, 'L'); // Set the typeNumber to 10 for larger size and errorCorrectionLevel to 'L'
+    qr.addData(pixCode);
+    qr.make();
 
-// Generate the QR Code image
-const qrImage = qr.createImgTag(3); // Set the cellSize to 10 for larger size
+    // Generate the QR Code image
+    const qrImage = qr.createImgTag(3); // Set the cellSize to 10 for larger size
 
-document.getElementById('lknPaymentPixForWoocommercePixQRCode').innerHTML = qrImage;
+    divPixQRCode = document.querySelector('#lknPaymentPixForWoocommercePixQRCode')
+    if(divPixQRCode){
+        divPixQRCode.innerHTML = qrImage;
+    }else{
+        pixQRCodeInput = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code');
+        if(pixQRCodeInput){
+            divPixQRCode = pixQRCodeInput.parentNode
+
+            pixQRCodeInput.parentNode.innerHTML = qrImage;
+
+            parser = new DOMParser();
+            qrCodeImage = qr.createImgTag(8);
+            img = parser.parseFromString(qrCodeImage, 'text/html').querySelector('img');
+
+            aDownloadQRCode = document.createElement('a');
+            aDownloadQRCode.href = img.src;
+            aDownloadQRCode.download = 'QRCode.png';
+            aDownloadQRCode.textContent = phpVariables.downloadQRCodeText;
+
+            divPixQRCode.appendChild(aDownloadQRCode);
+            divPixQRCode.style.width = 'fit-content';
+            divPixQRCode.style.display = 'flex';
+            divPixQRCode.style.flexDirection = 'column';
+            divPixQRCode.style.alignItems = 'center';
+            divPixQRCode.style.gap = '10px';
+        }
+    }
+}

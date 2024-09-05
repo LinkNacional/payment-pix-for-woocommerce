@@ -2,9 +2,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit();
 }
-
 ?>
-
 <div>
     <p class="lknPaymentPixForWoocommercePagHiperTitle"><?php esc_html_e( 'Pay for your purchase with pix using Pix PagHiper', 'payment-pix-for-woocommerce' ); ?></p>
     <div class="form-row form-row">

@@ -34,6 +34,9 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
         $order = wc_get_order( $orderWCID );
 
         if($order->get_payment_method() == 'lkn_pix_for_woocommerce_paghiper'){   
+            if((($order->get_status() == 'processing' || $order->get_status() == 'completed') && $this->get_option('hidde_paid_pix') === 'yes')){
+                return;
+            }            
             wc_get_template(
                 '/pixForWoocommercePaymentQRCodePixPagHiper.php',
                 array(
@@ -46,6 +49,13 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
             );
             
             wp_enqueue_script( 'lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixPagHiper.js', array(), '1.0.0', 'all' );
+            wp_localize_script( 'lkn-woo-payment-pix-js', 'phpVariables', array( 
+                'copiedText' => __('Copied!', 'payment-pix-for-woocommerce'),
+            ));
+
+            wp_enqueue_script( 'lkn-woo-payment-pix-share-modal-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixShareModal.js', array(), '1.0.0', 'all' );
+            wp_localize_script('lkn-woo-payment-pix-share-modal-js', 'currentTheme', wp_get_theme()->get('Name'));
+            
             wp_enqueue_style( 'lkn-woo-payment-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixPagHiper.css', array(), '1.0.0', 'all' );
         }
     }
@@ -112,6 +122,14 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
                     'step' => '1',
                     'readonly' => 'readonly',
                 ),
+            ),
+            'hidde_paid_pix' => array(
+                'title' => esc_attr__( 'Hide Pix after payment', 'payment-pix-for-woocommerce' ),
+                'label' => esc_attr__( 'Hide Pix QRCode for logged in customers with processing or completed order', 'payment-pix-for-woocommerce' ),
+                'type' => 'checkbox',
+                'desc_tip'    => true,
+                'description' => esc_attr__( 'Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'payment-pix-for-woocommerce' ),
+                'default' =>  'no',
             ),
             'debug' => array(
                 'title' => esc_attr__( 'Debug', 'payment-pix-for-woocommerce' ),
@@ -331,6 +349,9 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
     public function checkoutScripts(): void {
         wp_enqueue_script( 'LknPaymentPixForWoocommerceFixInfiniteLoading-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceFixInfiniteLoading.js', array(), '1.0.0', true );
         wp_enqueue_script( 'LknPaymentPixForWoocommercePixPagHiper-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixPagHiper.js', array(), '1.0.0', true );
+        wp_localize_script( 'LknPaymentPixForWoocommercePixPagHiper', 'phpVariables', array( 
+            'copiedText' => __('Copied!', 'payment-pix-for-woocommerce'),
+        ));
     }
 }
 ?>

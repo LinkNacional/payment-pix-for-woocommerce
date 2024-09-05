@@ -5,7 +5,7 @@
 }
 
 #lknPaymentPixForWoocommercePixCodeInput {
-    width: 20%;
+    width: 70%;
     border-radius: 0.33rem 0 0 0.33rem;
 }
 
@@ -20,7 +20,35 @@
     margin-top: 20px;
 }
 
+#lknPaymentPixForWoocommerceSharePixCodeButton{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 280px;
+}
+
+#lknPaymentPixForWoocommerceSharePixCodeButton p{
+    margin: unset !important;
+}
+
+.lknPaymentPixForWoocommerceSharePixCodeDiv{
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+
+}
+
+.lknPaymentPixForWoocommercePixCodeDivQRCodeInputs{
+    display: flex;
+    width: 280px;
+    justify-content: center;
+}
+
 #lknPaymentPixForWoocommercePixCodeButton {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 30%;
     border-bottom-left-radius: 0;
     border-top-left-radius: 0;
 }
@@ -35,4 +63,93 @@
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+
+#lknPaymentPixForWoocommerceShareModal{
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+#lknPaymentPixForWoocommerceShareModalContent{
+    width: 280px;
+    display: flex;
+    padding: 5px 5px 20px 5px;
+    flex-direction: column;
+    gap: 4px;
+    background-color: white;
+    border-radius: 10px;
+}
+
+#lknPaymentPixForWoocommerceCloseModal{
+    font-size: x-large;
+    color: #000 !important;
+    text-decoration: none;
+    font-weight: bold;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+}
+
+#lknPaymentPixForWoocommerceCloseModalDiv{
+    display: flex;
+    justify-content: flex-end;
+    padding-right: 5px;
+}
+
+#lknPaymentPixForWoocommerceShareTitle{
+    color: #000;
+    text-align: center;
+    font-family: Inter;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+#lknPaymentPixForWoocommerceShareButtons{
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 15px !important;
+    align-self: stretch !important;
+}
+
+.lknPaymentPixForWoocommerceShareButton{
+    display: flex !important;
+    width: 70px !important;
+    height: 70px !important;
+    padding: 13px !important;
+    justify-content: center !important;
+    align-items: center !important;
+    border-radius: 100% !important;
+}
+
+#lknPaymentPixForWoocommerceTitleButtonsDiv{
+    display: flex;
+    flex-direction: column;
+    gap: 20px !important;
+}
+
+.lknPaymentPixForWoocommerceShareButtonIcon{
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: xx-large !important;
+    width: 32px !important;
+    color: white !important;
+}
+
+.lknPaymentPixForWoocommerceShareButtonLink{
+    text-decoration: none !important;
 }

@@ -116,3 +116,27 @@ msgstr "Valor mínimo para gerar Pix"
 
 msgid "Enter the minimum purchase value to generate the pix"
 msgstr "Digite o valor mínimo da compra para gerar o pix"
+
+msgid "Hide Pix after payment"
+msgstr "Ocultar Pix após pagamento"
+
+msgid "Hide Pix QRCode for logged in customers with processing or completed order"
+msgstr "Ocultar QRCode Pix para clientes logado com pedido processando ou concluido"
+
+msgid "Enable this option to hide the Pix QR Code in my customer account that is processing or completed."
+msgstr "Ative esta opção para ocultar o QR Code do Pix no minha conta do cliente que estiver com pedido processando ou concluído."
+
+msgid "Download QR Code"
+msgstr "Baixar QR Code"
+
+msgid "Share"
+msgstr "Compartilhar"
+
+msgid "Additional Resources"
+msgstr "Recursos adicionais"
+
+msgid "The QR code will only be valid if the key has been registered with a financial institution (Bank)."
+msgstr "O QRCode só será válido se a chave foi definida em uma instituição financeira (Banco)."
+
+msgid "Copied!"
+msgstr "Copiado!"

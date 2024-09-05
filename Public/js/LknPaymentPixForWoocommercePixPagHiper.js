@@ -26,12 +26,22 @@ window.jQuery(function ($) {
 
     lknPaymentPixForWoocommercePixCodeButton = document.querySelector('#lknPaymentPixForWoocommercePixCodeButton')
     if (lknPaymentPixForWoocommercePixCodeButton) {
+        // Armazena o texto original do botão
+        let originalButtonText = lknPaymentPixForWoocommercePixCodeButton.textContent;
         lknPaymentPixForWoocommercePixCodeButton.addEventListener('click', function (e) {
             e.preventDefault();
 
             const linkInput = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
             linkInput.select()
             navigator.clipboard.writeText(linkInput.value)
+
+            // Verifica se o texto do botão é o texto original antes de executar o código
+            if (lknPaymentPixForWoocommercePixCodeButton.textContent === originalButtonText) {
+                lknPaymentPixForWoocommercePixCodeButton.textContent = phpVariables.copiedText;
+                setTimeout(function() {
+                    lknPaymentPixForWoocommercePixCodeButton.textContent = originalButtonText;
+                }, 1000);
+            }
         });
     }
 })

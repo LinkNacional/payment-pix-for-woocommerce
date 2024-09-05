@@ -125,3 +125,27 @@ msgstr ""
 
 msgid "Pay with the Pix PagHiper"
 msgstr ""
+
+msgid "Hide Pix after payment"
+msgstr ""
+
+msgid "Hide Pix QRCode for logged in customers with processing or completed order"
+msgstr ""
+
+msgid "Enable this option to hide the Pix QR Code in my customer account that is processing or completed."
+msgstr ""
+
+msgid "Download QR Code"
+msgstr ""
+
+msgid "Share"
+msgstr ""
+
+msgid "Additional Resources"
+msgstr ""
+
+msgid "The QR code will only be valid if the key has been registered with a financial institution (Bank)."
+msgstr ""
+
+msgid "Copied!"
+msgstr ""
