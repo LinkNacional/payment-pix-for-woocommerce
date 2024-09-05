@@ -49,6 +49,10 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
             );
             
             wp_enqueue_script( 'lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixPagHiper.js', array(), '1.0.0', 'all' );
+            wp_localize_script( 'lkn-woo-payment-pix-js', 'phpVariables', array( 
+                'copiedText' => __('Copied!', 'payment-pix-for-woocommerce'),
+            ));
+
             wp_enqueue_script( 'lkn-woo-payment-pix-share-modal-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixShareModal.js', array(), '1.0.0', 'all' );
             wp_localize_script('lkn-woo-payment-pix-share-modal-js', 'currentTheme', wp_get_theme()->get('Name'));
             
@@ -345,6 +349,9 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway {
     public function checkoutScripts(): void {
         wp_enqueue_script( 'LknPaymentPixForWoocommerceFixInfiniteLoading-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceFixInfiniteLoading.js', array(), '1.0.0', true );
         wp_enqueue_script( 'LknPaymentPixForWoocommercePixPagHiper-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixPagHiper.js', array(), '1.0.0', true );
+        wp_localize_script( 'LknPaymentPixForWoocommercePixPagHiper', 'phpVariables', array( 
+            'copiedText' => __('Copied!', 'payment-pix-for-woocommerce'),
+        ));
     }
 }
 ?>

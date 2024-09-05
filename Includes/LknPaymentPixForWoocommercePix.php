@@ -53,6 +53,7 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway {
                 'pixKey' => $this->get_option('pix_key'),
                 'pixName' => $this->get_option('pix_name'),
                 'pixCity' => $this->get_option('pix_city'),
+                'copiedText' => __('Copied!', 'payment-pix-for-woocommerce'),
             ));
             
             wp_enqueue_style( 'lkn-woo-payment-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all' );
