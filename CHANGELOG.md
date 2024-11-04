@@ -1,3 +1,12 @@
+# 1.1.1 - 04/11/2024
+- Changelog:
+* Inclusão do arquivo composer.json no main.yml.
+* Correção na inserção dos scripts.
+* Correção na documentação do PagHiper.
+* Ajuste do nome da variável de tradução.
+* Adição de verificações nas variáveis $_POST e $_GET.
+* Verificação de escapes para atributos e URLs no conteúdo dos templates.
+
 # 1.1.0 - 04/09/2024
 * Adição de modal para compartilhar o código do Pix;
 * Adição de QRCode do Pix nas configuração do administrador;

@@ -1,4 +1,5 @@
 <?php
+
 namespace Lkn\PaymentPixForWoocommerce\Includes;
 
 /**
@@ -25,23 +26,23 @@ namespace Lkn\PaymentPixForWoocommerce\Includes;
  * @subpackage LknPaymentPixForWoocommerce/includes
  * @author     Link Nacional <contato@linknacional.com>
  */
-class LknPaymentPixForWoocommerceI18n {
+class LknPaymentPixForWoocommerceI18n
+{
+    /**
+     * Load the plugin text domain for translation.
+     *
+     * @since    1.0.0
+     */
+    public function load_plugin_textdomain()
+    {
 
+        load_plugin_textdomain(
+            'gateway-de-pagamento-pix-para-woocommerce',
+            false,
+            dirname(dirname(plugin_basename(__FILE__))) . '/languages/'
+        );
 
-	/**
-	 * Load the plugin text domain for translation.
-	 *
-	 * @since    1.0.0
-	 */
-	public function load_plugin_textdomain() {
-
-		load_plugin_textdomain(
-			'payment-pix-for-woocommerce',
-			false,
-			dirname( dirname( plugin_basename( __FILE__ ) ) ) . '/languages/'
-		);
-
-	}
+    }
 
 
 

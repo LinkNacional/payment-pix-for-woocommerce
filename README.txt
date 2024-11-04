@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce,payment,pix
 Requires at least: 5.0
 Tested up to: 6.6
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://opensource.org/licenses/MIT
@@ -14,7 +14,9 @@ Receive payments through Pix or Pix with PagHiper.
 
 Integrate Pix or Pix with PagHiper into your WooCommerce store and enable your customers to pay via Pix.
 
-[PagHiper](https://www.paghiper.com/pix/) is a payment platform that provides a secure and efficient payment gateway for businesses to accept Pix payments in Brazil.
+[PagHiper](https://www.paghiper.com) PagHiper is a payment platform that provides a secure and efficient payment gateway for businesses to accept Pix payments in Brazil. When a customer chooses Pix as the payment method, transaction data is securely sent to PagHiper to process the payment.
+- [PagHiper’s Privacy Policy](https://www.paghiper.com/contratos/politica-de-privacidade-paghiper.pdf)
+- [PagHiper’s Terms of Service](https://www.paghiper.com/contratos/termos-e-condicoes-de-uso-paghiper.pdf)
 
 **Dependencies**
 
@@ -66,6 +68,14 @@ The Pix Payment Gateway for WooCommerce plugin is now live and working.
 * Have installed the WooCommerce plugin.
 
 == Changelog ==
+
+= 1.1.1 = *2024/11/04*
+* Added composer.json file in main.yml.
+* Fixed script insertion.
+* Updated PagHiper documentation.
+* Corrected translation variable name.
+* Added checks for $_POST and $_GET variables.
+* Verified attribute and URL escaping in template content.
 
 = 1.1.0 = *2024/09/04*
 * Add modal to share Pix code;

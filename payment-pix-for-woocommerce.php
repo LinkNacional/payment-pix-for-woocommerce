@@ -16,18 +16,18 @@
  * Plugin Name:       Payment Gateway Pix for Woocommerce
  * Plugin URI:        https://linknacional.com.br/wordpress
  * Description:       This payment method offers your customers the convenience of making quick and secure payments using PIX, Brazil's instant payment system.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Author:            Link Nacional
  * Author URI:        https://linknacional.com.br/
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
- * Text Domain:       payment-pix-for-woocommerce
+ * Text Domain:       gateway-de-pagamento-pix-para-woocommerce
  * Domain Path:       /languages
  */
 
 // If this file is called directly, abort.
-if ( ! defined( 'WPINC' ) ) {
-	die;
+if (! defined('WPINC')) {
+    die;
 }
 
 require_once 'payment-pix-for-woocommerce-file.php';

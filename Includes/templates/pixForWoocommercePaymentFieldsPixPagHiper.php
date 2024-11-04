@@ -1,16 +1,25 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) {
-	exit();
+if (! defined('ABSPATH')) {
+    exit();
 }
 ?>
 <div>
-    <p class="lknPaymentPixForWoocommercePagHiperTitle"><?php esc_html_e( 'Pay for your purchase with pix using Pix PagHiper', 'payment-pix-for-woocommerce' ); ?></p>
-    <div class="form-row form-row">
-		<label id="labels-with-icons" for="lknPaymentPixForWoocommercePagHiperInput" class="lknPaymentPixForWoocommercePagHiperInputLabel">
+	<p class="lknPaymentPixForWoocommercePagHiperTitle">
+		<?php esc_html_e('Pay for your purchase with pix using Pix PagHiper', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+	</p>
+	<div class="form-row form-row">
+		<label
+			id="labels-with-icons"
+			for="lknPaymentPixForWoocommercePagHiperInput"
+			class="lknPaymentPixForWoocommercePagHiperInputLabel"
+		>
 			<?php echo esc_attr('CPF / CNPJ'); ?><span
 				class="required"
 			>*</span>
-			<div class="icon-maxipago-input" id="lknPaymentPixForWoocommercePagHiperInputIcon">
+			<div
+				class="icon-maxipago-input"
+				id="lknPaymentPixForWoocommercePagHiperInputIcon"
+			>
 				<svg
 					version="1.1"
 					id="Capa_1"
