@@ -179,6 +179,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
         if ($valid) {
 
             try {
+
                 $cpf = sanitize_text_field($_POST['pix_for_woocommerce_cpf']);
 
                 if ($cpf === '' || !$this->validateCpfCnpj($cpf)) {
