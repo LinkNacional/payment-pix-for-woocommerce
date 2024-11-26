@@ -1,5 +1,4 @@
 # 1.1.1 - 04/11/2024
-- Changelog:
 * Inclusão do arquivo composer.json no main.yml.
 * Correção na inserção dos scripts.
 * Correção na documentação do PagHiper.
