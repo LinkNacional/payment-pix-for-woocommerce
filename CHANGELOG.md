@@ -1,3 +1,6 @@
+# 1.1.2 - 25/02/2025
+* Mudança no template padrão do método de pagamento PIX.
+
 # 1.1.1 - 04/11/2024
 * Inclusão do arquivo composer.json no main.yml.
 * Correção na inserção dos scripts.

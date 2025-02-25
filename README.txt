@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce,payment,pix
 Requires at least: 5.0
 Tested up to: 6.7
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://opensource.org/licenses/MIT
@@ -68,6 +68,9 @@ The Pix Payment Gateway for WooCommerce plugin is now live and working.
 * Have installed the WooCommerce plugin.
 
 == Changelog ==
+
+= 1.1.2 = *2025/02/25*
+* Change in the default template of the PIX payment method.
 
 = 1.1.1 = *2024/11/04*
 * Added composer.json file in main.yml.
