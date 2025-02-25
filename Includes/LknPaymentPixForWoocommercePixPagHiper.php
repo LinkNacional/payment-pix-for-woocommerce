@@ -216,6 +216,12 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                     );
                 }
 
+                $data['items'][] = array(
+                    "item_id" => 'shipping',
+                    "description" => 'Shipping',
+                    "quantity" => 1,
+                    "price_cents" => $order->get_shipping_total() * 100
+                );
 
                 $url = "https://pix.paghiper.com/invoice/create/";
 
