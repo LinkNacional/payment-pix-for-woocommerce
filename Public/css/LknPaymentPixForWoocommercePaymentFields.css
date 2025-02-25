@@ -7,7 +7,8 @@
 #lknPaymentPixForWoocommercePixCodeInput {
     width: 70%;
     border-radius: 0.33rem 0 0 0.33rem;
-    border-right: 0px;
+    border: 1px solid #d9d9d9 !important;
+    border-right: 0px !important;
 }
 
 
