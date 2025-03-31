@@ -65,7 +65,7 @@ $telegramIconPath = $site_url . '/wp-content/plugins/payment-pix-for-woocommerce
         </button>
     </div>
 
-    <div class="lknPaymentPixForWoocommercePixCodeDiv">
+    <div class="lknPaymentPixForWoocommercePixCodeDivQRCodeInputs">
         <input
             type="text"
             class="input-text"
