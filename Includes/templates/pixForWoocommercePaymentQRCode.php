@@ -14,7 +14,6 @@ $telegramIconPath = $site_url . '/wp-content/plugins/payment-pix-for-woocommerce
 </div>
 <div class="lknPaymentPixForWoocommerceSharePixCodeDiv">
     <button
-        class="button alt wp-element-button"
         id="lknPaymentPixForWoocommerceSharePixCodeButton"
     >
         <p>
@@ -38,36 +37,25 @@ $telegramIconPath = $site_url . '/wp-content/plugins/payment-pix-for-woocommerce
                     id="lknPaymentPixForWoocommerceShareButtonIconWhatsapp"
                     class="lknPaymentPixForWoocommerceShareButtonLink"
                 >
-                    <button class="button alt wp-element-button lknPaymentPixForWoocommerceShareButton" style="background-color: #111111;">
-                        <div class="lknPaymentPixForWoocommerceShareButtonIcon dashicons dashicons-whatsapp"></div>
-                    </button>
+                    <div class="lknPaymentPixForWoocommerceShareButtonIcon dashicons dashicons-whatsapp"></div>
                 </a>
                 <a
                     id="lknPaymentPixForWoocommerceShareButtonIconEmail"
                     class="lknPaymentPixForWoocommerceShareButtonLink"
                 >
-                    <button
-                        id="lknPaymentPixForWoocommerceShareButtonIconEmail" style="background-color: #111111;"
-                        class="button alt wp-element-button lknPaymentPixForWoocommerceShareButton"
-                    >
-                        <div class="lknPaymentPixForWoocommerceShareButtonIcon dashicons dashicons-email"></div>
-                    </button>
+                    <div class="lknPaymentPixForWoocommerceShareButtonIcon dashicons dashicons-email"></div>
                 </a>
                 <a
                     id="lknPaymentPixForWoocommerceShareButtonIconTelegram"
                     class="lknPaymentPixForWoocommerceShareButtonLink"
                 >
-                    <button
-                        id="lknPaymentPixForWoocommerceShareButtonIconTelegram" style="background-color: #111111;"
-                        class="button alt wp-element-button lknPaymentPixForWoocommerceShareButton"
-                    >
-                        <div class="lknPaymentPixForWoocommerceShareButtonIcon dashicons">
-                            <img src="<?php echo esc_url($telegramIconPath); ?>"
-                                alt="Telegram Icon"
-                                style="width: 1em; height: 1em; vertical-align: middle; overflow: hidden; filter: invert(1);"
-                            />
-                        </div>
-                    </button>
+                    <div class="lknPaymentPixForWoocommerceShareButtonIcon dashicons">
+                        <img src="<?php echo esc_url($telegramIconPath); ?>"
+                            alt="Telegram Icon"
+                            class="lknPaymentPixForWoocommerceTelegramIcon"
+                            style="width: 1em; height: 1em; vertical-align: middle; overflow: hidden;"
+                        />
+                    </div>
                 </a>
             </div>
         </div>
@@ -84,7 +72,6 @@ $telegramIconPath = $site_url . '/wp-content/plugins/payment-pix-for-woocommerce
         >
 
         <button
-            class="button alt wp-element-button"
             id="lknPaymentPixForWoocommercePixCodeButton"
         >
             <?php esc_attr_e('Copy', 'gateway-de-pagamento-pix-para-woocommerce') ?>

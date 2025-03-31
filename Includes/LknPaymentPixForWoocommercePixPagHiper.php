@@ -60,6 +60,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
             wp_localize_script('lkn-woo-payment-pix-share-modal-js', 'currentTheme', wp_get_theme()->get('Name'));
 
             wp_enqueue_style('lkn-woo-payment-pix-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixPagHiper.css', array(), '1.0.0', 'all');
+            wp_enqueue_style('lkn-woo-payment-pix-style-fields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
         }
     }
 
@@ -155,6 +156,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
             plugin_dir_path(__FILE__) . 'templates/'
         );
         wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixPagHiper.css', array(), '1.0.0', 'all');
+        wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
 
     }
 
@@ -214,6 +216,12 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                     );
                 }
 
+                $data['items'][] = array(
+                    "item_id" => 'shipping',
+                    "description" => 'Shipping',
+                    "quantity" => 1,
+                    "price_cents" => $order->get_shipping_total() * 100
+                );
 
                 $url = "https://pix.paghiper.com/invoice/create/";
 

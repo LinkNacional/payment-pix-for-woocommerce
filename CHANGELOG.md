@@ -1,5 +1,7 @@
+# 1.1.2 - 25/02/2025
+* Mudança no template padrão do método de pagamento PIX.
+
 # 1.1.1 - 04/11/2024
-- Changelog:
 * Inclusão do arquivo composer.json no main.yml.
 * Correção na inserção dos scripts.
 * Correção na documentação do PagHiper.
