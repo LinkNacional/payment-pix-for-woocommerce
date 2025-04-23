@@ -1,3 +1,6 @@
+# 1.1.3 - 23/04/2025
+* Alteração em actions para fazer atualizações automáticas.
+
 # 1.1.2 - 25/02/2025
 * Mudança no template padrão do método de pagamento PIX.
 
