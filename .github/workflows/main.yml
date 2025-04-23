@@ -54,14 +54,13 @@ jobs:
 
     - name: Deploy para WordPress.org
       uses: 10up/action-wordpress-plugin-deploy@stable
-      with:
-        SLUG: meu-plugin
+      env:
         VERSION: ${{ env.DEPLOY_TAG }}
+        SLUG: payment-gateway-pix-for-woocommerce
+        SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+        SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
         ASSETS_DIR: .wordpress-org
         BUILD_DIR: build
-      env:
-        WORDPRESS_ORG_USERNAME: ${{ secrets.WP_ORG_USERNAME }}
-        WORDPRESS_ORG_PASSWORD: ${{ secrets.WP_ORG_PASSWORD }}
 
     # Update version tag
     - name: Bump version and push tag
