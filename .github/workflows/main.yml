@@ -53,7 +53,7 @@ jobs:
         mv ./build/${{ env.PLUGIN_NAME }}.zip ./dist/
 
     - name: Deploy para WordPress.org
-      uses: 10up/action-wordpress-plugin-deploy@v2
+      uses: 10up/action-wordpress-plugin-deploy@stable
       with:
         SLUG: meu-plugin
         VERSION: ${{ env.DEPLOY_TAG }}
