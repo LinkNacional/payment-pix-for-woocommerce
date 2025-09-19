@@ -34,6 +34,12 @@ if (! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME')) {
     define('PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME', plugin_basename(PAYMENT_PIX_FOR_WOOCOMMERCE_FILE));
 }
 
+if (! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS')) {
+    define('PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS', json_encode([
+        'lkn_pix_for_woocommerce_c6',
+    ]));
+}
+
 /**
  * The code that runs during plugin activation.
  * This action is documented in includes/class-payment-pix-for-woocommerce-activator.php

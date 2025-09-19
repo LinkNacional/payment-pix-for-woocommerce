@@ -34,40 +34,38 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $order = wc_get_order($orderWCID);
 
         if ($order->get_payment_method() == 'lkn_pix_for_woocommerce_c6') {
+            error_log($order->get_status());
             if ((($order->get_status() == 'processing' || $order->get_status() == 'completed') && $this->get_option('hidde_paid_pix') === 'yes')) {
                 return;
             }
             wc_get_template(
-                '/pixForWoocommercePaymentQRCodePixC6.php',
+                'pixForWoocommercePaymentQRCodePixC6.php',
                 array(
-                    'pixCodeBase64' => $order->get_meta('_pix_qrcode_base64'),
-                    'pixCodeImageUrl' => $order->get_meta('_pix_qrcode_image_url'),
-                    'pixCodeEmv' => $order->get_meta('_pix_qrcode_emv')
+                    'pixCodeBase64'    => $order->get_meta('_pix_qrcode_base64'),
+                    'pixCodeImageUrl'  => $order->get_meta('_pix_qrcode_image_url'),
+                    'pixCodeEmv'       => $order->get_meta('_pix_qrcode_emv'),
+                    'currencyTxt'      => wc_price($order->get_total()),
+                    'dueDateMsg'       => date_i18n('d/m/Y H:i'),
+                    'donationId'       => $order->get_id()
                 ),
                 'woocommerce/payment/',
                 plugin_dir_path(__FILE__) . 'templates/'
             );
-
-            wp_enqueue_script('lkn-woo-payment-pix-c6-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixC6.js', array(), '1.0.0', 'all');
-            wp_localize_script('lkn-woo-payment-pix-c6-js', 'phpVariables', array(
-                'copiedText' => __('Copied!', 'gateway-de-pagamento-pix-para-woocommerce'),
-            ));
-
-            wp_enqueue_script('lkn-woo-payment-pix-share-modal-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixShareModal.js', array(), '1.0.0', 'all');
-            wp_localize_script('lkn-woo-payment-pix-share-modal-js', 'currentTheme', wp_get_theme()->get('Name'));
-
-            wp_enqueue_style('lkn-woo-payment-pix-c6-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixC6.css', array(), '1.0.0', 'all');
-            wp_enqueue_style('lkn-woo-payment-pix-style-fields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
         }
     }
 
     public function init_form_fields()
     {
         $this->form_fields = array(
+            'title_general' => array(
+                'title' => esc_attr__('General settings', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'type'  => 'title',
+            ),
             'enabled' => array(
                 'title'   => esc_attr__('Enable/Disable', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type'    => 'checkbox',
                 'label'   => __('Enables payment with Pix', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Enable this option to allow customers to pay using Pix.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'default' => 'no',
                 'block_title' => esc_attr__('Enable Pix Payment', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'block_sub_title' => esc_attr__('Activate or deactivate Pix for your store.', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -83,18 +81,23 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_sub_title' => esc_attr__('Displayed to customers during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'input_description' => esc_attr__('Set the title for Pix payment on checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
             ),
-            'title_general' => array(
-                'title' => esc_attr__('General settings', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type'  => 'title',
-                // Não precisa de block_title ou block_sub_title aqui!
+            'description' => array(
+                'title'       => esc_attr__('Description', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'type'        => 'textarea',
+                'description' => esc_attr__('Enter the description that will be shown to the user during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'default'     => esc_attr__('Pay for your purchase with Pix using C6 Bank.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'desc_tip'    => true,
+                'block_title' => esc_attr__('Checkout Description', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'block_sub_title' => esc_attr__('Shown to customers during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Description shown to customers during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
             ),
             'pix_key' => array(
-                'title' => esc_attr__('C6 Pix Key', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('Credentials', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type' => 'text',
                 'custom_attributes' => array(
                     'required' => 'required'
                 ),
-                'description' => esc_attr__('Enter your C6 Pix Key.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Enter your credentials.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'desc_tip' => true,
                 'default' => '',
                 'block_title' => esc_attr__('Pix Key', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -113,6 +116,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_title' => esc_attr__('Client ID', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'block_sub_title' => esc_attr__('Provided by C6 Bank for API access.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'input_description' => esc_attr__('Your C6 Bank Client ID.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'join' => 'pix_key'
             ),
             'client_secret' => array(
                 'title' => esc_attr__('C6 Client Secret', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -126,11 +130,12 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_title' => esc_attr__('Client Secret', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'block_sub_title' => esc_attr__('Provided by C6 Bank for API access.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'input_description' => esc_attr__('Your C6 Bank Client Secret.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'join' => 'pix_key'
             ),
             'certificate_crt_path' => array(
-                'title' => esc_attr__('Certificate .crt File', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('Certificates', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type' => 'file',
-                'description' => esc_attr__('Upload your .crt certificate file.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Upload your .crt and .key certificates files.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'desc_tip' => true,
                 'default' => '',
                 'block_title' => esc_attr__('Certificate .crt', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -146,16 +151,48 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_title' => esc_attr__('Certificate .key', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'block_sub_title' => esc_attr__('Required for secure Pix transactions.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'input_description' => esc_attr__('Upload the .key certificate file for secure Pix transactions.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'join' => 'certificate_crt_path'
             ),
-            'description' => array(
-                'title'       => esc_attr__('Description', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type'        => 'textarea',
-                'description' => esc_attr__('Enter the description that will be shown to the user during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'default'     => esc_attr__('Pay for your purchase with Pix using C6 Bank.', 'gateway-de-pagamento-pix-para-woocommerce'),
+            'additional_resources' => array(
+                'title' => esc_attr__('Additional Resources', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'type'  => 'title',
+            ),
+            'pix_expiration_minutes' => array(
+                'title'       => esc_attr__('Expiration option', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'type'        => 'number',
+                'description' => esc_attr__('Set the expiration option.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'default'     => 30,
                 'desc_tip'    => true,
-                'block_title' => esc_attr__('Checkout Description', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => esc_attr__('Shown to customers during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Description shown to customers during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'custom_attributes' => array(
+                    'min'  => '1',
+                    'step' => '1',
+                ),
+                'block_title' => esc_attr__('Pix Expiration Time (minutes)', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'block_sub_title' => esc_attr__('Set how long Pix payment is valid.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Expiration time for Pix payment in minutes.', 'gateway-de-pagamento-pix-para-woocommerce'),
+            ),
+            'generate_pix_after_expiration' => array(
+                'title' => esc_attr__('Generate Pix After Expiration', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'type' => 'checkbox',
+                'label' => esc_attr__('Enable to generate a new Pix payment when the order status changes from cancelled or failed back to pending.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Enable this option to automatically generate a new Pix payment if the order returns to pending after being cancelled or failed.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'desc_tip' => true,
+                'default' => 'no',
+                'block_title' => esc_attr__('Generate Pix After Expiration', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'block_sub_title' => esc_attr__('Automatically generate Pix for returned orders.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Generate a new Pix payment if the order returns to pending.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'join' => 'pix_expiration_minutes',
+            ),
+            'generate_pix_button' => array(
+                'title' => esc_attr__('Enable Pix Button on Checkout', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'type' => 'checkbox',
+                'label' => esc_attr__('Show Pix payment button during checkout', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Enable this option to display the Pix payment button on the checkout page for customers.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'desc_tip' => true,
+                'default' => 'yes',
+                'block_title' => esc_attr__('Pix Button on Checkout', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'block_sub_title' => esc_attr__('Show Pix payment button for customers.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Show Pix payment button on the checkout page.', 'gateway-de-pagamento-pix-para-woocommerce'),
             ),
             'hidde_paid_pix' => array(
                 'title' => esc_attr__('Hide Pix after payment', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -168,44 +205,19 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_sub_title' => esc_attr__('Hide Pix QRCode for completed or processing orders.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'input_description' => esc_attr__('Hide Pix QRCode for customers with completed or processing orders.', 'gateway-de-pagamento-pix-para-woocommerce'),
             ),
-            'additional_resources' => array(
-                'title' => esc_attr__('Additional Resources', 'gateway-de-pagamento-pix-para-woocommerce'),
+            'developer' => array(
+                'title' => esc_attr__('Developer', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type'  => 'title',
-                // Não precisa de block_title ou block_sub_title aqui!
             ),
-            'pix_expiration_minutes' => array(
-                'title'       => esc_attr__('Pix Expiration Time (minutes)', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type'        => 'number',
-                'description' => esc_attr__('Set the expiration time for the Pix payment in minutes.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'default'     => 30,
-                'desc_tip'    => true,
-                'custom_attributes' => array(
-                    'min'  => '1',
-                    'step' => '1',
-                ),
-                'block_title' => esc_attr__('Expiration Time', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => esc_attr__('Set how long Pix payment is valid.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Expiration time for Pix payment in minutes.', 'gateway-de-pagamento-pix-para-woocommerce'),
-            ),
-            'generate_pix_after_expiration' => array(
-                'title' => esc_attr__('Generate Pix After Expiration', 'gateway-de-pagamento-pix-para-woocommerce'),
+            'debug' => array(
+                'title' => esc_attr__('Debug', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type' => 'checkbox',
-                'label' => esc_attr__('Enable to generate a new Pix payment when the order status changes from cancelled or failed back to pending.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'desc_tip' => true,
-                'default' => 'no',
-                'block_title' => esc_attr__('Generate Pix After Expiration', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => esc_attr__('Automatically generate Pix for returned orders.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Generate a new Pix payment if the order returns to pending.', 'gateway-de-pagamento-pix-para-woocommerce'),
-            ),
-            'generate_pix_button' => array(
-                'title' => esc_attr__('Enable Pix Button on Checkout', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type' => 'checkbox',
-                'label' => esc_attr__('Show Pix payment button during checkout', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'desc_tip' => true,
-                'default' => 'yes',
-                'block_title' => esc_attr__('Pix Button on Checkout', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => esc_attr__('Show Pix payment button for customers.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Show Pix payment button on the checkout page.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'label' => esc_attr__('Enable debug logs.', 'gateway-de-pagamento-pix-para-woocommerce') . ' ' . wp_kses_post('<a href="' . esc_url(admin_url('admin.php?page=wc-status&tab=logs')) . '" target="_blank">'. __('See logs', 'gateway-de-pagamento-pix-para-woocommerce') .'</a>'),
+                'description' => esc_attr__('Enable this option to log Pix payment events for troubleshooting.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'default' =>  'no',
+                'block_title' => esc_attr__('Debug Mode', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'block_sub_title' => esc_attr__('Enable debug logs for troubleshooting.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Enable debug logs for troubleshooting.', 'gateway-de-pagamento-pix-para-woocommerce'),
             ),
             'test_integration' => array(
                 'title' => esc_attr__('Test Integration', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -216,20 +228,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_title' => esc_attr__('Test Integration', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'block_sub_title' => esc_attr__('Test your Pix integration after saving.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'input_description' => esc_attr__('Test your Pix integration after saving.', 'gateway-de-pagamento-pix-para-woocommerce'),
-            ),
-            'developer' => array(
-                'title' => esc_attr__('Developer', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type'  => 'title',
-                // Não precisa de block_title ou block_sub_title aqui!
-            ),
-            'debug' => array(
-                'title' => esc_attr__('Debug', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type' => 'checkbox',
-                'label' => esc_attr__('Enable debug logs.', 'gateway-de-pagamento-pix-para-woocommerce') . ' ' . wp_kses_post('<a href="' . esc_url(admin_url('admin.php?page=wc-status&tab=logs')) . '" target="_blank">'. __('See logs', 'gateway-de-pagamento-pix-para-woocommerce') .'</a>'),
-                'default' =>  'no',
-                'block_title' => esc_attr__('Debug Mode', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => esc_attr__('Enable debug logs for troubleshooting.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Enable debug logs for troubleshooting.', 'gateway-de-pagamento-pix-para-woocommerce'),
             ),
         );
     }
@@ -261,100 +259,120 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $order = wc_get_order($orderId);
         $valid = true;
 
-        if ($valid) {
-            try {
-                $cpf = sanitize_text_field($_POST['pix_for_woocommerce_cpf']);
+        try {
+            // Caminhos dos certificados
+            $crt_path = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/certs/cert.crt';
+            error_log($crt_path);
+            $key_path = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/certs/cert.key';
 
-                if ($cpf === '' || !$this->validateCpfCnpj($cpf)) {
-                    throw new Exception(__('Please enter a valid CPF or CNPJ.', 'gateway-de-pagamento-pix-para-woocommerce'));
-                }
-                if ($this->get_option('api_key') == '') {
-                    throw new Exception(__('API key is not configured. Please set the api key in the plugin settings.', 'gateway-de-pagamento-pix-para-woocommerce'));
-                }
-                $email = sanitize_email($order->get_billing_email());
-                $tel = sanitize_text_field($order->get_billing_phone());
+            // 1. Autenticação para obter o token
+            $auth_url = 'https://baas-api-sandbox.c6bank.info/v1/auth/';
+            $auth_header = [
+                'Authorization: Basic YzA5OTJlMjAtYjAyMy00MzY1LWIwNmYtZWE3ZTc2ZjU1MDcxOjRuS2RkSnhZbWdROUtSaVVQOEQzR0pZSENsREkxRlU1',
+                'Content-Type: application/x-www-form-urlencoded',
+                'Host: baas-api-sandbox.c6bank.info'
+            ];
 
-                $data = array(
-                    "apiKey" => $this->get_option('api_key'),
-                    "order_id" => $order->get_id(),
-                    "payer_email" => $email,
-                    "payer_name" => $order->get_billing_first_name() . ' ' . $order->get_billing_last_name(),
-                    "payer_cpf_cnpj" => $cpf,
-                    "days_due_date" => $this->get_option('pix_key_type'),
-                    "notification_url" => home_url('/wp-json/pixC6/verifyPix'),
-                    "items" => array()
-                );
+            $ch = curl_init($auth_url);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $auth_header);
+            curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
+            curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
+            // Body como x-www-form-urlencoded
+            curl_setopt($ch, CURLOPT_POSTFIELDS, 'grant_type=client_credentials');
+            $auth_response = curl_exec($ch);
+            // error_log(json_encode($auth_response));
+            $auth_error = curl_error($ch);
+            curl_close($ch);
 
-                foreach ($order->get_items() as $item) {
-                    $product = $item->get_product();
-                    $data['items'][] = array(
-                        "item_id" => $product->get_id(),
-                        "description" => $product->get_name(),
-                        "quantity" => $item->get_quantity(),
-                        "price_cents" => $product->get_price() * 100
-                    );
-                }
-
-                $data['items'][] = array(
-                    "item_id" => 'shipping',
-                    "description" => 'Shipping',
-                    "quantity" => 1,
-                    "price_cents" => $order->get_shipping_total() * 100
-                );
-
-                // Troque a URL abaixo para o endpoint da API Pix do C6
-                $url = "https://api.c6bank.com/pix/create/";
-
-                $response = wp_remote_post(
-                    $url,
-                    array(
-                        'method' => 'POST',
-                        'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
-                        'body' => wp_json_encode($data)
-                    )
-                );
-
-                if (is_wp_error($response)) {
-                    $error_message = $response->get_error_message();
-                    throw new Exception($error_message);
-                } else {
-                    $bodyResponse = json_decode(wp_remote_retrieve_body($response));
-                    if ($this->get_option('debug') === 'yes') {
-                        $this->log->log('info', $this->id, array(
-                            'response' => $bodyResponse,
-                            'request' => array(
-                                'url' => $url,
-                                'data' => $data
-                            ),
-                        ));
-                    }
-                    // Adapte conforme o retorno da API do C6
-                    if (isset($bodyResponse->result) && $bodyResponse->result == 'success') {
-                        $order->update_meta_data('_pix_qrcode_image_url', $bodyResponse->pix_code->qrcode_image_url);
-                        $order->update_meta_data('_pix_qrcode_base64', $bodyResponse->pix_code->qrcode_base64);
-                        $order->update_meta_data('_pix_qrcode_emv', $bodyResponse->pix_code->emv);
-                        $order->update_meta_data('_pix_transaction_id', $bodyResponse->transaction_id);
-                        $order->save();
-                    } else {
-                        throw new Exception($bodyResponse->response_message ?? 'Erro ao gerar Pix.');
-                    }
-                }
-            } catch (Exception $e) {
-                $this->add_error($e->getMessage());
-                $valid = false;
+            if ($auth_error || !$auth_response) {
+                throw new Exception('Erro na autenticação: ' . $auth_error);
             }
-        }
 
-        if ($valid) {
-            return array(
+            $auth_data = json_decode($auth_response, true);
+            if (empty($auth_data['access_token'])) {
+                throw new Exception('Token não recebido da API C6.');
+            }
+            $access_token = $auth_data['access_token'];
+
+            // 2. Criar Pix usando o token
+            $pix_url = 'https://baas-api-sandbox.c6bank.info/v2/pix/cob';
+            $pix_header = [
+                'Authorization: Bearer ' . $access_token,
+                'Content-Type: application/json',
+                'Host: baas-api-sandbox.c6bank.info'
+            ];
+
+            $pix_body = [
+                "calendario" => ["expiracao" => 3600],
+                "devedor" => [
+                    "cnpj" => "12345678000195",
+                    "nome" => "Empresa de Serviços SA"
+                ],
+                "valor" => [
+                    "original" => "37.00",
+                    "modalidadeAlteracao" => 1
+                ],
+                "chave" => "976b154c-3ba5-45c9-95fd-ff082c5d302f",
+                "solicitacaoPagador" => "Serviço realizado.",
+                "infoAdicionais" => [
+                    [
+                        "nome" => "Campo 1",
+                        "valor" => "Informação Adicional1 do PSP-Recebedor"
+                    ],
+                    [
+                        "nome" => "Campo 2",
+                        "valor" => "Informação Adicional2 do PSP-Recebedor"
+                    ]
+                ]
+            ];
+
+            $ch = curl_init($pix_url);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, $pix_header);
+            curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
+            curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pix_body));
+            $pix_response = curl_exec($ch);
+            error_log(json_encode($pix_response));
+            $pix_error = curl_error($ch);
+            curl_close($ch);
+
+            if ($pix_error || !$pix_response) {
+                throw new Exception('Erro ao criar Pix: ' . $pix_error);
+            }
+
+            $pix_data = json_decode($pix_response, true);
+            error_log(json_encode($pix_data));
+            if (empty($pix_data['pixCopiaECola'])) {
+                throw new Exception('Pix não gerado corretamente.');
+            }
+
+            $pixCopiaECola = $pix_data['pixCopiaECola'];
+            $pixTxID = $pix_data['txid'];
+
+            // Gera a URL do QR Code usando a API pública
+            $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?data=' . urlencode($pixCopiaECola);
+
+            // Salva no pedido
+            $order->update_meta_data('_pix_qrcode_emv', $pixCopiaECola);
+            $order->update_meta_data('_pix_qrcode_image_url', $qrCodeUrl);
+            $order->update_meta_data('_pix_txid', $pixTxID);
+            $order->save();
+
+            return [
                 'result'   => 'success',
                 'redirect' => $this->get_return_url($order)
-            );
-        } else {
-            return array(
+            ];
+
+        } catch (Exception $e) {
+            $this->add_error($e->getMessage());
+            return [
                 'result'   => 'fail',
                 'redirect' => ''
-            );
+            ];
         }
     }
 
@@ -427,11 +445,35 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
     public function checkoutScripts(): void
     {
-        wp_enqueue_script('LknPaymentPixForWoocommerceFixInfiniteLoading-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceFixInfiniteLoading.js', array(), '1.0.0', true);
-        wp_enqueue_script('LknPaymentPixForWoocommercePixC6-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixC6.js', array(), '1.0.0', true);
-        wp_localize_script('LknPaymentPixForWoocommercePixC6-js', 'phpVariables', array(
-            'copiedText' => __('Copied!', 'gateway-de-pagamento-pix-para-woocommerce'),
-        ));
+        wp_enqueue_style(
+            'payment-pix-for-woo-pix-template',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixC6.css',
+            array(),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            'all'
+        );
+
+        wp_enqueue_script(
+            'payment-pix-for-woo-pix-template',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixC6.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
+        );
+
+        wp_localize_script(
+            'payment-pix-for-woo-pix-template',
+            'phpVarsPix',
+            array(
+                'nextVerify'   => __('Next verification in (Number of attempts:', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'successPayment' => __('Payment confirmed!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'pixButton'    => __('I have already paid the PIX', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'copy'         => __('COPY', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'copied'       => __('COPIED!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'shareTitle'   => __('Share PIX code', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'shareError'   => __('Your browser does not support sharing.', 'gateway-de-pagamento-pix-para-woocommerce'),
+            )
+        );
     }
 
     public function admin_options() {

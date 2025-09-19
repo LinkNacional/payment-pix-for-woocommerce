@@ -22,9 +22,9 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    background: #f7f7f7;
+    background: transparent;
     border-radius: 8px;
-    padding: 18px 0;
+    padding: 188px 0px 0px 18px;
 }
 
 .admin-gateway-sidebar {
@@ -74,25 +74,38 @@
 }
 
 .admin-gateway-title-link {
-    display: block;
+    display: flex;
     padding: 12px 24px;
-    background: #f7f7f7;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background: #fff;
     border-radius: 6px 6px 0 0;
     font-weight: 600;
     font-size: 1.2em;
     color: #333;
     text-decoration: none;
     margin-bottom: -1px;
-    transition: background 0.2s;
+    transition: background 0.2s, box-shadow 0.2s, top 0.2s;
     cursor: pointer;
     border: 1px solid #e0e0e0;
-    border-bottom: none;
+    position: relative;
+    outline: none !important;
+    box-shadow: none !important;
+    top: 0;
+    z-index: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .admin-gateway-title-link.active {
-    background: #fff;
+    background: #f5f5f5;
     color: #007cba;
-    border-bottom: 2px solid #007cba;
+    border-bottom: none;
+    top: 1px;
+    z-index: 3;
+    outline: none !important;
+    box-shadow: none !important;
 }
 
 .admin-gateway-block {
@@ -185,33 +198,68 @@
     margin-bottom: 2px;
 }
 
+.admin-gateway-joined-label-desc {
+    margin-left: -5px;
+    width: 100%;
+    flex: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 0 0 0;
+}
+
+.admin-gateway-joined-component-bg {
+    margin-left: -5px;
+    padding: 0px;
+    background: none;
+    border-radius: 0;
+}
+
 .admin-gateway-button {
     max-width: 400px;
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-size: 1.1em;
+    font-weight: 600;
+    background: #007cba;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
 }
 
-.admin-gateway-checkbox {
-    width: 23px !important;
-    min-width: 23px !important;
-    height: 23px !important;
-    min-height: 23px !important;
-    margin: 0px !important;
-}
-
-.admin-gateway-checkbox:checked::before {
-    width: 26px !important;
-    height: 26px !important;
-    transform: scale(1);
-    transform-origin: center !important;
+.admin-gateway-button:hover,
+.admin-gateway-button:focus {
+    background: #005fa3;
 }
 
 .admin-gateway-input,
 .admin-gateway-textarea,
 .admin-gateway-select,
-.admin-gateway-file,
 .admin-gateway-password,
 .admin-gateway-number {
     width: 100%;
     max-width: 400px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #e0e0e0;
+    font-size: 1.1em;
+    background: #fff;
+    color: #333;
+    transition: border-color 0.2s;
+}
+
+.admin-gateway-input:focus,
+.admin-gateway-password:focus,
+.admin-gateway-number:focus,
+.admin-gateway-select:focus,
+.admin-gateway-textarea:focus {
+    border-color: #007cba;
+    outline: none;
+}
+
+.admin-gateway-file {
+    width: fit-content;
 }
 
 .admin-gateway-textarea {
@@ -232,9 +280,60 @@ p.submit {
     display: none !important;
 }
 
+/* NOVAS CLASSES PARA RADIO */
+.admin-gateway-radio-label {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+}
+
+.admin-gateway-radio {
+    margin-right: 8px;
+    accent-color: #007cba;
+}
+
+.admin-gateway-radio-label-text {
+    font-size: 1em;
+    color: #333;
+}
+
+/* NOVAS CLASSES PARA CHECKBOX */
+.admin-gateway-checkbox-label {
+    display: flex;
+    align-items: center;
+    font-size: 1.1em;
+    cursor: pointer;
+}
+
+.admin-gateway-checkbox {
+    margin-right: 8px;
+    accent-color: #007cba;
+}
+
+.admin-gateway-checkbox-label-text {
+    margin-top: -4px;
+    font-size: 1em;
+    color: #333;
+}
+
+/* NOVAS CLASSES PARA SELECT */
+.admin-gateway-select {
+    width: 100%;
+    max-width: 400px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid #e0e0e0;
+    font-size: 1.1em;
+    background: #fff;
+    color: #333;
+    transition: border-color 0.2s;
+}
+
 /* Card Update */
 
-.pixforwoo-status-card {
+.block-status-card {
     width: 100%;
     max-width: 400px;
     border-radius: 8px;
@@ -248,14 +347,14 @@ p.submit {
     box-sizing: border-box;
 }
 
-.pixforwoo-status-card-header {
+.block-status-card-header {
     display: flex;
     align-items: center;
     gap: 10px;
     margin-bottom: 6px;
 }
 
-.pixforwoo-status-card-title {
+.block-status-card-title {
     color: #43c463;
     font-size: 1.08em;
     font-weight: 700;
@@ -263,7 +362,7 @@ p.submit {
     letter-spacing: 0.5px;
 }
 
-.pixforwoo-status-card-description {
+.block-status-card-description {
     font-size: 0.97em;
     margin: 0;
     color: #333;
@@ -272,7 +371,7 @@ p.submit {
 
 /* Card Invoice */
 
-.pixforwoo-promotional-card {
+.block-promotional-card {
     position: relative;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     border-radius: 12px;
@@ -288,7 +387,7 @@ p.submit {
     box-sizing: border-box;
 }
 
-.pixforwoo-promotional-card-bg {
+.block-promotional-card-bg {
     position: absolute;
     top: -40px;
     right: -40px;
@@ -300,7 +399,7 @@ p.submit {
     z-index: 0;
 }
 
-.pixforwoo-promotional-card-content {
+.block-promotional-card-content {
     position: relative;
     z-index: 1;
     display: flex;
@@ -308,7 +407,7 @@ p.submit {
     gap: 0;
 }
 
-.pixforwoo-promotional-card-title {
+.block-promotional-card-title {
     margin: 0 0 12px 0;
     font-size: 17px;
     font-weight: 700;
@@ -317,20 +416,20 @@ p.submit {
     letter-spacing: 0.5px;
 }
 
-.pixforwoo-promotional-card-description {
+.block-promotional-card-description {
     margin: 0 0 18px 0;
     font-size: 14px;
     line-height: 1.5;
     color: rgba(255, 255, 255, 0.92);
 }
 
-.pixforwoo-promotional-card-buttons {
+.block-promotional-card-buttons {
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
 }
 
-.pixforwoo-promotional-card-btn {
+.block-promotional-card-btn {
     padding: 8px 18px;
     border-radius: 6px;
     font-size: 13px;
@@ -343,26 +442,26 @@ p.submit {
     outline: none;
 }
 
-.pixforwoo-promotional-card-btn-learn {
+.block-promotional-card-btn-learn {
     background: rgba(255, 255, 255, 0.18);
     border: 1px solid rgba(255, 255, 255, 0.28);
     color: #fff;
     backdrop-filter: blur(10px);
 }
 
-.pixforwoo-promotional-card-btn-learn:hover,
-.pixforwoo-promotional-card-btn-learn:focus {
+.block-promotional-card-btn-learn:hover,
+.block-promotional-card-btn-learn:focus {
     background: rgba(255, 255, 255, 0.28);
     transform: translateY(-1px);
 }
 
-.pixforwoo-promotional-card-btn-install {
+.block-promotional-card-btn-install {
     background: rgba(255, 255, 255, 0.95);
     color: #667eea;
 }
 
-.pixforwoo-promotional-card-btn-install:hover,
-.pixforwoo-promotional-card-btn-install:focus {
+.block-promotional-card-btn-install:hover,
+.block-promotional-card-btn-install:focus {
     background: #fff;
     transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
@@ -409,16 +508,12 @@ p.submit {
         font-size: 1.4em;
     }
 
-    .admin-gateway-top-menu {
-        flex-direction: column;
-        gap: 10px;
-        margin-bottom: 12px !important;
+    .admin-gateway-title-link {
+        font-size: .95em;
     }
 
-    .admin-gateway-title-link {
-        font-size: 1em;
-        padding: 10px 14px;
-        border-radius: 6px;
+    .admin-gateway-file {
+        max-width: 240px;
     }
 
     .admin-gateway-block {
@@ -449,8 +544,8 @@ p.submit {
         justify-content: center;
     }
 
-    .pixforwoo-status-card,
-    .pixforwoo-promotional-card {
+    .block-status-card,
+    .block-promotional-card {
         max-width: 100%;
         padding: 14px 10px;
     }
@@ -467,13 +562,13 @@ p.submit {
         font-size: 1.1em;
     }
 
-    .pixforwoo-status-card-title,
-    .pixforwoo-promotional-card-title {
+    .block-status-card-title,
+    .block-promotional-card-title {
         font-size: 1em;
     }
 
-    .pixforwoo-status-card-description,
-    .pixforwoo-promotional-card-description {
+    .block-status-card-description,
+    .block-promotional-card-description {
         font-size: 0.95em;
     }
 }

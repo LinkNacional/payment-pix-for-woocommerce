@@ -18,6 +18,12 @@ foreach ($form_fields as $key => $field) {
         $blocks[$current_block]['fields'][$key] = $field;
     }
 }
+
+// Indexa todos os campos para busca rápida de pai/filho
+$field_index = [];
+foreach ($form_fields as $key => $field) {
+    $field_index[$key] = $field;
+}
 ?>
 <div class="admin-gateway-page-wrapper">
     <div class="admin-gateway-content">
@@ -36,174 +42,391 @@ foreach ($form_fields as $key => $field) {
                 <?php wp_nonce_field('woocommerce-options'); ?>
                 <?php foreach ($blocks as $block_id => $block): ?>
                     <div class="admin-gateway-block<?php echo $block_id === $first_block_id ? ' active' : ''; ?>" id="block-<?php echo esc_attr($block_id); ?>">
-                        <?php foreach ($block['fields'] as $key => $field): ?>
-                            <div class="admin-gateway-field-parent-flex">
-                                <div class="admin-gateway-field-label-desc">
-                                    <?php if (!empty($field['title']) && $field['type'] !== 'title'): ?>
-                                        <span class="admin-gateway-label">
-                                            <?php echo esc_html($field['title']); ?>
-                                        </span>
-                                    <?php endif; ?>
-                                    <?php if (!empty($field['description'])): ?>
-                                        <span class="admin-gateway-description">
-                                            <?php echo esc_html($field['description']); ?>
-                                        </span>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="admin-gateway-field-component-bg">
-                                    <!-- Block Title ou Title -->
+                        <?php
+                        foreach ($block['fields'] as $key => $field):
+                            if (!empty($field['join'])) continue;
+
+                            // Busca filhos deste campo
+                            $children = [];
+                            foreach ($block['fields'] as $child_key => $child_field) {
+                                if (!empty($child_field['join']) && $child_field['join'] === $key) {
+                                    $children[$child_key] = $child_field;
+                                }
+                            }
+                        ?>
+                        <div class="admin-gateway-field-parent-flex">
+                            <div class="admin-gateway-field-label-desc">
+                                <?php if (!empty($field['title']) && $field['type'] !== 'title'): ?>
                                     <span class="admin-gateway-label">
-                                        <?php
-                                        if (!empty($field['block_title'])) {
-                                            echo esc_html($field['block_title']);
-                                        } elseif (!empty($field['title']) && $field['type'] !== 'title') {
-                                            echo esc_html($field['title']);
-                                        }
-                                        ?>
+                                        <?php echo esc_html($field['title']); ?>
                                     </span>
-                                    <!-- Block Sub Title ou Description -->
+                                <?php endif; ?>
+                                <?php if (!empty($field['description'])): ?>
+                                    <span class="admin-gateway-description">
+                                        <?php echo esc_html($field['description']); ?>
+                                    </span>
+                                <?php endif; ?>
+                            </div>
+                            <div class="admin-gateway-field-component-bg">
+                                <span class="admin-gateway-label">
                                     <?php
-                                    $sub = !empty($field['block_sub_title']) ? $field['block_sub_title'] : (!empty($field['description']) ? $field['description'] : '');
-                                    if ($sub):
+                                    if (!empty($field['block_title'])) {
+                                        echo esc_html($field['block_title']);
+                                    } elseif (!empty($field['title']) && $field['type'] !== 'title') {
+                                        echo esc_html($field['title']);
+                                    }
                                     ?>
-                                        <span class="admin-gateway-description">
-                                            <?php echo esc_html($sub); ?>
-                                        </span>
-                                    <?php endif; ?>
-                                    <hr class="admin-gateway-hr">
-                                    <div class="admin-gateway-field-input-wrapper">
-                                        <?php
-                                        switch ($field['type']) {
-                                            case 'text':
-                                            case 'password':
-                                            case 'number':
-                                                ?>
-                                                <input
-                                                    type="<?php echo esc_attr($field['type']); ?>"
-                                                    name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
-                                                    id="<?php echo esc_attr($key); ?>"
-                                                    value="<?php echo esc_attr($gateway->get_option($key)); ?>"
-                                                    class="admin-gateway-input"
-                                                    <?php
-                                                    if (isset($field['custom_attributes']) && is_array($field['custom_attributes'])) {
-                                                        foreach ($field['custom_attributes'] as $attr => $val) {
-                                                            echo esc_attr($attr) . '="' . esc_attr($val) . '" ';
-                                                        }
+                                </span>
+                                <?php
+                                $sub = !empty($field['block_sub_title']) ? $field['block_sub_title'] : (!empty($field['description']) ? $field['description'] : '');
+                                if ($sub):
+                                ?>
+                                    <span class="admin-gateway-description">
+                                        <?php echo esc_html($sub); ?>
+                                    </span>
+                                <?php endif; ?>
+                                <hr class="admin-gateway-hr">
+                                <div class="admin-gateway-field-input-wrapper">
+                                    <?php
+                                    // Renderiza o campo pai
+                                    switch ($field['type']) {
+                                        case 'text':
+                                        case 'password':
+                                        case 'number':
+                                            ?>
+                                            <input
+                                                type="<?php echo esc_attr($field['type']); ?>"
+                                                name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
+                                                id="<?php echo esc_attr($key); ?>"
+                                                value="<?php echo esc_attr($gateway->get_option($key)); ?>"
+                                                class="admin-gateway-input"
+                                                <?php
+                                                if (isset($field['custom_attributes']) && is_array($field['custom_attributes'])) {
+                                                    foreach ($field['custom_attributes'] as $attr => $val) {
+                                                        echo esc_attr($attr) . '="' . esc_attr($val) . '" ';
                                                     }
-                                                    ?>
-                                                />
-                                                <?php
-                                                break;
-                                            case 'color':
-                                                ?>
-                                                <input
-                                                    type="color"
-                                                    name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
-                                                    id="<?php echo esc_attr($key); ?>"
-                                                    value="<?php echo esc_attr($gateway->get_option($key)); ?>"
-                                                    class="admin-gateway-input"
-                                                />
-                                                <?php
-                                                break;
-                                            case 'url':
-                                                ?>
-                                                <input
-                                                    type="url"
-                                                    name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
-                                                    id="<?php echo esc_attr($key); ?>"
-                                                    value="<?php echo esc_attr($gateway->get_option($key)); ?>"
-                                                    placeholder="https://"
-                                                    class="admin-gateway-input"
-                                                />
-                                                <?php
-                                                break;
-                                            case 'button':
-                                                $button_class = 'admin-gateway-button';
-                                                if (empty($field['class'])) {
-                                                    $button_class .= ' button button-primary';
-                                                } else {
-                                                    $button_class .= ' ' . esc_attr($field['class']);
                                                 }
                                                 ?>
-                                                <button
-                                                    type="button"
-                                                    id="<?php echo esc_attr($key); ?>"
-                                                    class="<?php echo esc_attr($button_class); ?>"
-                                                    <?php
-                                                    if (isset($field['custom_attributes']) && is_array($field['custom_attributes'])) {
-                                                        foreach ($field['custom_attributes'] as $attr => $val) {
-                                                            echo esc_attr($attr) . '="' . esc_attr($val) . '" ';
-                                                        }
+                                            />
+                                            <?php
+                                            break;
+                                        case 'color':
+                                            ?>
+                                            <input
+                                                type="color"
+                                                name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
+                                                id="<?php echo esc_attr($key); ?>"
+                                                value="<?php echo esc_attr($gateway->get_option($key)); ?>"
+                                                class="admin-gateway-input"
+                                            />
+                                            <?php
+                                            break;
+                                        case 'url':
+                                            ?>
+                                            <input
+                                                type="url"
+                                                name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
+                                                id="<?php echo esc_attr($key); ?>"
+                                                value="<?php echo esc_attr($gateway->get_option($key)); ?>"
+                                                placeholder="https://"
+                                                class="admin-gateway-input"
+                                            />
+                                            <?php
+                                            break;
+                                        case 'button':
+                                            $button_class = 'admin-gateway-button';
+                                            if (empty($field['class'])) {
+                                                $button_class .= ' button button-primary';
+                                            } else {
+                                                $button_class .= ' ' . esc_attr($field['class']);
+                                            }
+                                            ?>
+                                            <button
+                                                type="button"
+                                                id="<?php echo esc_attr($key); ?>"
+                                                class="<?php echo esc_attr($button_class); ?>"
+                                                <?php
+                                                if (isset($field['custom_attributes']) && is_array($field['custom_attributes'])) {
+                                                    foreach ($field['custom_attributes'] as $attr => $val) {
+                                                        echo esc_attr($attr) . '="' . esc_attr($val) . '" ';
                                                     }
-                                                    ?>
-                                                ><?php echo !empty($field['label']) ? esc_html($field['label']) : esc_html($field['title']); ?></button>
-                                                <?php
-                                                break;
-                                            case 'textarea':
+                                                }
                                                 ?>
-                                                <textarea
-                                                    name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
-                                                    id="<?php echo esc_attr($key); ?>"
-                                                    class="admin-gateway-textarea"
-                                                ><?php echo esc_textarea($gateway->get_option($key)); ?></textarea>
-                                                <?php
-                                                break;
-                                            case 'checkbox':
-                                                ?>
-                                                <div class="admin-gateway-checkbox-wrapper" style="display: flex; flex-direction: column;">
-                                                    <label style="display: flex; align-items: center;">
-                                                        <input
-                                                            type="checkbox"
-                                                            name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
-                                                            id="<?php echo esc_attr($key); ?>"
-                                                            value="yes"
-                                                            class="admin-gateway-checkbox"
-                                                            <?php checked($gateway->get_option($key), 'yes'); ?>
-                                                        />
-                                                        <?php if (!empty($field['label'])): ?>
-                                                            <span style="margin-left: 8px;">
-                                                                <?php echo wp_kses_post($field['label']); ?>
-                                                            </span>
-                                                        <?php endif; ?>
-                                                    </label>
-                                                </div>
-                                                <?php
-                                                break;
-                                            case 'select':
-                                                ?>
-                                                <select
-                                                    name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
-                                                    id="<?php echo esc_attr($key); ?>"
-                                                    class="admin-gateway-select"
-                                                >
-                                                    <?php foreach ($field['options'] as $option_key => $option_label): ?>
-                                                        <option value="<?php echo esc_attr($option_key); ?>" <?php selected($gateway->get_option($key), $option_key); ?>>
-                                                            <?php echo esc_html($option_label); ?>
-                                                        </option>
-                                                    <?php endforeach; ?>
-                                                </select>
-                                                <?php
-                                                break;
-                                            case 'file':
-                                                ?>
-                                                <input
-                                                    type="file"
-                                                    name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
-                                                    id="<?php echo esc_attr($key); ?>"
-                                                    class="admin-gateway-file"
-                                                />
-                                                <?php
-                                                break;
-                                        }
-                                        ?>
-                                        <?php if (!empty($field['input_description'])): ?>
-                                            <div class="admin-gateway-input-description">
-                                                <?php echo esc_html($field['input_description']); ?>
+                                            ><?php echo !empty($field['label']) ? esc_html($field['label']) : esc_html($field['title']); ?></button>
+                                            <?php
+                                            break;
+                                        case 'textarea':
+                                            ?>
+                                            <textarea
+                                                name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
+                                                id="<?php echo esc_attr($key); ?>"
+                                                class="admin-gateway-textarea"
+                                            ><?php echo esc_textarea($gateway->get_option($key)); ?></textarea>
+                                            <?php
+                                            break;
+                                        case 'checkbox':
+                                            ?>
+                                            <div class="admin-gateway-checkbox-wrapper">
+                                                <label class="admin-gateway-checkbox-label">
+                                                    <input
+                                                        type="checkbox"
+                                                        name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
+                                                        id="<?php echo esc_attr($key); ?>"
+                                                        value="yes"
+                                                        class="admin-gateway-checkbox"
+                                                        <?php checked($gateway->get_option($key), 'yes'); ?>
+                                                    />
+                                                    <?php if (!empty($field['label'])): ?>
+                                                        <span class="admin-gateway-checkbox-label-text">
+                                                            <?php echo wp_kses_post($field['label']); ?>
+                                                        </span>
+                                                    <?php endif; ?>
+                                                </label>
                                             </div>
+                                            <?php
+                                            break;
+                                        case 'radio':
+                                            if (!empty($field['options']) && is_array($field['options'])) {
+                                                foreach ($field['options'] as $option_value => $option_label) {
+                                                    ?>
+                                                    <label class="admin-gateway-radio-label">
+                                                        <input
+                                                            type="radio"
+                                                            name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
+                                                            value="<?php echo esc_attr($option_value); ?>"
+                                                            <?php checked($gateway->get_option($key), $option_value); ?>
+                                                            class="<?php echo !empty($field['class']) ? esc_attr($field['class']) : 'admin-gateway-radio'; ?>"
+                                                            <?php
+                                                            if (isset($field['custom_attributes']) && is_array($field['custom_attributes'])) {
+                                                                foreach ($field['custom_attributes'] as $attr => $val) {
+                                                                    echo esc_attr($attr) . '="' . esc_attr($val) . '" ';
+                                                                }
+                                                            }
+                                                            ?>
+                                                        />
+                                                        <span class="admin-gateway-radio-label-text">
+                                                            <?php echo esc_html($option_label); ?>
+                                                        </span>
+                                                    </label>
+                                                    <?php
+                                                }
+                                            }
+                                            break;
+                                        case 'select':
+                                            ?>
+                                            <select
+                                                name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
+                                                id="<?php echo esc_attr($key); ?>"
+                                                class="admin-gateway-select"
+                                            >
+                                                <?php foreach ($field['options'] as $option_key => $option_label): ?>
+                                                    <option value="<?php echo esc_attr($option_key); ?>" <?php selected($gateway->get_option($key), $option_key); ?>>
+                                                        <?php echo esc_html($option_label); ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <?php
+                                            break;
+                                        case 'file':
+                                            ?>
+                                            <input
+                                                type="file"
+                                                name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
+                                                id="<?php echo esc_attr($key); ?>"
+                                                class="admin-gateway-file"
+                                            />
+                                            <?php
+                                            break;
+                                    }
+                                    ?>
+                                    <?php if (!empty($field['input_description'])): ?>
+                                        <div class="admin-gateway-input-description">
+                                            <?php echo esc_html($field['input_description']); ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </div>
+                                <?php
+                                // Renderiza os filhos dentro do .admin-gateway-field-component-bg do pai
+                                foreach ($children as $child_key => $child_field): ?>
+                                    <div class="admin-gateway-joined-label-desc">
+                                        <?php if (!empty($child_field['block_title'])): ?>
+                                            <span class="admin-gateway-label">
+                                                <?php echo esc_html($child_field['block_title']); ?>
+                                            </span>
+                                        <?php endif; ?>
+                                        <?php
+                                        $sub = !empty($child_field['block_sub_title']) ? $child_field['block_sub_title'] : (!empty($child_field['description']) ? $child_field['description'] : '');
+                                        if ($sub):
+                                        ?>
+                                            <span class="admin-gateway-description admin-gateway-joined-description">
+                                                <?php echo esc_html($sub); ?>
+                                            </span>
                                         <?php endif; ?>
                                     </div>
-                                </div>
+                                    <div class="admin-gateway-joined-component-bg">
+                                        <hr class="admin-gateway-hr">
+                                        <div class="admin-gateway-field-input-wrapper">
+                                            <?php
+                                            // Renderiza o componente do filho
+                                            switch ($child_field['type']) {
+                                                case 'text':
+                                                case 'password':
+                                                case 'number':
+                                                    ?>
+                                                    <input
+                                                        type="<?php echo esc_attr($child_field['type']); ?>"
+                                                        name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $child_key); ?>"
+                                                        id="<?php echo esc_attr($child_key); ?>"
+                                                        value="<?php echo esc_attr($gateway->get_option($child_key)); ?>"
+                                                        class="admin-gateway-input"
+                                                        <?php
+                                                        if (isset($child_field['custom_attributes']) && is_array($child_field['custom_attributes'])) {
+                                                            foreach ($child_field['custom_attributes'] as $attr => $val) {
+                                                                echo esc_attr($attr) . '="' . esc_attr($val) . '" ';
+                                                            }
+                                                        }
+                                                        ?>
+                                                    />
+                                                    <?php
+                                                    break;
+                                                case 'color':
+                                                    ?>
+                                                    <input
+                                                        type="color"
+                                                        name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $child_key); ?>"
+                                                        id="<?php echo esc_attr($child_key); ?>"
+                                                        value="<?php echo esc_attr($gateway->get_option($child_key)); ?>"
+                                                        class="admin-gateway-input"
+                                                    />
+                                                    <?php
+                                                    break;
+                                                case 'url':
+                                                    ?>
+                                                    <input
+                                                        type="url"
+                                                        name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $child_key); ?>"
+                                                        id="<?php echo esc_attr($child_key); ?>"
+                                                        value="<?php echo esc_attr($gateway->get_option($child_key)); ?>"
+                                                        placeholder="https://"
+                                                        class="admin-gateway-input"
+                                                    />
+                                                    <?php
+                                                    break;
+                                                case 'button':
+                                                    $button_class = 'admin-gateway-button';
+                                                    if (empty($child_field['class'])) {
+                                                        $button_class .= ' button button-primary';
+                                                    } else {
+                                                        $button_class .= ' ' . esc_attr($child_field['class']);
+                                                    }
+                                                    ?>
+                                                    <button
+                                                        type="button"
+                                                        id="<?php echo esc_attr($child_key); ?>"
+                                                        class="<?php echo esc_attr($button_class); ?>"
+                                                        <?php
+                                                        if (isset($child_field['custom_attributes']) && is_array($child_field['custom_attributes'])) {
+                                                            foreach ($child_field['custom_attributes'] as $attr => $val) {
+                                                                echo esc_attr($attr) . '="' . esc_attr($val) . '" ';
+                                                            }
+                                                        }
+                                                        ?>
+                                                    ><?php echo !empty($child_field['label']) ? esc_html($child_field['label']) : esc_html($child_field['title']); ?></button>
+                                                    <?php
+                                                    break;
+                                                case 'textarea':
+                                                    ?>
+                                                    <textarea
+                                                        name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $child_key); ?>"
+                                                        id="<?php echo esc_attr($child_key); ?>"
+                                                        class="admin-gateway-textarea"
+                                                    ><?php echo esc_textarea($gateway->get_option($child_key)); ?></textarea>
+                                                    <?php
+                                                    break;
+                                                case 'checkbox':
+                                                    ?>
+                                                    <div class="admin-gateway-checkbox-wrapper">
+                                                        <label class="admin-gateway-checkbox-label">
+                                                            <input
+                                                                type="checkbox"
+                                                                name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $child_key); ?>"
+                                                                id="<?php echo esc_attr($child_key); ?>"
+                                                                value="yes"
+                                                                class="admin-gateway-checkbox"
+                                                                <?php checked($gateway->get_option($child_key), 'yes'); ?>
+                                                            />
+                                                            <?php if (!empty($child_field['label'])): ?>
+                                                                <span class="admin-gateway-checkbox-label-text">
+                                                                    <?php echo wp_kses_post($child_field['label']); ?>
+                                                                </span>
+                                                            <?php endif; ?>
+                                                        </label>
+                                                    </div>
+                                                    <?php
+                                                    break;
+                                                case 'radio':
+                                                    if (!empty($child_field['options']) && is_array($child_field['options'])) {
+                                                        foreach ($child_field['options'] as $option_value => $option_label) {
+                                                            ?>
+                                                            <label class="admin-gateway-radio-label">
+                                                                <input
+                                                                    type="radio"
+                                                                    name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $child_key); ?>"
+                                                                    value="<?php echo esc_attr($option_value); ?>"
+                                                                    <?php checked($gateway->get_option($child_key), $option_value); ?>
+                                                                    class="<?php echo !empty($child_field['class']) ? esc_attr($child_field['class']) : 'admin-gateway-radio'; ?>"
+                                                                    <?php
+                                                                    if (isset($child_field['custom_attributes']) && is_array($child_field['custom_attributes'])) {
+                                                                        foreach ($child_field['custom_attributes'] as $attr => $val) {
+                                                                            echo esc_attr($attr) . '="' . esc_attr($val) . '" ';
+                                                                        }
+                                                                    }
+                                                                    ?>
+                                                                />
+                                                                <span class="admin-gateway-radio-label-text">
+                                                                    <?php echo esc_html($option_label); ?>
+                                                                </span>
+                                                            </label>
+                                                            <?php
+                                                        }
+                                                    }
+                                                    break;
+                                                case 'select':
+                                                    ?>
+                                                    <select
+                                                        name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $child_key); ?>"
+                                                        id="<?php echo esc_attr($child_key); ?>"
+                                                        class="admin-gateway-select"
+                                                    >
+                                                        <?php foreach ($child_field['options'] as $option_key => $option_label): ?>
+                                                            <option value="<?php echo esc_attr($option_key); ?>" <?php selected($gateway->get_option($child_key), $option_key); ?>>
+                                                                <?php echo esc_html($option_label); ?>
+                                                            </option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                    <?php
+                                                    break;
+                                                case 'file':
+                                                    ?>
+                                                    <input
+                                                        type="file"
+                                                        name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $child_key); ?>"
+                                                        id="<?php echo esc_attr($child_key); ?>"
+                                                        class="admin-gateway-file"
+                                                    />
+                                                    <?php
+                                                    break;
+                                            }
+                                            if (!empty($child_field['input_description'])): ?>
+                                                <div class="admin-gateway-input-description">
+                                                    <?php echo esc_html($child_field['input_description']); ?>
+                                                </div>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
                             </div>
+                        </div>
                         <?php endforeach; ?>
                     </div>
                 <?php endforeach; ?>
@@ -220,7 +443,7 @@ foreach ($form_fields as $key => $field) {
                 $versions = 'Payment PIX for Woo ' . PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION . ' | WooCommerce v' . WC()->version;
 
                 wc_get_template(
-                    'pixForWoocommercePaymentAdminSettingLinkCard.php',
+                    'woocommercePaymentAdminSettingLinkCard.php',
                     array(
                         'backgrounds' => array(
                             'right' => plugin_dir_url(__FILE__) . '../assets/icons/backgroundCardRight.svg',
@@ -237,44 +460,44 @@ foreach ($form_fields as $key => $field) {
                 );
                 ?>
 
-                <div class="pixforwoo-status-card pixforwoo-status-card--success">
-                    <div class="pixforwoo-status-card-header">
+                <div class="block-status-card block-status-card--success">
+                    <div class="block-status-card-header">
                         <span class="dashicons dashicons-yes"></span>
-                        <h4 class="pixforwoo-status-card-title">NOVO: Gateway de pagamento C6</h4>
+                        <h4 class="block-status-card-title">NEW: C6 Payment Gateway</h4>
                     </div>
-                    <p class="pixforwoo-status-card-description">
-                        Agora você pode integrar pagamentos Pix diretamente com o C6 Bank no WooCommerce.
+                    <p class="block-status-card-description">
+                        Now you can integrate Pix payments directly with C6 Bank in WooCommerce.
                     </p>
                 </div>
 
-                <div class="pixforwoo-status-card pixforwoo-status-card--success">
-                    <div class="pixforwoo-status-card-header">
+                <div class="block-status-card block-status-card--success">
+                    <div class="block-status-card-header">
                         <span class="dashicons dashicons-layout"></span>
-                        <h4 class="pixforwoo-status-card-title">NOVO: Template robusto e personalizado</h4>
+                        <h4 class="block-status-card-title">NEW: Robust and Custom Template</h4>
                     </div>
-                    <p class="pixforwoo-status-card-description">
-                        Experimente a nova interface administrativa, mais moderna e intuitiva para gerenciar seus pagamentos.
+                    <p class="block-status-card-description">
+                        Try the new admin interface, more modern and intuitive for managing your payments.
                     </p>
                 </div>
 
-                <div class="pixforwoo-promotional-card">
-                    <div class="pixforwoo-promotional-card-bg"></div>
-                    <div class="pixforwoo-promotional-card-content">
-                        <h3 class="pixforwoo-promotional-card-title">
-                            Plugin: Link de Pagamento de Faturas para WooCommerce
+                <div class="block-promotional-card">
+                    <div class="block-promotional-card-bg"></div>
+                    <div class="block-promotional-card-content">
+                        <h3 class="block-promotional-card-title">
+                            Plugin: Invoice Payment Link for WooCommerce
                         </h3>
-                        <p class="pixforwoo-promotional-card-description">
-                            O Plugin Link de Pagamento é a solução completa para o seu negócio. Com ele, é possível gerar links de pagamento, parcelar compras em múltiplos cartões, configurar cobranças recorrentes, aplicar descontos e taxas, e criar orçamentos detalhados.
+                        <p class="block-promotional-card-description">
+                            The Invoice Payment Plugin is the complete solution for your business. With it, you can generate payment links, split purchases across multiple cards, set up recurring charges, apply discounts and fees, and create detailed quotes.
                         </p>
-                        <div class="pixforwoo-promotional-card-buttons">
-                            <a href="https://br.wordpress.org/plugins/invoice-payment-for-woocommerce/" target="_blank" class="pixforwoo-promotional-card-btn pixforwoo-promotional-card-btn-learn">
-                                Saiba mais
+                        <div class="block-promotional-card-buttons">
+                            <a href="https://br.wordpress.org/plugins/invoice-payment-for-woocommerce/" target="_blank" class="block-promotional-card-btn block-promotional-card-btn-learn">
+                                Learn more
                             </a>
                             <?php if (empty($invoice_plugin_installed) || !$invoice_plugin_installed): ?>
                                 <a href="<?php echo esc_url('/wp-admin/update.php?action=install-plugin&plugin=invoice-payment-for-woocommerce&_wpnonce=' . $install_nonce); ?>"
                                 target="_blank"
-                                class="pixforwoo-promotional-card-btn pixforwoo-promotional-card-btn-install">
-                                    Instalar
+                                class="block-promotional-card-btn block-promotional-card-btn-install">
+                                    Install
                                 </a>
                             <?php endif; ?>
                         </div>
