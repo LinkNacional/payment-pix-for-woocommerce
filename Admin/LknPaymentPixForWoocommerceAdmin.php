@@ -140,7 +140,26 @@ class LknPaymentPixForWoocommerceAdmin {
 				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
 				true
 			);
+
+			wp_enqueue_script(
+				'payment-pix-for-woo-admin-gateway-save-fields',
+				plugin_dir_url( __FILE__ ) . 'js/pixForWoocommercePaymentAdminSaveFields.js',
+				array('jquery'),
+				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+				true
+			);
 		}
 	}
 
+	public function generate_nonce()
+	{
+		if (empty($_REQUEST['action_name'])) {
+			wp_send_json_error(['message' => 'Missing action_name parameter.'], 400);
+		}
+
+		$action = sanitize_text_field(wp_unslash($_REQUEST['action_name']));
+		$nonce = wp_create_nonce($action);
+
+		wp_send_json_success(['nonce' => $nonce, 'action' => $action]);
+	}
 }

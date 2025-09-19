@@ -1,0 +1,69 @@
+jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e) {
+    e.preventDefault();
+
+    var settings = {};
+    var formData = new FormData();
+
+    // Pega todos os campos do formulário
+    jQuery('form [name^="woocommerce_"]').each(function () {
+        var name = jQuery(this).attr('name').replace('woocommerce_lkn_pix_for_woocommerce_c6_', '');
+        var type = jQuery(this).attr('type');
+        if (type === 'checkbox') {
+            settings[name] = jQuery(this).is(':checked') ? 'yes' : 'no';
+        } else if (type === 'radio') {
+            if (jQuery(this).is(':checked')) {
+                settings[name] = jQuery(this).val();
+            }
+        } else if (type === 'file') {
+            // Adiciona o arquivo ao FormData
+            if (this.files && this.files.length > 0) {
+                formData.append(name, this.files[0]);
+                // O valor do campo file não vai para settings, será tratado no backend
+            }
+        } else {
+            settings[name] = jQuery(this).val();
+        }
+    });
+
+    // Adiciona settings ao FormData como JSON
+    formData.append('settings', JSON.stringify(settings));
+
+    // Primeiro, obtenha o nonce via AJAX
+    jQuery.ajax({
+        url: ajaxurl,
+        type: 'POST',
+        data: {
+            action: 'lkn_pix_for_woocommerce_generate_nonce',
+            action_name: 'lkn_pix_for_woocommerce_c6_settings_nonce'
+        },
+        success: function (nonceResponse) {
+            if (!nonceResponse.success || !nonceResponse.data.nonce) {
+                alert('Erro ao obter nonce!');
+                return;
+            }
+
+            formData.append('_ajax_nonce', nonceResponse.data.nonce);
+            formData.append('action', 'lkn_pix_for_woocommerce_c6_save_settings');
+
+            // Agora salva os dados e arquivos usando o nonce recebido
+            jQuery.ajax({
+                url: ajaxurl,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    alert(response.data.message);
+                }
+            });
+        }
+    });
+});
+
+// Bloqueia submit via Enter
+jQuery('form').on('keydown', function (e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        return false;
+    }
+});

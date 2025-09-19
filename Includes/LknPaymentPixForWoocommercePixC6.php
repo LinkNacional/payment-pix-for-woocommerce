@@ -494,4 +494,52 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             plugin_dir_path(__FILE__) . 'templates/'
         );
     }
+
+    public function lkn_pix_for_woocommerce_c6_save_settings()
+    {
+        check_ajax_referer('lkn_pix_for_woocommerce_c6_settings_nonce');
+
+        // Recebe os dados do POST
+        $settings = isset($_POST['settings']) ? json_decode(stripslashes($_POST['settings']), true) : [];
+
+        // Valide/sanitize os dados conforme necessário
+        if (!is_array($settings)) {
+            wp_send_json_error(['message' => 'Invalid settings data']);
+        }
+
+        // Diretório de destino dos certificados
+        $certs_dir = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/files/certs/';
+        if (!is_dir($certs_dir)) {
+            mkdir($certs_dir, 0755, true);
+        }
+
+        // Processa o upload do arquivo .crt
+        if (!empty($_FILES['certificate_crt_path']['name'])) {
+            $crt_filename = basename($_FILES['certificate_crt_path']['name']);
+            $crt_target = $certs_dir . $crt_filename;
+            if (move_uploaded_file($_FILES['certificate_crt_path']['tmp_name'], $crt_target)) {
+                // Salva o caminho relativo no settings
+                $settings['certificate_crt_path'] = 'Includes/files/certs/' . $crt_filename;
+            } else {
+                wp_send_json_error(['message' => 'Failed to upload .crt certificate file.']);
+            }
+        }
+
+        // Processa o upload do arquivo .key
+        if (!empty($_FILES['certificate_key_path']['name'])) {
+            $key_filename = basename($_FILES['certificate_key_path']['name']);
+            $key_target = $certs_dir . $key_filename;
+            if (move_uploaded_file($_FILES['certificate_key_path']['tmp_name'], $key_target)) {
+                // Salva o caminho relativo no settings
+                $settings['certificate_key_path'] = 'Includes/files/certs/' . $key_filename;
+            } else {
+                wp_send_json_error(['message' => 'Failed to upload .key certificate file.']);
+            }
+        }
+
+        // Salva no banco de dados
+        update_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', $settings);
+
+        wp_send_json_success(['message' => 'Settings saved successfully!']);
+    }
 }
