@@ -69,6 +69,10 @@ The Pix Payment Gateway for WooCommerce plugin is now live and working.
 
 == Changelog ==
 
+= 1.2.0 = *2025/09/22*
+* New C6 PIX payment gateway.
+* New C6 PIX template.
+
 = 1.1.3 = *2025/04/23*
 * Change in actions to enable automatic updates.
 

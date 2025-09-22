@@ -1,3 +1,7 @@
+# 1.2.0 - 22/09/2025
+* Novo gateway de pagamento C6 PIX.
+* Novo template C6 PIX.
+
 # 1.1.3 - 23/04/2025
 * Alteração em actions para fazer atualizações automáticas.
 
