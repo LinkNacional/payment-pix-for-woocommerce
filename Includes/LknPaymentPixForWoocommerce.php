@@ -213,6 +213,19 @@ class LknPaymentPixForWoocommerce
 
         $this->loader->add_action('before_woocommerce_init', $this, 'wcEditorBlocksActive');
         $this->loader->add_action('woocommerce_blocks_payment_method_type_registration', $this, 'wcEditorBlocksAddPaymentMethod');
+        $this->loader->add_action('before_woocommerce_init', $this, 'lknpix_declare_compatibility');
+    }
+
+
+    public function lknpix_declare_compatibility()
+    {
+        if (class_exists('\Automattic\WooCommerce\Utilities\FeaturesUtil')) {
+            \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+                'cart_checkout_blocks',
+                __FILE__,
+                true
+            );
+        }
     }
 
     public function wcEditorBlocksActive()

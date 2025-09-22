@@ -26,7 +26,43 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         return file_exists($filepath) && is_readable($filepath);
     }
 
-    public function verify_c6_pix_status($request)
+    public static function get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url) {
+        $auth_basic = base64_encode($client_id . ':' . $client_secret);
+        $auth_url = $base_url . '/v1/auth/';
+        $auth_header = [
+            'Authorization: Basic ' . $auth_basic,
+            'Content-Type: application/x-www-form-urlencoded',
+            'Host: ' . parse_url($base_url, PHP_URL_HOST)
+        ];
+
+        $ch = curl_init($auth_url);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $auth_header);
+        curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
+        curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, 'grant_type=client_credentials');
+        $auth_response = curl_exec($ch);
+        error_log(json_encode($auth_response));
+        $auth_error = curl_error($ch);
+        curl_close($ch);
+
+        if ($auth_error || !$auth_response) {
+            return array('error' => __('Authentication error: ', 'gateway-de-pagamento-pix-para-woocommerce') . $auth_error);
+        }
+
+        $auth_data = json_decode($auth_response, true);
+        if (empty($auth_data['access_token'])) {
+            return array('error' => __('No token received from C6 API.', 'gateway-de-pagamento-pix-para-woocommerce'));
+        }
+
+        return array(
+            'access_token' => $auth_data['access_token'],
+            'expires_in'   => !empty($auth_data['expires_in']) ? intval($auth_data['expires_in']) : 480
+        );
+    }
+
+    public static function verify_c6_pix_status($request)
     {
         $orderId = $request->get_param('orderId');
         if (!$orderId) {
@@ -38,70 +74,73 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return new WP_REST_Response(array('error' => 'Order not found'), 404);
         }
 
-        $pixTxID = $order->get_meta('_pix_txid');
-        if (empty($pixTxID)) {
-            return new WP_REST_Response(array('status' => 'processing'), 200);
+        $expiration_timestamp = $order->get_meta('_c6_pix_expiration');
+        $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
+        $now = time() + $offset;
+        if ( !empty($expiration_timestamp) && $now > intval($expiration_timestamp) ) {
+            // TODO remove
+            $generate_after_exp = $order->get_meta('_generate_pix_after_expiration');
+            $order->update_status('cancelled');
+            $order->add_order_note(__('Order automatically cancelled due to PIX expiration.', 'gateway-de-pagamento-pix-para-woocommerce'));
+            $order->save();
+            return new WP_REST_Response(array('status' => 'expired'), 200);
         }
 
-        // Verifica se já existe token válido
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+        $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
+        $base_url = ($environment === 'sandbox')
+            ? 'https://baas-api-sandbox.c6bank.info'
+            : 'https://baas-api.c6bank.info';
+
+        $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+        $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
+        $crt_path = !empty($settings['certificate_crt_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_crt_path'] : '';
+        $key_path = !empty($settings['certificate_key_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_key_path'] : '';
+
+        if (empty($client_id) || empty($client_secret)) {
+            return new WP_REST_Response(array('error' => 'Client ID or Client Secret not configured.'), 500);
+        }
+        if (empty($crt_path) || !file_exists($crt_path)) {
+            return new WP_REST_Response(array('error' => 'Certificate .crt file not found: ' . $crt_path), 500);
+        }
+        if (empty($key_path) || !file_exists($key_path)) {
+            return new WP_REST_Response(array('error' => 'Certificate .key file not found: ' . $key_path), 500);
+        }
+
+        $pixTxID = $order->get_meta('_pix_txid');
+        error_log('ID: ' . $pixTxID);
+        if (empty($pixTxID)) {
+            return new WP_REST_Response(array('status' => 'pending'), 200);
+        }
+
+        // Token logic (8 min)
         $access_token = $order->get_meta('_c6_auth_token');
         $token_expiration = $order->get_meta('_c6_auth_expiration');
-        $now = time();
-
-        $crt_path = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/certs/cert.crt';
-        $key_path = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/certs/cert.key';
-
-        if (!$this->check_cert_file($crt_path)) {
-            return new WP_REST_Response(array('error' => 'Certificate file not found or not readable: ' . $crt_path), 500);
-        }
-        if (!$this->check_cert_file($key_path)) {
-            return new WP_REST_Response(array('error' => 'Certificate file not found or not readable: ' . $key_path), 500);
-        }
+        $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
+        $now = time() + $offset;
 
         if (empty($access_token) || empty($token_expiration) || ($now > $token_expiration)) {
-            // Gera novo token
+            error_log('nova requisição');
+            $auth_result = self::get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url);
 
-            $auth_url = 'https://baas-api-sandbox.c6bank.info/v1/auth/';
-            $auth_header = [
-                'Authorization: Basic YzA5OTJlMjAtYjAyMy00MzY1LWIwNmYtZWE3ZTc2ZjU1MDcxOjRuS2RkSnhZbWdROUtSaVVQOEQzR0pZSENsREkxRlU1',
-                'Content-Type: application/x-www-form-urlencoded',
-                'Host: baas-api-sandbox.c6bank.info'
-            ];
-
-            $ch = curl_init($auth_url);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $auth_header);
-            curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
-            curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, 'grant_type=client_credentials');
-            $auth_response = curl_exec($ch);
-            $auth_error = curl_error($ch);
-            curl_close($ch);
-
-            if ($auth_error || !$auth_response) {
-                return new WP_REST_Response(array('error' => 'Auth error: ' . $auth_error), 500);
+            if (!empty($auth_result['error'])) {
+                return new WP_REST_Response(array('error' => $auth_result['error']), 500);
             }
 
-            $auth_data = json_decode($auth_response, true);
-            if (empty($auth_data['access_token'])) {
-                return new WP_REST_Response(array('error' => 'No token received'), 500);
-            }
-            $access_token = $auth_data['access_token'];
-            $expires_in = !empty($auth_data['expires_in']) ? intval($auth_data['expires_in']) : 480; // fallback 8min
+            $access_token = $auth_result['access_token'];
+            $expires_in = $auth_result['expires_in'];
 
-            // Salva token e expiração no pedido
             $order->update_meta_data('_c6_auth_token', $access_token);
             $order->update_meta_data('_c6_auth_expiration', $now + $expires_in);
             $order->save();
         }
 
-        // Consulta status do Pix pelo txid
-        $pix_status_url = 'https://baas-api-sandbox.c6bank.info/v2/pix/cob/' . urlencode($pixTxID);
+        // Check Pix status by txid
+        $pix_status_url = $base_url . '/v2/pix/cob/' . urlencode($pixTxID);
         $pix_header = [
             'Authorization: Bearer ' . $access_token,
             'Content-Type: application/json',
-            'Host: baas-api-sandbox.c6bank.info'
+            'Host: ' . parse_url($base_url, PHP_URL_HOST)
         ];
 
         $ch = curl_init($pix_status_url);
@@ -110,6 +149,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
         curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
         $pix_response = curl_exec($ch);
+        error_log(json_encode($pix_response));
         $pix_error = curl_error($ch);
         curl_close($ch);
 
@@ -118,11 +158,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         }
 
         $pix_data = json_decode($pix_response, true);
-
-        // Retorna status do Pix (ou 'processing' se não existir)
-        $status = !empty($pix_data['status']) ? strtolower($pix_data['status']) : 'processing';
-
-        $status = 'concluida';
+        $status = !empty($pix_data['status']) ? strtolower($pix_data['status']) : 'pending';
 
         if ($status === 'concluida') {
             $order->update_status('processing');
@@ -136,5 +172,84 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         }
 
         return new WP_REST_Response(array('status' => $status), 200);
+    }
+
+    public static function create_pix_charge($access_token, $crt_path, $key_path, $base_url, $pix_key, $order, $extra_data = [])
+    {
+        $pix_url = $base_url . '/v2/pix/cob';
+        $pix_header = [
+            'Authorization: Bearer ' . $access_token,
+            'Content-Type: application/json',
+            'Host' => parse_url($base_url, PHP_URL_HOST)
+        ];
+
+        error_log(wc_get_price_decimals());
+
+        // Casas decimais do WooCommerce
+        $decimals = function_exists('wc_get_price_decimals') ? wc_get_price_decimals() : 2;
+
+        // Expiration
+        $expiration = isset($extra_data['expiration']) ? intval($extra_data['expiration']) : 1800;
+
+        // Devedor
+        $devedor = [];
+        if (!empty($extra_data['cpf_cnpj_type']) && !empty($extra_data['cpf_cnpj_value'])) {
+            if ($extra_data['cpf_cnpj_type'] === 'cpf') {
+                $devedor['cpf'] = $extra_data['cpf_cnpj_value'];
+                $devedor['nome'] = $order->get_billing_first_name() . ' ' . $order->get_billing_last_name();
+            } elseif ($extra_data['cpf_cnpj_type'] === 'cnpj') {
+                $devedor['cnpj'] = $extra_data['cpf_cnpj_value'];
+                $company = $order->get_billing_company();
+                if (!empty($company)) {
+                    $devedor['nome'] = $company;
+                } else {
+                    $devedor['nome'] = $order->get_billing_first_name() . ' ' . $order->get_billing_last_name();
+                }
+            }
+        }
+
+        error_log($expiration);
+
+        $pix_body = [
+            "calendario" => ["expiracao" => $expiration],
+            "devedor"    => $devedor,
+            "valor"      => [
+                "original" => number_format($order->get_total(), $decimals, '.', ''),
+                "modalidadeAlteracao" => 1
+            ],
+            "chave" => $pix_key,
+            "solicitacaoPagador" => "C6 PIX",
+        ];
+
+        $ch = curl_init($pix_url);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $pix_header);
+        curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
+        curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pix_body));
+        $pix_response = curl_exec($ch);
+        error_log(json_encode($pix_response));
+        $pix_error = curl_error($ch);
+        curl_close($ch);
+
+        if ($pix_error || !$pix_response) {
+            return ['error' => 'Error creating Pix: ' . $pix_error];
+        }
+
+        $pix_data = json_decode($pix_response, true);
+        if (empty($pix_data['pixCopiaECola'])) {
+            return ['error' => 'Pix not generated correctly. Try again.'];
+        }
+
+        $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
+        $local_time = time() + $offset;
+
+        $expiration_timestamp = $local_time + $expiration;
+        $order->update_meta_data('_c6_pix_expiration', $expiration_timestamp);
+        $order->update_meta_data('_c6_pix_created', $local_time);
+        $order->save();
+
+        return $pix_data;
     }
 }

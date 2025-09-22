@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 ?>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
 
-<div class="pixforwoo-qrcode-content">
+<div class="pixforwoo-qrcode-content" id="pixforwoo-c6-block">
     <div class="pixforwoo-qrcode-section">
         <div class="pixforwoo-qrcode-title-container">
             <span class="pixforwoo-qrcode-title-text">
@@ -55,6 +55,12 @@ if ( ! defined( 'ABSPATH' ) ) {
                 type="hidden"
                 id="pixforwoo-qrcode-donation-id"
                 value="<?php echo esc_attr($donationId); ?>"
+            >
+
+            <input
+                type="hidden"
+                id="pixforwoo-qrcode-expiration-date"
+                value="<?php echo esc_attr($expirationPixDate); ?>"
             >
             <button class="pixforwoo-qrcode-copy-btn">
                 <?php echo esc_attr__('COPY', 'gateway-de-pagamento-pix-para-woocommerce'); ?>

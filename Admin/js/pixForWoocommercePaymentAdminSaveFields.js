@@ -18,7 +18,23 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
             // Adiciona o arquivo ao FormData
             if (this.files && this.files.length > 0) {
                 formData.append(name, this.files[0]);
-                // O valor do campo file não vai para settings, será tratado no backend
+                settings[name] = this.files[0].name;
+                var fileName = this.files[0].name;
+                var $wrapper = jQuery(this).closest('.admin-gateway-field-input-wrapper');
+                var $fileCurrent = $wrapper.find('.admin-gateway-file-current');
+
+                if ($fileCurrent.length) {
+                    $fileCurrent.find('strong').text(fileName);
+                } else {
+                    // Cria o elemento do zero se não existir
+                    var $newFileCurrent = jQuery(
+                        '<div class="admin-gateway-file-current">' +
+                        '<span>Last file uploaded: <strong>' + fileName + '</strong></span>' +
+                        '</div>'
+                    );
+                    // Insere logo após o campo file
+                    jQuery(this).after($newFileCurrent);
+                }
             }
         } else {
             settings[name] = jQuery(this).val();
@@ -66,4 +82,11 @@ jQuery('form').on('keydown', function (e) {
         e.preventDefault();
         return false;
     }
+});
+
+
+jQuery('form').on('change input', function () {
+    window.onbeforeunload = null;
+    window.removeEventListener('beforeunload', function () { });
+    jQuery(window).off('beforeunload');
 });

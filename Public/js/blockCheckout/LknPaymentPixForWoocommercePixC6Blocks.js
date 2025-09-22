@@ -1,11 +1,28 @@
 const settingsPixForWoocommerceC6 = window.wc.wcSettings.getSetting('lkn_pix_for_woocommerce_c6_data', {});
 const labelPixForWoocommerceC6 = window.wp.htmlEntities.decodeEntities(settingsPixForWoocommerceC6.title);
+const showPixButton = settingsPixForWoocommerceC6.generate_pix_button === 'yes';
 
 const ContentPixForWoocommerceC6 = props => {
   const wcComponents = window.wc.blocksComponents;
   const [userCpf, setUserCpf] = window.wp.element.useState('');
   const { eventRegistration, emitResponse } = props;
   const { onPaymentSetup } = eventRegistration;
+
+  // Esconde/mostra o botão padrão conforme o gateway ativo
+  window.wp.element.useEffect(() => {
+    const checkoutButton = document.querySelector('.wc-block-components-checkout-place-order-button');
+    if (showPixButton && checkoutButton) {
+      checkoutButton.style.display = 'none';
+    } else if (checkoutButton) {
+      checkoutButton.style.display = '';
+    }
+    // Quando mudar de gateway, volta ao estado original
+    return () => {
+      if (checkoutButton) {
+        checkoutButton.style.display = '';
+      }
+    };
+  }, [showPixButton]);
 
   const handleCpfChange = value => {
     const numericValue = value.replace(/\D/g, '');
@@ -31,7 +48,7 @@ const ContentPixForWoocommerceC6 = props => {
         type: emitResponse.responseTypes.SUCCESS,
         meta: {
           paymentMethodData: {
-            pix_for_woocommerce_cpf: userCpf
+            pix_for_woocommerce_cpf_cnpj: userCpf
           }
         }
       };
@@ -41,15 +58,48 @@ const ContentPixForWoocommerceC6 = props => {
     };
   }, [userCpf, emitResponse.responseTypes.ERROR, emitResponse.responseTypes.SUCCESS, onPaymentSetup]);
 
-  return /*#__PURE__*/React.createElement("div", {
-    className: "LknPixForWoocommerceC6PaymentFields"
-  }, /*#__PURE__*/React.createElement("p", null, settingsPixForWoocommerceC6.description), /*#__PURE__*/React.createElement(wcComponents.TextInput, {
-    id: "pix_for_woocommerce_cpf",
-    label: "CPF/CNPJ",
-    value: userCpf,
-    onChange: handleCpfChange,
-    onBlur: handleCpfBlur
-  }));
+  // Ao clicar no botão Pix, simula o clique no botão padrão
+  const handlePixPayment = (event) => {
+    const button = event.currentTarget;
+    button.disabled = true; // trava o botão
+    const checkoutButton = document.querySelector('.wc-block-components-checkout-place-order-button');
+    if (checkoutButton) {
+      checkoutButton.click();
+    }
+    // Reabilita o botão após 7 segundos
+    setTimeout(() => {
+      button.disabled = false;
+    }, 7000);
+  };
+
+  return window.wp.element.createElement(
+    "div",
+    { className: "LknPixForWoocommerceC6PaymentFields" },
+    window.wp.element.createElement("p", null, settingsPixForWoocommerceC6.description),
+    window.wp.element.createElement(wcComponents.TextInput, {
+      id: "pix_for_woocommerce_cpf_cnpj",
+      label: "CPF/CNPJ",
+      value: userCpf,
+      onChange: handleCpfChange,
+      onBlur: handleCpfBlur
+    }),
+    showPixButton && window.wp.element.createElement(
+      "button",
+      {
+        type: "button",
+        className: "pix-generate-button",
+        onClick: handlePixPayment
+      },
+      window.wp.element.createElement(
+        "img",
+        {
+          src: settingsPixForWoocommerceC6.icon,
+          alt: "Pix Icon"
+        }
+      ),
+      settingsPixForWoocommerceC6.pixButton || "Pay with Pix"
+    )
+  );
 };
 
 const Block_Gateway_lkn_pix_for_woocommerce_c6 = {

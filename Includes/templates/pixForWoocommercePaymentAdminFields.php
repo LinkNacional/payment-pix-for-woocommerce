@@ -236,17 +236,16 @@ foreach ($form_fields as $key => $field) {
                                                 class="admin-gateway-file"
                                             />
                                             <?php
-                                            // Mostra o arquivo salvo, se existir
+                                            // Mostra apenas a mensagem e o nome do último arquivo salvo
                                             $file_path = $gateway->get_option($key);
                                             if (!empty($file_path)) {
                                                 $file_name = basename($file_path);
-                                                $file_url = plugin_dir_url(PAYMENT_PIX_FOR_WOOCOMMERCE_FILE) . $file_path;
                                                 ?>
                                                 <div class="admin-gateway-file-current">
-                                                    <span><?php echo esc_html($file_name); ?></span>
-                                                    <a href="<?php echo esc_url($file_url); ?>" target="_blank" class="admin-gateway-file-link">
-                                                        <?php esc_html_e('Download', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
-                                                    </a>
+                                                    <span>
+                                                        <?php esc_html_e('Last file uploaded:', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+                                                        <strong><?php echo esc_html($file_name); ?></strong>
+                                                    </span>
                                                 </div>
                                                 <?php
                                             }
@@ -429,6 +428,19 @@ foreach ($form_fields as $key => $field) {
                                                         class="admin-gateway-file"
                                                     />
                                                     <?php
+                                                    // Mostra apenas a mensagem e o nome do último arquivo salvo
+                                                    $file_path = $gateway->get_option($child_key);
+                                                    if (!empty($file_path)) {
+                                                        $file_name = basename($file_path);
+                                                        ?>
+                                                        <div class="admin-gateway-file-current">
+                                                            <span>
+                                                                <?php esc_html_e('Last file uploaded:', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+                                                                <strong><?php echo esc_html($file_name); ?></strong>
+                                                            </span>
+                                                        </div>
+                                                        <?php
+                                                    }
                                                     break;
                                             }
                                             if (!empty($child_field['input_description'])): ?>

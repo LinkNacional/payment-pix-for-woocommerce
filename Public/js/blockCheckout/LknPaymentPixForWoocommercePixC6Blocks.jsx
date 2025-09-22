@@ -1,12 +1,28 @@
 const settingsPixForWoocommerceC6 = window.wc.wcSettings.getSetting('lkn_pix_for_woocommerce_c6_data', {});
 const labelPixForWoocommerceC6 = window.wp.htmlEntities.decodeEntities(settingsPixForWoocommerceC6.title);
+const showPixButton = settingsPixForWoocommerceC6.generate_pix_button === 'yes';
 
 const ContentPixForWoocommerceC6 = (props) => {
   const wcComponents = window.wc.blocksComponents;
   const [userCpf, setUserCpf] = window.wp.element.useState('');
-
   const { eventRegistration, emitResponse } = props;
   const { onPaymentSetup } = eventRegistration;
+
+  // Esconde/mostra o botão padrão conforme o gateway ativo
+  window.wp.element.useEffect(() => {
+    const checkoutButton = document.querySelector('.wc-block-components-checkout-place-order-button');
+    if (showPixButton && checkoutButton) {
+      checkoutButton.style.display = 'none';
+    } else if (checkoutButton) {
+      checkoutButton.style.display = '';
+    }
+    // Quando mudar de gateway, volta ao estado original
+    return () => {
+      if (checkoutButton) {
+        checkoutButton.style.display = '';
+      }
+    };
+  }, [showPixButton]);
 
   const handleCpfChange = (value) => {
     const numericValue = value.replace(/\D/g, '');
@@ -16,7 +32,6 @@ const ContentPixForWoocommerceC6 = (props) => {
   const handleCpfBlur = () => {
     let maskedValue = '';
     const value = userCpf;
-
     if (value.length === 11) {
       maskedValue = value.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
     } else if (value.length === 14) {
@@ -24,7 +39,6 @@ const ContentPixForWoocommerceC6 = (props) => {
     } else {
       maskedValue = value;
     }
-
     setUserCpf(maskedValue);
   };
 
@@ -34,35 +48,54 @@ const ContentPixForWoocommerceC6 = (props) => {
         type: emitResponse.responseTypes.SUCCESS,
         meta: {
           paymentMethodData: {
-            pix_for_woocommerce_cpf: userCpf,
+            pix_for_woocommerce_cpf_cnpj: userCpf
           }
         }
-      }
+      };
     });
-
     return () => {
       unsubscribe();
+    };
+  }, [userCpf, emitResponse.responseTypes.ERROR, emitResponse.responseTypes.SUCCESS, onPaymentSetup]);
+
+  // Ao clicar no botão Pix, simula o clique no botão padrão
+  const handlePixPayment = () => {
+    setPixBtnDisabled(true);
+    const checkoutButton = document.querySelector('.wc-block-components-checkout-place-order-button');
+    if (checkoutButton) {
+      checkoutButton.click();
     }
-  }, [
-    userCpf,
-    emitResponse.responseTypes.ERROR,
-    emitResponse.responseTypes.SUCCESS,
-    onPaymentSetup,
-  ]);
+    setTimeout(() => {
+      setPixBtnDisabled(false);
+    }, 7000);
+  };
 
   return (
     <div className="LknPixForWoocommerceC6PaymentFields">
       <p>{settingsPixForWoocommerceC6.description}</p>
       <wcComponents.TextInput
-        id="pix_for_woocommerce_cpf"
-        label='CPF/CNPJ'
+        id="pix_for_woocommerce_cpf_cnpj"
+        label="CPF/CNPJ"
         value={userCpf}
         onChange={handleCpfChange}
         onBlur={handleCpfBlur}
       />
+      {showPixButton && (
+        <button
+          type="button"
+          className="pix-generate-button"
+          onClick={handlePixPayment}
+        >
+          <img
+            src={settingsPixForWoocommerceC6.icon}
+            alt="Pix Icon"
+          />
+          {settingsPixForWoocommerceC6.pixButton || "Pay with Pix"}
+        </button>
+      )}
     </div>
   );
-}
+};
 
 const Block_Gateway_lkn_pix_for_woocommerce_c6 = {
   name: 'lkn_pix_for_woocommerce_c6',
@@ -74,6 +107,6 @@ const Block_Gateway_lkn_pix_for_woocommerce_c6 = {
   supports: {
     features: settingsPixForWoocommerceC6.supports
   }
-}
+};
 
 window.wc.wcBlocksRegistry.registerPaymentMethod(Block_Gateway_lkn_pix_for_woocommerce_c6);

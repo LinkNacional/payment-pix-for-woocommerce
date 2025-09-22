@@ -34,10 +34,110 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $order = wc_get_order($orderWCID);
 
         if ($order->get_payment_method() == 'lkn_pix_for_woocommerce_c6') {
-            error_log($order->get_status());
             if ((($order->get_status() == 'processing' || $order->get_status() == 'completed') && $this->get_option('hidde_paid_pix') === 'yes')) {
                 return;
             }
+
+            $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+
+            $created_timestamp = $order->get_meta('_c6_pix_created');
+            $created_date_order = !empty($created_timestamp) ? date_i18n('d/m/Y H:i:s', intval($created_timestamp)) : '';
+
+            $expiration_timestamp = $order->get_meta('_c6_pix_expiration');
+            $expirationPixDate = !empty($expiration_timestamp) ? date_i18n('d/m/Y H:i:s', intval($expiration_timestamp)) : '';
+
+            $generate_after_exp = isset($settings['generate_pix_after_expiration']) ? $settings['generate_pix_after_expiration'] : 'no';
+            $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
+            $now = time() + $offset;
+
+            error_log($now > intval($expiration_timestamp));
+
+            // Se está marcado para gerar novo Pix, pedido cancelado e expirado
+            if (
+                $generate_after_exp === 'yes' &&
+                $order->get_status() === 'cancelled' &&
+                !empty($expiration_timestamp) &&
+                $now > intval($expiration_timestamp)
+            ) {
+                error_log('pix novo sendo gerado');
+                // Muda status para pending
+                $order->update_status('pending');
+                $order->add_order_note(__('Order returned to pending and new Pix generated after expiration.', 'gateway-de-pagamento-pix-para-woocommerce'));
+
+                // Dados necessários para gerar novo Pix
+                $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
+                $base_url = ($environment === 'sandbox')
+                    ? 'https://baas-api-sandbox.c6bank.info'
+                    : 'https://baas-api.c6bank.info';
+
+                $pix_key = isset($settings['pix_key']) ? $settings['pix_key'] : '';
+                $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+                $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
+                $crt_path = !empty($settings['certificate_crt_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_crt_path'] : '';
+                $key_path = !empty($settings['certificate_key_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_key_path'] : '';
+
+                error_log($crt_path);
+                // Auth token
+                $auth_result = LknPaymentPixForWoocommercePixC6Endpoint::get_c6_auth_token(
+                    $crt_path,
+                    $key_path,
+                    $client_id,
+                    $client_secret,
+                    $base_url
+                );
+                if (!empty($auth_result['error'])) {
+                    $order->add_order_note(__('Error generating new Pix: ', 'gateway-de-pagamento-pix-para-woocommerce') . $auth_result['error']);
+                    $order->save();
+                    return;
+                }
+                $access_token = $auth_result['access_token'];
+
+                // CPF/CNPJ do pedido
+                $cpfCnpjType = $order->get_meta('_cpf_cnpj_type');
+                $cpfCnpjValue = $order->get_meta('_cpf_cnpj_value');
+
+                $extra_data = [
+                    'cpf_cnpj_type' => $cpfCnpjType,
+                    'cpf_cnpj_value' => $cpfCnpjValue,
+                    'expiration'    => isset($settings['pix_expiration_minutes']) ? intval($settings['pix_expiration_minutes']) : 1800
+                ];
+
+                // Gera novo Pix
+                $pix_result = LknPaymentPixForWoocommercePixC6Endpoint::create_pix_charge(
+                    $access_token,
+                    $crt_path,
+                    $key_path,
+                    $base_url,
+                    $pix_key,
+                    $order,
+                    $extra_data
+                );
+
+                error_log(json_encode($pix_result));
+
+                if (!empty($pix_result['error'])) {
+                    $order->add_order_note(__('Error generating new Pix: ', 'gateway-de-pagamento-pix-para-woocommerce') . $pix_result['error']);
+                    $order->save();
+                    return;
+                }
+
+                $pixCopiaECola = $pix_result['pixCopiaECola'];
+                $pixTxID = $pix_result['txid'];
+                $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?data=' . urlencode($pixCopiaECola);
+
+                // Atualiza metadados do Pix
+                $order->update_meta_data('_pix_qrcode_emv', $pixCopiaECola);
+                $order->update_meta_data('_pix_qrcode_image_url', $qrCodeUrl);
+                $order->update_meta_data('_pix_txid', $pixTxID);
+                $order->update_meta_data('_c6_pix_created', time() + $offset);
+                $order->update_meta_data('_c6_pix_expiration', time() + $offset + $extra_data['expiration']);
+                $order->save();
+
+                // Atualiza datas para template
+                $created_date_order = date_i18n('d/m/Y H:i:s', time() + $offset);
+                $expirationPixDate = date_i18n('d/m/Y H:i:s', time() + $offset + $extra_data['expiration']);
+            }
+
             wc_get_template(
                 'pixForWoocommercePaymentQRCodePixC6.php',
                 array(
@@ -45,7 +145,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     'pixCodeImageUrl'  => $order->get_meta('_pix_qrcode_image_url'),
                     'pixCodeEmv'       => $order->get_meta('_pix_qrcode_emv'),
                     'currencyTxt'      => wc_price($order->get_total()),
-                    'dueDateMsg'       => date_i18n('d/m/Y H:i'),
+                    'dueDateMsg'       => $created_date_order,
+                    'expirationPixDate'=> $expirationPixDate,
                     'donationId'       => $order->get_id()
                 ),
                 'woocommerce/payment/',
@@ -90,6 +191,20 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_title' => esc_attr__('Checkout Description', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'block_sub_title' => esc_attr__('Shown to customers during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'input_description' => esc_attr__('Description shown to customers during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
+            ),
+            'environment' => array(
+                'title' => esc_attr__('Environment', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'type' => 'select',
+                'description' => esc_attr__('Select the environment for Pix integration.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'desc_tip' => true,
+                'default' => 'production',
+                'options' => array(
+                    'sandbox'    => esc_attr__('Sandbox', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    'production' => esc_attr__('Production', 'gateway-de-pagamento-pix-para-woocommerce'),
+                ),
+                'block_title' => esc_attr__('Environment', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'block_sub_title' => esc_attr__('Choose between test or production environment.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Select the environment for Pix API requests.', 'gateway-de-pagamento-pix-para-woocommerce'),
             ),
             'pix_key' => array(
                 'title' => esc_attr__('Credentials', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -159,17 +274,24 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             ),
             'pix_expiration_minutes' => array(
                 'title'       => esc_attr__('Expiration option', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type'        => 'number',
-                'description' => esc_attr__('Set the expiration option.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'default'     => 30,
+                'type'        => 'select',
+                'description' => esc_attr__('Set the expiration time for Pix payment.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'default'     => 1800, // 30 minutos em segundos
                 'desc_tip'    => true,
-                'custom_attributes' => array(
-                    'min'  => '1',
-                    'step' => '1',
+                'options'     => array(
+                    '300'   => esc_attr__('5 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    '600'   => esc_attr__('10 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    '900'   => esc_attr__('15 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    '1200'  => esc_attr__('20 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    '1800'  => esc_attr__('30 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    '2700'  => esc_attr__('45 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    '3600'  => esc_attr__('60 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    '5400'  => esc_attr__('90 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    '7200'  => esc_attr__('120 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
                 ),
                 'block_title' => esc_attr__('Pix Expiration Time (minutes)', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'block_sub_title' => esc_attr__('Set how long Pix payment is valid.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Expiration time for Pix payment in minutes.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Expiration time for Pix payment.', 'gateway-de-pagamento-pix-para-woocommerce'),
             ),
             'generate_pix_after_expiration' => array(
                 'title' => esc_attr__('Generate Pix After Expiration', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -234,11 +356,23 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
     public function payment_fields()
     {
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+        $generate_pix_button = isset($settings['generate_pix_button']) ? $settings['generate_pix_button'] : 'no';
+
         wc_get_template(
             '/pixForWoocommercePaymentFieldsPixC6.php',
-            array(),
+            array(
+                'generate_pix_button' => $generate_pix_button,
+            ),
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
+        );
+         wp_enqueue_script(
+            'lkn-pix-for-woocommerce-c6-shortcode',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixC6Shortcode.js',
+            array('jquery'), 
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true 
         );
         wp_enqueue_style('lknPaymentPixForWoocommercePixC6Css', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixC6.css', array(), '1.0.0', 'all');
         wp_enqueue_style('lknPaymentPixForWoocommercePixC6CssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
@@ -257,108 +391,109 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
     public function process_payment($orderId)
     {
         $order = wc_get_order($orderId);
-        $valid = true;
 
         try {
-            // Caminhos dos certificados
-            $crt_path = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/certs/cert.crt';
-            error_log($crt_path);
-            $key_path = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/certs/cert.key';
+            // Get settings
+            $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
 
-            // 1. Autenticação para obter o token
-            $auth_url = 'https://baas-api-sandbox.c6bank.info/v1/auth/';
-            $auth_header = [
-                'Authorization: Basic YzA5OTJlMjAtYjAyMy00MzY1LWIwNmYtZWE3ZTc2ZjU1MDcxOjRuS2RkSnhZbWdROUtSaVVQOEQzR0pZSENsREkxRlU1',
-                'Content-Type: application/x-www-form-urlencoded',
-                'Host: baas-api-sandbox.c6bank.info'
+            // Get environment
+            $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
+            $base_url = ($environment === 'sandbox')
+                ? 'https://baas-api-sandbox.c6bank.info'
+                : 'https://baas-api.c6bank.info';
+
+            // Get Pix Key, Client ID and Client Secret
+            $pix_key = isset($settings['pix_key']) ? $settings['pix_key'] : '';
+            $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+            $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
+
+            // Get certificate paths
+            $crt_path = !empty($settings['certificate_crt_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_crt_path'] : '';
+            $key_path = !empty($settings['certificate_key_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_key_path'] : '';
+
+            // Validations
+            if (empty($pix_key)) {
+                throw new Exception('Pix Key not configured.');
+            }
+            if (empty($client_id) || empty($client_secret)) {
+                throw new Exception('Client ID or Client Secret not configured.');
+            }
+            if (empty($crt_path) || !file_exists($crt_path)) {
+                throw new Exception('Certificate .crt file not found: ' . $crt_path);
+            }
+            if (empty($key_path) || !file_exists($key_path)) {
+                throw new Exception('Certificate .key file not found: ' . $key_path);
+            }
+
+            // Validate CPF/CNPJ
+            $cpfCnpj = isset($_POST['pix_for_woocommerce_cpf_cnpj']) ? sanitize_text_field($_POST['pix_for_woocommerce_cpf_cnpj']) : '';
+            $cpfCnpjData = $this->validateCpfCnpjType($cpfCnpj);
+
+            if (!$cpfCnpjData['valid']) {
+                throw new Exception(__('Please enter a valid CPF or CNPJ.', 'gateway-de-pagamento-pix-para-woocommerce'));
+            }
+
+            $order->update_meta_data('_cpf_cnpj_type', $cpfCnpjData['type']);
+            $order->update_meta_data('_cpf_cnpj_value', $cpfCnpjData['value']);
+
+            // Prepare extra data for Pix charge
+            $extra_data = [
+                'cpf_cnpj_type' => $cpfCnpjData['type'],
+                'cpf_cnpj_value' => $cpfCnpjData['value'],
+                'expiration'      => isset($settings['pix_expiration_minutes']) ? intval($settings['pix_expiration_minutes']) : 1800
             ];
 
-            $ch = curl_init($auth_url);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $auth_header);
-            curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
-            curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
-            // Body como x-www-form-urlencoded
-            curl_setopt($ch, CURLOPT_POSTFIELDS, 'grant_type=client_credentials');
-            $auth_response = curl_exec($ch);
-            // error_log(json_encode($auth_response));
-            $auth_error = curl_error($ch);
-            curl_close($ch);
+            // 1. Get Auth Token using static method
+            $auth_result = LknPaymentPixForWoocommercePixC6Endpoint::get_c6_auth_token(
+                $crt_path,
+                $key_path,
+                $client_id,
+                $client_secret,
+                $base_url
+            );
 
-            if ($auth_error || !$auth_response) {
-                throw new Exception('Erro na autenticação: ' . $auth_error);
+            error_log(json_encode($auth_result));
+
+            if (!empty($auth_result['error'])) {
+                throw new Exception($auth_result['error']);
             }
 
-            $auth_data = json_decode($auth_response, true);
-            if (empty($auth_data['access_token'])) {
-                throw new Exception('Token não recebido da API C6.');
-            }
-            $access_token = $auth_data['access_token'];
+            $access_token = $auth_result['access_token'];
 
-            // 2. Criar Pix usando o token
-            $pix_url = 'https://baas-api-sandbox.c6bank.info/v2/pix/cob';
-            $pix_header = [
-                'Authorization: Bearer ' . $access_token,
-                'Content-Type: application/json',
-                'Host: baas-api-sandbox.c6bank.info'
-            ];
+            // 2. Create Pix using static method, passing extra data
+            $pix_result = LknPaymentPixForWoocommercePixC6Endpoint::create_pix_charge(
+                $access_token,
+                $crt_path,
+                $key_path,
+                $base_url,
+                $pix_key,
+                $order,
+                $extra_data // <-- agora envia o array de dados extras
+            );
 
-            $pix_body = [
-                "calendario" => ["expiracao" => 3600],
-                "devedor" => [
-                    "cnpj" => "12345678000195",
-                    "nome" => "Empresa de Serviços SA"
-                ],
-                "valor" => [
-                    "original" => "37.00",
-                    "modalidadeAlteracao" => 1
-                ],
-                "chave" => "976b154c-3ba5-45c9-95fd-ff082c5d302f",
-                "solicitacaoPagador" => "Serviço realizado.",
-                "infoAdicionais" => [
-                    [
-                        "nome" => "Campo 1",
-                        "valor" => "Informação Adicional1 do PSP-Recebedor"
-                    ],
-                    [
-                        "nome" => "Campo 2",
-                        "valor" => "Informação Adicional2 do PSP-Recebedor"
-                    ]
-                ]
-            ];
+            $debug_mode = isset($settings['debug']) ? $settings['debug'] : 'no';
 
-            $ch = curl_init($pix_url);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $pix_header);
-            curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
-            curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pix_body));
-            $pix_response = curl_exec($ch);
-            error_log(json_encode($pix_response));
-            $pix_error = curl_error($ch);
-            curl_close($ch);
+            error_log($debug_mode);
 
-            if ($pix_error || !$pix_response) {
-                throw new Exception('Erro ao criar Pix: ' . $pix_error);
+            if ($debug_mode === 'yes' && !empty($this->log)) {
+                $masked_pix_result = $this->mask_sensitive_data($pix_result);
+                $this->log->log('info', $this->id, $masked_pix_result);
             }
 
-            $pix_data = json_decode($pix_response, true);
-            error_log(json_encode($pix_data));
-            if (empty($pix_data['pixCopiaECola'])) {
-                throw new Exception('Pix não gerado corretamente.');
+            if (!empty($pix_result['error'])) {
+                throw new Exception($pix_result['error']);
             }
 
-            $pixCopiaECola = $pix_data['pixCopiaECola'];
-            $pixTxID = $pix_data['txid'];
+            $pixCopiaECola = $pix_result['pixCopiaECola'];
+            $pixTxID = $pix_result['txid'];
 
-            // Gera a URL do QR Code usando a API pública
+            // Generate QR Code URL using public API
             $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?data=' . urlencode($pixCopiaECola);
 
-            // Salva no pedido
+            // Save to order
             $order->update_meta_data('_pix_qrcode_emv', $pixCopiaECola);
             $order->update_meta_data('_pix_qrcode_image_url', $qrCodeUrl);
+            $order->update_meta_data('_generate_pix_after_expiration', isset($settings['generate_pix_after_expiration']) ? $settings['generate_pix_after_expiration'] : 'no');
             $order->update_meta_data('_pix_txid', $pixTxID);
             $order->save();
 
@@ -376,35 +511,69 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         }
     }
 
+    private function mask_sensitive_data($data) {
+        // Mascara CPF/CNPJ
+        if (isset($data['devedor'])) {
+            if (isset($data['devedor']['cpf'])) {
+                $cpf = $data['devedor']['cpf'];
+                $data['devedor']['cpf'] = substr($cpf, 0, 3) . str_repeat('*', strlen($cpf) - 3);
+            }
+            if (isset($data['devedor']['cnpj'])) {
+                $cnpj = $data['devedor']['cnpj'];
+                $data['devedor']['cnpj'] = substr($cnpj, 0, 3) . str_repeat('*', strlen($cnpj) - 3);
+            }
+        }
+        // Mascara chave Pix
+        if (isset($data['chave'])) {
+            $chave = $data['chave'];
+            $data['chave'] = substr($chave, 0, 5) . str_repeat('*', strlen($chave) - 5);
+        }
+        return $data;
+    }
+
     public function validateCpfCnpj($cpfCnpj)
     {
+        // Remove caracteres especiais
         $cpfCnpj = preg_replace('/[^0-9]/', '', $cpfCnpj);
 
+        // Verifica se é CPF
         if (strlen($cpfCnpj) === 11) {
+            // Verifica se todos os dígitos são iguais
             if (preg_match('/(\d)\1{10}/', $cpfCnpj)) {
                 return false;
             }
+
+            // Calcula o primeiro dígito verificador
             $sum = 0;
             for ($i = 0; $i < 9; $i++) {
                 $sum += intval($cpfCnpj[$i]) * (10 - $i);
             }
             $digit1 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 
+            // Calcula o segundo dígito verificador
             $sum = 0;
             for ($i = 0; $i < 10; $i++) {
                 $sum += intval($cpfCnpj[$i]) * (11 - $i);
             }
             $digit2 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 
+            // Verifica se os dígitos verificadores estão corretos
             if ($cpfCnpj[9] == $digit1 && $cpfCnpj[10] == $digit2) {
+                error_log('é válido CPF');
                 return true;
             } else {
+                error_log('CPF não é válido');
                 return false;
             }
-        } elseif (strlen($cpfCnpj) === 14) {
+        }
+        // Verifica se é CNPJ
+        elseif (strlen($cpfCnpj) === 14) {
+            // Verifica se todos os dígitos são iguais
             if (preg_match('/(\d)\1{13}/', $cpfCnpj)) {
                 return false;
             }
+
+            // Calcula o primeiro dígito verificador
             $sum = 0;
             $weights = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
             for ($i = 0; $i < 12; $i++) {
@@ -412,6 +581,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             }
             $digit1 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 
+            // Calcula o segundo dígito verificador
             $sum = 0;
             $weights = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
             for ($i = 0; $i < 13; $i++) {
@@ -419,6 +589,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             }
             $digit2 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 
+            // Verifica se os dígitos verificadores estão corretos
             if ($cpfCnpj[12] == $digit1 && $cpfCnpj[13] == $digit2) {
                 return true;
             } else {
@@ -427,6 +598,34 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         }
 
         return false;
+    }
+
+    public function validateCpfCnpjType($cpfCnpj)
+    {
+        $cpfCnpj = preg_replace('/[^0-9]/', '', $cpfCnpj);
+
+        error_log($cpfCnpj);
+
+        if (strlen($cpfCnpj) === 11) {
+            $isValid = $this->validateCpfCnpj($cpfCnpj);
+            return [
+                'valid' => $isValid,
+                'type'  => $isValid ? 'cpf' : null,
+                'value' => $cpfCnpj
+            ];
+        } elseif (strlen($cpfCnpj) === 14) {
+            $isValid = $this->validateCpfCnpj($cpfCnpj);
+            return [
+                'valid' => $isValid,
+                'type'  => $isValid ? 'cnpj' : null,
+                'value' => $cpfCnpj
+            ];
+        }
+        return [
+            'valid' => false,
+            'type'  => null,
+            'value' => $cpfCnpj
+        ];
     }
 
     public function add_error($message)
@@ -461,17 +660,28 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             true
         );
 
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+        $generate_after_exp = isset($settings['generate_pix_after_expiration']) ? $settings['generate_pix_after_expiration'] : 'no';
+
+        if ($generate_after_exp === 'yes') {
+            $expiredPaymentMsg = __('Pix expired, please refresh the page to update the payment order.', 'gateway-de-pagamento-pix-para-woocommerce');
+        } else {
+            $expiredPaymentMsg = __('Pix expired, please generate a new order.', 'gateway-de-pagamento-pix-para-woocommerce');
+        }
+
         wp_localize_script(
             'payment-pix-for-woo-pix-template',
             'phpVarsPix',
             array(
-                'nextVerify'   => __('Next verification in (Number of attempts:', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'successPayment' => __('Payment confirmed!', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'pixButton'    => __('I have already paid the PIX', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'copy'         => __('COPY', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'copied'       => __('COPIED!', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'shareTitle'   => __('Share PIX code', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'shareError'   => __('Your browser does not support sharing.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'nextVerify'        => __('Next verification in (Number of attempts:', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'successPayment'    => __('Payment confirmed!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'pixButton'         => __('I have already paid the PIX', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'copy'              => __('COPY', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'copied'            => __('COPIED!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'shareTitle'        => __('Share PIX code', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'shareError'        => __('Your browser does not support sharing.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'expiredPayment'    => $expiredPaymentMsg,
+                'expiredPaymentDate'=> __('Pix expired at:', 'gateway-de-pagamento-pix-para-woocommerce'),
             )
         );
     }
@@ -499,47 +709,89 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
     {
         check_ajax_referer('lkn_pix_for_woocommerce_c6_settings_nonce');
 
-        // Recebe os dados do POST
         $settings = isset($_POST['settings']) ? json_decode(stripslashes($_POST['settings']), true) : [];
 
-        // Valide/sanitize os dados conforme necessário
         if (!is_array($settings)) {
             wp_send_json_error(['message' => 'Invalid settings data']);
         }
 
-        // Diretório de destino dos certificados
-        $certs_dir = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/files/certs/';
+        // Diretório dos certificados
+        $certs_dir = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/files/certs_c6/';
         if (!is_dir($certs_dir)) {
             mkdir($certs_dir, 0755, true);
         }
 
+        // Inicializa o WP_Filesystem
+        global $wp_filesystem;
+        if (empty($wp_filesystem)) {
+            require_once(ABSPATH . '/wp-admin/includes/file.php');
+            WP_Filesystem();
+        }
+
+        $has_crt = !empty($_FILES['certificate_crt_path']['name']);
+        $has_key = !empty($_FILES['certificate_key_path']['name']);
+
+        if ($has_crt || $has_key) {
+            $this->lkn_clear_cert_folder($certs_dir);
+        }
+
         // Processa o upload do arquivo .crt
-        if (!empty($_FILES['certificate_crt_path']['name'])) {
+        if ($has_crt) {
             $crt_filename = basename($_FILES['certificate_crt_path']['name']);
             $crt_target = $certs_dir . $crt_filename;
-            if (move_uploaded_file($_FILES['certificate_crt_path']['tmp_name'], $crt_target)) {
-                // Salva o caminho relativo no settings
-                $settings['certificate_crt_path'] = 'Includes/files/certs/' . $crt_filename;
+
+            $tmp_file = $_FILES['certificate_crt_path']['tmp_name'];
+            if (is_uploaded_file($tmp_file)) {
+                $wp_filesystem->copy($tmp_file, $crt_target, true);
+                $settings['certificate_crt_path'] = 'Includes/files/certs_c6/' . $crt_filename;
             } else {
                 wp_send_json_error(['message' => 'Failed to upload .crt certificate file.']);
             }
         }
 
         // Processa o upload do arquivo .key
-        if (!empty($_FILES['certificate_key_path']['name'])) {
+        if ($has_key) {
             $key_filename = basename($_FILES['certificate_key_path']['name']);
             $key_target = $certs_dir . $key_filename;
-            if (move_uploaded_file($_FILES['certificate_key_path']['tmp_name'], $key_target)) {
-                // Salva o caminho relativo no settings
-                $settings['certificate_key_path'] = 'Includes/files/certs/' . $key_filename;
+
+            $tmp_file = $_FILES['certificate_key_path']['tmp_name'];
+            if (is_uploaded_file($tmp_file)) {
+                $wp_filesystem->copy($tmp_file, $key_target, true);
+                $settings['certificate_key_path'] = 'Includes/files/certs_c6/' . $key_filename;
             } else {
                 wp_send_json_error(['message' => 'Failed to upload .key certificate file.']);
             }
         }
 
-        // Salva no banco de dados
+        $old_settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+
+        if (!$has_crt && isset($old_settings['certificate_crt_path'])) {
+            $settings['certificate_crt_path'] = $old_settings['certificate_crt_path'];
+        }
+        if (!$has_key && isset($old_settings['certificate_key_path'])) {
+            $settings['certificate_key_path'] = $old_settings['certificate_key_path'];
+        }
+
         update_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', $settings);
 
         wp_send_json_success(['message' => 'Settings saved successfully!']);
+    }
+
+    // Função para limpar a pasta
+    private function lkn_clear_cert_folder($dir) {
+        global $wp_filesystem;
+        if (empty($wp_filesystem)) {
+            require_once(ABSPATH . '/wp-admin/includes/file.php');
+            WP_Filesystem();
+        }
+        $files = $wp_filesystem->dirlist($dir);
+        if (is_array($files)) {
+            foreach ($files as $file) {
+                $file_path = $dir . $file['name'];
+                if ($wp_filesystem->is_file($file_path)) {
+                    $wp_filesystem->delete($file_path);
+                }
+            }
+        }
     }
 }

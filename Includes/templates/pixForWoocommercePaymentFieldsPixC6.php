@@ -51,7 +51,7 @@ if (! defined('ABSPATH')) {
         </label>
         <input
             id="lknPaymentPixForWoocommerceC6Input"
-            name="pix_for_woocommerce_cpf"
+            name="pix_for_woocommerce_cpf_cnpj"
             class="input-text"
             type="text"
             pattern="[0-9]*"
@@ -62,5 +62,18 @@ if (! defined('ABSPATH')) {
             oninput="this.value = this.value.replace(/[^0-9]/g, '')"
             required
         />
+        <?php if (isset($generate_pix_button) && $generate_pix_button === 'yes') : ?>
+            <button
+                type="button"
+                class="pix-shortcode-generate-button"
+                id="pix-shortcode-generate-button"
+            >
+                <img
+                    src="<?php echo esc_url(PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Includes/assets/icons/pix.svg'); ?>"
+                    alt="Pix Icon"
+                />
+                <?php echo esc_html__('Pay with Pix', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+            </button>
+        <?php endif; ?>
     </div>
 </div>

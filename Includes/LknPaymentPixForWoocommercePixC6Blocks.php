@@ -48,7 +48,10 @@ final class LknPaymentPixForWoocommercePixC6Blocks extends AbstractPaymentMethod
     {
         return [
             'title' => $this->gateway->title,
-            'description' => __('Pay for your purchase with pix using Pix C6', 'gateway-de-pagamento-pix-para-woocommerce'),
+            'description' => $this->gateway->get_option('description'),
+            'generate_pix_button' => $this->gateway->get_option('generate_pix_button'),
+            'pixButton' => __('Pay with Pix', 'gateway-de-pagamento-pix-para-woocommerce'),
+            'icon' => plugin_dir_url(__FILE__) . 'assets/icons/pix.svg',
         ];
     }
 }
