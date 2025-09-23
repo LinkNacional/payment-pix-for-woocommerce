@@ -195,6 +195,11 @@
 
 /* Pix shortcode */
 
+.lknPaymentPixForWoocommerceC6InputContainer {
+    display: flex;
+    flex-direction: column;
+}
+
 .pix-shortcode-generate-button {
     display: flex;
     width: fit-content;

@@ -99,7 +99,9 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 $extra_data = [
                     'cpf_cnpj_type' => $cpfCnpjType,
                     'cpf_cnpj_value' => $cpfCnpjValue,
-                    'expiration'    => isset($settings['pix_expiration_minutes']) ? intval($settings['pix_expiration_minutes']) : 1800
+                    'expiration' => isset($settings['pix_expiration_minutes']) 
+                        ? intval($settings['pix_expiration_minutes']) * 60 
+                        : 1440 * 60
                 ];
 
                 // Gera novo Pix
@@ -273,25 +275,17 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'type'  => 'title',
             ),
             'pix_expiration_minutes' => array(
-                'title'       => esc_attr__('Expiration option', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type'        => 'select',
-                'description' => esc_attr__('Set the expiration time for Pix payment.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'default'     => 1800, // 30 minutos em segundos
-                'desc_tip'    => true,
-                'options'     => array(
-                    '300'   => esc_attr__('5 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    '600'   => esc_attr__('10 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    '900'   => esc_attr__('15 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    '1200'  => esc_attr__('20 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    '1800'  => esc_attr__('30 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    '2700'  => esc_attr__('45 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    '3600'  => esc_attr__('60 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    '5400'  => esc_attr__('90 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    '7200'  => esc_attr__('120 minutes', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'             => esc_attr__('Expiration option', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'type'              => 'number',
+                'description'       => esc_attr__('Set the expiration time for Pix payment.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'default'           => 1440, // 24 horas em minutos
+                'desc_tip'          => true,
+                'custom_attributes' => array(
+                    'min' => 1
                 ),
-                'block_title' => esc_attr__('Pix Expiration Time (minutes)', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => esc_attr__('Set how long Pix payment is valid.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Expiration time for Pix payment.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'block_title'       => esc_attr__('Pix Expiration Time (minutes)', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'block_sub_title'   => esc_attr__('Set how long Pix payment is valid.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Expiration time for Pix payment in minutes. For example, 1440 minutes is equivalent to 1 day (24 hours). Adjust this value according to your business needs.', 'gateway-de-pagamento-pix-para-woocommerce'),
             ),
             'generate_pix_after_expiration' => array(
                 'title' => esc_attr__('Generate Pix After Expiration', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -440,7 +434,9 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             $extra_data = [
                 'cpf_cnpj_type' => $cpfCnpjData['type'],
                 'cpf_cnpj_value' => $cpfCnpjData['value'],
-                'expiration'      => isset($settings['pix_expiration_minutes']) ? intval($settings['pix_expiration_minutes']) : 1800
+                'expiration'      => isset($settings['pix_expiration_minutes']) 
+                    ? intval($settings['pix_expiration_minutes']) * 60 
+                    : 1440 * 60
             ];
 
             // 1. Get Auth Token using static method
@@ -713,6 +709,10 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
         if (!is_array($settings)) {
             wp_send_json_error(['message' => 'Invalid settings data']);
+        }
+
+        if (isset($settings['pix_expiration_minutes'])) {
+            $settings['pix_expiration_minutes'] = max(1, intval($settings['pix_expiration_minutes']));
         }
 
         // Diretório dos certificados

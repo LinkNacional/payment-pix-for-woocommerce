@@ -8,21 +8,7 @@ const ContentPixForWoocommerceC6 = props => {
   const { eventRegistration, emitResponse } = props;
   const { onPaymentSetup } = eventRegistration;
 
-  // Esconde/mostra o botão padrão conforme o gateway ativo
-  window.wp.element.useEffect(() => {
-    const checkoutButton = document.querySelector('.wc-block-components-checkout-place-order-button');
-    if (showPixButton && checkoutButton) {
-      checkoutButton.style.display = 'none';
-    } else if (checkoutButton) {
-      checkoutButton.style.display = '';
-    }
-    // Quando mudar de gateway, volta ao estado original
-    return () => {
-      if (checkoutButton) {
-        checkoutButton.style.display = '';
-      }
-    };
-  }, [showPixButton]);
+  // Remove a lógica de esconder/mostrar o botão padrão
 
   const handleCpfChange = value => {
     const numericValue = value.replace(/\D/g, '');
@@ -97,7 +83,7 @@ const ContentPixForWoocommerceC6 = props => {
           alt: "Pix Icon"
         }
       ),
-      settingsPixForWoocommerceC6.pixButton || "Pay with Pix"
+      settingsPixForWoocommerceC6.pixButton || "Complete and Generate PIX"
     )
   );
 };

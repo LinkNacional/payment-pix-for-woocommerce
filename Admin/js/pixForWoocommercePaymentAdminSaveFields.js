@@ -90,3 +90,20 @@ jQuery('form').on('change input', function () {
     window.removeEventListener('beforeunload', function () { });
     jQuery(window).off('beforeunload');
 });
+
+jQuery(document).ready(function ($) {
+    $('#pix_expiration_minutes').on('input', function () {
+        var val = $(this).val();
+
+        // Se for letra, retorna para 1440
+        if (isNaN(val) || /[a-zA-Z]/.test(val)) {
+            $(this).val(1440);
+            return;
+        }
+
+        // Se for menor que 1 ou vazio, retorna para 1
+        if (parseInt(val) < 1 || val === '') {
+            $(this).val(1);
+        }
+    });
+});

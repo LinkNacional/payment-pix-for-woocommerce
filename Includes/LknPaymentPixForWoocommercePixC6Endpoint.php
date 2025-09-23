@@ -78,8 +78,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
         $now = time() + $offset;
         if ( !empty($expiration_timestamp) && $now > intval($expiration_timestamp) ) {
-            // TODO remove
-            $generate_after_exp = $order->get_meta('_generate_pix_after_expiration');
             $order->update_status('cancelled');
             $order->add_order_note(__('Order automatically cancelled due to PIX expiration.', 'gateway-de-pagamento-pix-para-woocommerce'));
             $order->save();
@@ -189,7 +187,9 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $decimals = function_exists('wc_get_price_decimals') ? wc_get_price_decimals() : 2;
 
         // Expiration
-        $expiration = isset($extra_data['expiration']) ? intval($extra_data['expiration']) : 1800;
+        $expiration = isset($extra_data['expiration']) 
+            ? intval($extra_data['expiration']) 
+            : 1440 * 60;
 
         // Devedor
         $devedor = [];
@@ -261,7 +261,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $amount     = 10;
         $cpf_cnpj_type = 'cpf';
         $cpf_cnpj_value = '83845155060';
-        $expiration = 1800;
+        $expiration = 1440 * 60;
 
         // Define a URL conforme o ambiente
         $base_url = ($environment === 'production')
