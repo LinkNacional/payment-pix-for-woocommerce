@@ -55,7 +55,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             // Se está marcado para gerar novo Pix, pedido cancelado e expirado
             if (
                 $generate_after_exp === 'yes' &&
-                $order->get_status() === 'cancelled' &&
+                ($order->get_status() === 'cancelled' || $order->get_status() === 'failed') &&
                 !empty($expiration_timestamp) &&
                 $now > intval($expiration_timestamp)
             ) {
@@ -792,6 +792,55 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     $wp_filesystem->delete($file_path);
                 }
             }
+        }
+    }
+
+    public function pixforwoo_test_c6_pix_charge()
+    {
+        if (
+            !isset($_POST['pixforwoo_nonce']) ||
+            !wp_verify_nonce($_POST['pixforwoo_nonce'], 'pixforwoo_test_c6_pix_charge')
+        ) {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => 'Invalid nonce. Please reload the page and try again.'
+            ]);
+            wp_die();
+        }
+
+        // Sanitiza os parâmetros recebidos
+        $client_id    = isset($_POST['client_id']) ? sanitize_text_field($_POST['client_id']) : '';
+        $client_secret= isset($_POST['client_secret']) ? sanitize_text_field($_POST['client_secret']) : '';
+        $pix_key      = isset($_POST['pix_key']) ? sanitize_text_field($_POST['pix_key']) : '';
+        $environment  = isset($_POST['environment']) ? sanitize_text_field($_POST['environment']) : 'sandbox';
+
+        error_log($client_id);
+        error_log($client_secret);
+        error_log($pix_key);
+        error_log($environment);
+
+        // Validação básica
+        if (empty($client_id) || empty($client_secret) || empty($pix_key)) {
+            error_log('entrei aquiii');
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => 'Missing required parameters: client_id, client_secret or pix_key.'
+            ]);
+        }
+
+        // Chama a função stub
+        $result = LknPaymentPixForWoocommercePixC6Endpoint::generate_c6_pix_qrcode_stub(
+            $client_id,
+            $client_secret,
+            $pix_key,
+            $environment
+        );
+
+        // Retorna a resposta
+        if ($result['status'] === 'success') {
+            wp_send_json_success($result);
+        } else {
+            wp_send_json_error($result);
         }
     }
 }

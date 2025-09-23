@@ -252,4 +252,92 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         return $pix_data;
     }
+
+    public static function generate_c6_pix_qrcode_stub($client_id, $client_secret, $pix_key, $environment = 'sandbox')
+    {
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+        $crt_path = !empty($settings['certificate_crt_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_crt_path'] : '';
+        $key_path = !empty($settings['certificate_key_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_key_path'] : '';
+        $amount     = 10;
+        $cpf_cnpj_type = 'cpf';
+        $cpf_cnpj_value = '83845155060';
+        $expiration = 1800;
+
+        // Define a URL conforme o ambiente
+        $base_url = ($environment === 'production')
+            ? 'https://baas-api.c6bank.info'
+            : 'https://baas-api-sandbox.c6bank.info';
+
+        // Autenticação
+        $auth_result = self::get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url);
+        error_log(json_encode($auth_result));
+        if (!empty($auth_result['error'])) {
+            return [
+                'status' => 'error',
+                'message' => 'Invalid credentials, please check the filled data or save the settings and try again.'
+            ];
+        }
+        $access_token = $auth_result['access_token'];
+
+        // Corpo da requisição
+        $devedor = [
+            'cpf' => $cpf_cnpj_value,
+            'nome' => 'Test User'
+        ];
+
+        $pix_body = [
+            "calendario" => ["expiracao" => $expiration],
+            "devedor" => $devedor,
+            "valor"      => [
+                "original" => number_format($amount, 2, '.', ''),
+                "modalidadeAlteracao" => 1
+            ],
+            "chave" => $pix_key,
+            "solicitacaoPagador" => "C6 PIX Test",
+        ];
+
+        $pix_url = $base_url . '/v2/pix/cob';
+        $pix_header = [
+            'Authorization: Bearer ' . $access_token,
+            'Content-Type: application/json',
+            'Host' => parse_url($base_url, PHP_URL_HOST)
+        ];
+
+        $ch = curl_init($pix_url);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $pix_header);
+        curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
+        curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pix_body));
+        $pix_response = curl_exec($ch);
+
+        error_log(json_encode($pix_response));
+        $pix_error = curl_error($ch);
+        curl_close($ch);
+
+        if ($pix_error || !$pix_response) {
+            return [
+                'status' => 'error',
+                'message' => 'Invalid credentials, please check the filled data or save the settings and try again.'
+            ];
+        }
+
+        $pix_data = json_decode($pix_response, true);
+        if (empty($pix_data['pixCopiaECola'])) {
+            return [
+                'status' => 'error',
+                'message' => 'Invalid credentials, please check the filled data or save the settings and try again.'
+            ];
+        }
+
+        $pixCopiaECola = $pix_data['pixCopiaECola'];
+        $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?data=' . urlencode($pixCopiaECola);
+
+        return [
+            'status' => 'success',
+            'message' => 'PIX successfully created.',
+            'qrcode_url' => $qrCodeUrl
+        ];
+    }
 }

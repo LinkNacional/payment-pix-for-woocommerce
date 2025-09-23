@@ -133,3 +133,27 @@
     color: #DAE300 !important;
     font-size: 12px;
 }
+
+/* Generate PIX */
+
+#pix-test-integration-result {
+    max-width: 400px;
+    box-sizing: border-box;
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    background: #f9f9f9;
+    border-radius: 6px;
+    text-align: center;
+}
+
+.pix-test-integration-qrcode {
+    margin-top: 10px;
+    max-width: 220px;
+    height: auto;
+}
+
+.pix-test-integration-error {
+    color: #c00;
+    font-weight: bold;
+}

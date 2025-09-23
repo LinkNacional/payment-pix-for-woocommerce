@@ -148,6 +148,14 @@ class LknPaymentPixForWoocommerceAdmin {
 				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
 				true
 			);
+
+			wp_enqueue_script(
+				'payment-pix-for-woo-admin-gateway-test-integration',
+				plugin_dir_url(__FILE__) . 'js/pixForWoocommercePaymentAdminTestIntegration.js',
+				array('jquery'),
+				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+				true
+			);
 		}
 	}
 
