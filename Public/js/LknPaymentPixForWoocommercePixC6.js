@@ -86,6 +86,7 @@
             const block = document.getElementById('pixforwoo-c6-block');
             if (block) {
                 if (!pixC6BlockFound) {
+                    console.log('Pix C6 Block found!');
                     pixC6BlockFound = true;
 
                     observer.disconnect();
@@ -96,68 +97,71 @@
                     attempt = 5;
                     activeButton = true;
 
-                    paymentTimer = setInterval(function () {
-                        if (firstRequest) {
-                            firstRequest = false;
-                            time = 15;
-                            activeButton = true;
-                        }
+                    setTimeout(function () {
+                        paymentTimer = setInterval(function () {
+                            console.log('chameiiii')
+                            if (firstRequest) {
+                                firstRequest = false;
+                                time = 15;
+                                activeButton = true;
+                            }
 
-                        time -= 1;
+                            time -= 1;
 
-                        const schedule = $('#pixforwoo-qrcode-timer');
-                        schedule.text(time + 's');
+                            const schedule = $('#pixforwoo-qrcode-timer');
+                            schedule.text(time + 's');
 
-                        if (time === 0) {
-                            if (activeButton) {
-                                const checkPayment = $('.pixforwoo-qrcode-payment-check-btn');
-                                checkPayment.prop('disabled', false).css({ 'background-color': '#3A3A3A', cursor: 'pointer' }).addClass('back_hover_button');
-                                activeButton = false;
+                            if (time === 0) {
+                                if (activeButton) {
+                                    const checkPayment = $('.pixforwoo-qrcode-payment-check-btn');
+                                    checkPayment.prop('disabled', false).css({ 'background-color': '#3A3A3A', cursor: 'pointer' }).addClass('back_hover_button');
+                                    activeButton = false;
 
-                                checkPayment.on('click', async function () {
-                                    const now = new Date();
-                                    const formattedDate = now.getFullYear() + '/' +
-                                        String(now.getMonth() + 1).padStart(2, '0') + '/' +
-                                        String(now.getDate()).padStart(2, '0') + ' ' +
-                                        String(now.getHours()).padStart(2, '0') + ':' +
-                                        String(now.getMinutes()).padStart(2, '0') + ':' +
-                                        String(now.getSeconds()).padStart(2, '0');
+                                    checkPayment.on('click', async function () {
+                                        const now = new Date();
+                                        const formattedDate = now.getFullYear() + '/' +
+                                            String(now.getMonth() + 1).padStart(2, '0') + '/' +
+                                            String(now.getDate()).padStart(2, '0') + ' ' +
+                                            String(now.getHours()).padStart(2, '0') + ':' +
+                                            String(now.getMinutes()).padStart(2, '0') + ':' +
+                                            String(now.getSeconds()).padStart(2, '0');
 
-                                    checkPayment.text(formattedDate);
-                                    checkPayment.prop('disabled', true).css({ 'background-color': '#D9D9D9', cursor: 'not-allowed' }).removeClass('back_hover_button');
-                                    const result = await checkPaymentStatus();
-                                    if (attempt !== 0) {
-                                        time = 10;
-                                    } else {
-                                        time = 0;
-                                        clearInterval(paymentTimer);
-                                        if (result === false) {
-                                            schedule.text('');
+                                        checkPayment.text(formattedDate);
+                                        checkPayment.prop('disabled', true).css({ 'background-color': '#D9D9D9', cursor: 'not-allowed' }).removeClass('back_hover_button');
+                                        const result = await checkPaymentStatus();
+                                        if (attempt !== 0) {
+                                            time = 10;
+                                        } else {
+                                            time = 0;
+                                            clearInterval(paymentTimer);
+                                            if (result === false) {
+                                                schedule.text('');
+                                            }
                                         }
-                                    }
-                                    if (result === false) {
-                                        setTimeout(function () {
-                                            checkPayment.prop('disabled', false)
-                                                .css({
-                                                    'background-color': '#3A3A3A',
-                                                    cursor: 'pointer'
-                                                }).addClass('back_hover_button');
+                                        if (result === false) {
+                                            setTimeout(function () {
+                                                checkPayment.prop('disabled', false)
+                                                    .css({
+                                                        'background-color': '#3A3A3A',
+                                                        cursor: 'pointer'
+                                                    }).addClass('back_hover_button');
 
-                                            checkPayment.text(phpVarsPix.pixButton);
-                                        }, 7000);
-                                    }
-                                });
+                                                checkPayment.text(phpVarsPix.pixButton);
+                                            }, 7000);
+                                        }
+                                    });
+                                }
+                                checkPaymentStatus();
+                                if (attempt !== 0) {
+                                    time = 30;
+                                } else {
+                                    time = 0;
+                                    clearInterval(paymentTimer);
+                                    schedule.text('');
+                                }
                             }
-                            checkPaymentStatus();
-                            if (attempt !== 0) {
-                                time = 30;
-                            } else {
-                                time = 0;
-                                clearInterval(paymentTimer);
-                                schedule.text('');
-                            }
-                        }
-                    }, 1000);
+                        }, 1000);
+                    }, 4000)
 
                     // Botão copiar
                     const copyBtn = $('.pixforwoo-qrcode-copy-btn');
