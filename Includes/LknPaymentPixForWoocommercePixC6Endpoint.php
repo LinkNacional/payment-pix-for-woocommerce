@@ -221,6 +221,8 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pix_body));
         $pix_response = curl_exec($ch);
+
+        error_log(json_encode($pix_response));
         $pix_error = curl_error($ch);
         curl_close($ch);
 
