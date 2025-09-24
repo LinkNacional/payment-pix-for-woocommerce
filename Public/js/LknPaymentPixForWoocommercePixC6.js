@@ -2,15 +2,13 @@
     'use strict';
 
     $(window).on('load', function () {
-        let pixC6BlockFound = false;
         let paymentTimer = null;
         let firstRequest = true;
-        let time = 15;
+        let time = 60;
         let attempt = 5;
         let activeButton = true;
 
         const apiUrl = phpVarsPix.apiUrl;
-        console.log(apiUrl);
 
         // Função principal de verificação do Pix
         async function checkPaymentStatus() {
@@ -85,13 +83,10 @@
             let count = 0;
             let interval = setInterval(function () {
                 const block = document.getElementById('pixforwoo-c6-block');
-                console.log(block);
                 if (block) {
-                    console.log('achei')
                     clearInterval(interval);
                     callback(block);
                 } else {
-                    console.log('não achei')
                     count++;
                     if (count >= attempts) {
                         clearInterval(interval);
@@ -104,10 +99,8 @@
         // Chama a função de busca 8 vezes, uma a cada 1 segundo
         tryFindBlock(8, 1000, function (block) {
             if (block) {
-                pixC6BlockFound = true;
-
                 firstRequest = true;
-                time = 15;
+                time = 60;
                 attempt = 5;
                 activeButton = true;
 
@@ -115,7 +108,7 @@
                     paymentTimer = setInterval(function () {
                         if (firstRequest) {
                             firstRequest = false;
-                            time = 15;
+                            time = 60;
                             activeButton = true;
                         }
 
@@ -176,7 +169,7 @@
                             }
                         }
                     }, 1000);
-                }, 2000);
+                }, 1000);
 
                 // Botão copiar
                 const copyBtn = $('.pixforwoo-qrcode-copy-btn');

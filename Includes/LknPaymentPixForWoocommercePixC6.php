@@ -50,8 +50,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
             $now = time() + $offset;
 
-            error_log($now > intval($expiration_timestamp));
-
             // Se está marcado para gerar novo Pix, pedido cancelado e expirado
             if (
                 $generate_after_exp === 'yes' &&
@@ -59,7 +57,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 !empty($expiration_timestamp) &&
                 $now > intval($expiration_timestamp)
             ) {
-                error_log('pix novo sendo gerado');
                 // Muda status para pending
                 $order->update_status('pending');
                 $order->add_order_note(__('Order returned to pending and new Pix generated after expiration.', 'gateway-de-pagamento-pix-para-woocommerce'));
@@ -76,7 +73,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 $crt_path = !empty($settings['certificate_crt_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_crt_path'] : '';
                 $key_path = !empty($settings['certificate_key_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_key_path'] : '';
 
-                error_log($crt_path);
                 // Auth token
                 $auth_result = LknPaymentPixForWoocommercePixC6Endpoint::get_c6_auth_token(
                     $crt_path,
@@ -114,8 +110,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     $order,
                     $extra_data
                 );
-
-                error_log(json_encode($pix_result));
 
                 if (!empty($pix_result['error'])) {
                     $order->add_order_note(__('Error generating new Pix: ', 'gateway-de-pagamento-pix-para-woocommerce') . $pix_result['error']);
@@ -448,8 +442,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 $base_url
             );
 
-            error_log(json_encode($auth_result));
-
             if (!empty($auth_result['error'])) {
                 throw new Exception($auth_result['error']);
             }
@@ -468,8 +460,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             );
 
             $debug_mode = isset($settings['debug']) ? $settings['debug'] : 'no';
-
-            error_log($debug_mode);
 
             if ($debug_mode === 'yes' && !empty($this->log)) {
                 $masked_pix_result = $this->mask_sensitive_data($pix_result);
@@ -555,10 +545,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
             // Verifica se os dígitos verificadores estão corretos
             if ($cpfCnpj[9] == $digit1 && $cpfCnpj[10] == $digit2) {
-                error_log('é válido CPF');
                 return true;
             } else {
-                error_log('CPF não é válido');
                 return false;
             }
         }
@@ -599,8 +587,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
     public function validateCpfCnpjType($cpfCnpj)
     {
         $cpfCnpj = preg_replace('/[^0-9]/', '', $cpfCnpj);
-
-        error_log($cpfCnpj);
 
         if (strlen($cpfCnpj) === 11) {
             $isValid = $this->validateCpfCnpj($cpfCnpj);
@@ -817,14 +803,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $pix_key      = isset($_POST['pix_key']) ? sanitize_text_field($_POST['pix_key']) : '';
         $environment  = isset($_POST['environment']) ? sanitize_text_field($_POST['environment']) : 'sandbox';
 
-        error_log($client_id);
-        error_log($client_secret);
-        error_log($pix_key);
-        error_log($environment);
-
         // Validação básica
         if (empty($client_id) || empty($client_secret) || empty($pix_key)) {
-            error_log('entrei aquiii');
             wp_send_json_error([
                 'status' => 'error',
                 'message' => 'Missing required parameters: client_id, client_secret or pix_key.'

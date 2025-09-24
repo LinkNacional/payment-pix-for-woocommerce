@@ -9,8 +9,6 @@
     if (!$input.hasClass('cpf-cnpj-events-attached')) {
       $input.addClass('cpf-cnpj-events-attached');
 
-      console.log('entreiii');
-
       $input.on('input', function () {
         var value = $input.val().replace(/\D/g, '');
         $input.val(value);

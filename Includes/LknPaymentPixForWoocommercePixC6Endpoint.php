@@ -43,7 +43,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
         curl_setopt($ch, CURLOPT_POSTFIELDS, 'grant_type=client_credentials');
         $auth_response = curl_exec($ch);
-        error_log(json_encode($auth_response));
         $auth_error = curl_error($ch);
         curl_close($ch);
 
@@ -106,7 +105,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         }
 
         $pixTxID = $order->get_meta('_pix_txid');
-        error_log('ID: ' . $pixTxID);
         if (empty($pixTxID)) {
             return new WP_REST_Response(array('status' => 'pending'), 200);
         }
@@ -118,7 +116,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $now = time() + $offset;
 
         if (empty($access_token) || empty($token_expiration) || ($now > $token_expiration)) {
-            error_log('nova requisição');
             $auth_result = self::get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url);
 
             if (!empty($auth_result['error'])) {
@@ -147,7 +144,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
         curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
         $pix_response = curl_exec($ch);
-        error_log(json_encode($pix_response));
         $pix_error = curl_error($ch);
         curl_close($ch);
 
@@ -181,8 +177,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             'Host' => parse_url($base_url, PHP_URL_HOST)
         ];
 
-        error_log(wc_get_price_decimals());
-
         // Casas decimais do WooCommerce
         $decimals = function_exists('wc_get_price_decimals') ? wc_get_price_decimals() : 2;
 
@@ -208,8 +202,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             }
         }
 
-        error_log($expiration);
-
         $pix_body = [
             "calendario" => ["expiracao" => $expiration],
             "devedor"    => $devedor,
@@ -229,7 +221,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pix_body));
         $pix_response = curl_exec($ch);
-        error_log(json_encode($pix_response));
         $pix_error = curl_error($ch);
         curl_close($ch);
 
@@ -270,7 +261,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         // Autenticação
         $auth_result = self::get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url);
-        error_log(json_encode($auth_result));
         if (!empty($auth_result['error'])) {
             return [
                 'status' => 'error',
@@ -311,8 +301,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pix_body));
         $pix_response = curl_exec($ch);
-
-        error_log(json_encode($pix_response));
         $pix_error = curl_error($ch);
         curl_close($ch);
 
