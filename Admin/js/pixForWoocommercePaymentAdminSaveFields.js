@@ -1,0 +1,109 @@
+jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e) {
+    e.preventDefault();
+
+    var settings = {};
+    var formData = new FormData();
+
+    // Pega todos os campos do formulário
+    jQuery('form [name^="woocommerce_"]').each(function () {
+        var name = jQuery(this).attr('name').replace('woocommerce_lkn_pix_for_woocommerce_c6_', '');
+        var type = jQuery(this).attr('type');
+        if (type === 'checkbox') {
+            settings[name] = jQuery(this).is(':checked') ? 'yes' : 'no';
+        } else if (type === 'radio') {
+            if (jQuery(this).is(':checked')) {
+                settings[name] = jQuery(this).val();
+            }
+        } else if (type === 'file') {
+            // Adiciona o arquivo ao FormData
+            if (this.files && this.files.length > 0) {
+                formData.append(name, this.files[0]);
+                settings[name] = this.files[0].name;
+                var fileName = this.files[0].name;
+                var $wrapper = jQuery(this).closest('.admin-gateway-field-input-wrapper');
+                var $fileCurrent = $wrapper.find('.admin-gateway-file-current');
+
+                if ($fileCurrent.length) {
+                    $fileCurrent.find('strong').text(fileName);
+                } else {
+                    // Cria o elemento do zero se não existir
+                    var $newFileCurrent = jQuery(
+                        '<div class="admin-gateway-file-current">' +
+                        '<span>Last file uploaded: <strong>' + fileName + '</strong></span>' +
+                        '</div>'
+                    );
+                    // Insere logo após o campo file
+                    jQuery(this).after($newFileCurrent);
+                }
+            }
+        } else {
+            settings[name] = jQuery(this).val();
+        }
+    });
+
+    // Adiciona settings ao FormData como JSON
+    formData.append('settings', JSON.stringify(settings));
+
+    // Primeiro, obtenha o nonce via AJAX
+    jQuery.ajax({
+        url: ajaxurl,
+        type: 'POST',
+        data: {
+            action: 'lkn_pix_for_woocommerce_generate_nonce',
+            action_name: 'lkn_pix_for_woocommerce_c6_settings_nonce'
+        },
+        success: function (nonceResponse) {
+            if (!nonceResponse.success || !nonceResponse.data.nonce) {
+                alert('Erro ao obter nonce!');
+                return;
+            }
+
+            formData.append('_ajax_nonce', nonceResponse.data.nonce);
+            formData.append('action', 'lkn_pix_for_woocommerce_c6_save_settings');
+
+            // Agora salva os dados e arquivos usando o nonce recebido
+            jQuery.ajax({
+                url: ajaxurl,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (response) {
+                    alert(response.data.message);
+                }
+            });
+        }
+    });
+});
+
+// Bloqueia submit via Enter
+jQuery('form').on('keydown', function (e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        return false;
+    }
+});
+
+
+jQuery('form').on('change input', function () {
+    window.onbeforeunload = null;
+    window.removeEventListener('beforeunload', function () { });
+    jQuery(window).off('beforeunload');
+});
+
+jQuery(document).ready(function ($) {
+    $('#pix_expiration_minutes').on('input', function () {
+        var val = $(this).val();
+
+        // Se for letra, retorna para 1440
+        if (isNaN(val) || /[a-zA-Z]/.test(val)) {
+            $(this).val(1440);
+            return;
+        }
+
+        // Se for menor que 1 ou vazio, retorna para 1
+        if (parseInt(val) < 1 || val === '') {
+            $(this).val(1);
+        }
+    });
+});

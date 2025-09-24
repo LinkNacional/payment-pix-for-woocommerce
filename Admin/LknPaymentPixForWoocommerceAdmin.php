@@ -76,6 +76,30 @@ class LknPaymentPixForWoocommerceAdmin {
 
 		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/payment-pix-for-woocommerce-admin.css', array(), $this->version, 'all' );
 
+		$page_is_wc_settings = (
+			isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'])) === 'wc-settings' &&
+			isset($_GET['section']) && in_array(
+				sanitize_text_field(wp_unslash($_GET['section'])),
+				json_decode(PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS, true),
+				true
+			)
+		);
+
+		if ($page_is_wc_settings) {
+			wp_enqueue_style(
+				'payment-pix-for-woo-admin-fields',
+				plugin_dir_url( __FILE__ ) . 'css/pixForWoocommercePaymentAdminFields.css',
+				array(),
+				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION
+			);
+
+			wp_enqueue_style(
+				'payment-pix-for-woo-link-card',
+				plugin_dir_url( __FILE__ ) . 'css/pixForWoocommercePaymentAdminSettingLinkCard.css',
+				array(),
+				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION
+			);
+		}
 	}
 
 	/**
@@ -99,6 +123,51 @@ class LknPaymentPixForWoocommerceAdmin {
 
 		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/payment-pix-for-woocommerce-admin.js', array( 'jquery' ), $this->version, false );
 
+		$page_is_wc_settings = (
+			isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'])) === 'wc-settings' &&
+			isset($_GET['section']) && in_array(
+				sanitize_text_field(wp_unslash($_GET['section'])),
+				json_decode(PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS, true),
+				true
+			)
+		);
+
+		if ($page_is_wc_settings) {
+			wp_enqueue_script(
+				'payment-pix-for-woo-admin-gateway-fields',
+				plugin_dir_url( __FILE__ ) . 'js/pixForWoocommercePaymentAdminFields.js',
+				array('jquery'),
+				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+				true
+			);
+
+			wp_enqueue_script(
+				'payment-pix-for-woo-admin-gateway-save-fields',
+				plugin_dir_url( __FILE__ ) . 'js/pixForWoocommercePaymentAdminSaveFields.js',
+				array('jquery'),
+				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+				true
+			);
+
+			wp_enqueue_script(
+				'payment-pix-for-woo-admin-gateway-test-integration',
+				plugin_dir_url(__FILE__) . 'js/pixForWoocommercePaymentAdminTestIntegration.js',
+				array('jquery'),
+				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+				true
+			);
+		}
 	}
 
+	public function generate_nonce()
+	{
+		if (empty($_REQUEST['action_name'])) {
+			wp_send_json_error(['message' => 'Missing action_name parameter.'], 400);
+		}
+
+		$action = sanitize_text_field(wp_unslash($_REQUEST['action_name']));
+		$nonce = wp_create_nonce($action);
+
+		wp_send_json_success(['nonce' => $nonce, 'action' => $action]);
+	}
 }

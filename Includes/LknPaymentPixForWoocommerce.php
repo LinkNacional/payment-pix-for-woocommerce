@@ -91,6 +91,8 @@ class LknPaymentPixForWoocommerce
     public $LknPaymentPixForWoocommercePixClass;
     public $LknPaymentPixForWoocommercePixPagHiperClass;
     public $LknPaymentPixForWoocommercePixPagHiperEndpointClass;
+    public $LknPaymentPixForWoocommercePixC6Class;
+    public $LknPaymentPixForWoocommercePixC6EndpointClass;
 
     public function define_hook()
     {
@@ -98,6 +100,8 @@ class LknPaymentPixForWoocommerce
             $this->LknPaymentPixForWoocommercePixClass = new LknPaymentPixForWoocommercePix();
             $this->LknPaymentPixForWoocommercePixPagHiperClass = new LknPaymentPixForWoocommercePixPagHiper();
             $this->LknPaymentPixForWoocommercePixPagHiperEndpointClass = new LknPaymentPixForWoocommercePixPagHiperEndpoint();
+            $this->LknPaymentPixForWoocommercePixC6Class = new LknPaymentPixForWoocommercePixC6();
+            $this->LknPaymentPixForWoocommercePixC6EndpointClass = new LknPaymentPixForWoocommercePixC6Endpoint();
             $this->define_admin_hooks();
             $this->define_public_hooks();
         }
@@ -164,6 +168,14 @@ class LknPaymentPixForWoocommerce
 
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixPagHiperClass->id, $this->LknPaymentPixForWoocommercePixPagHiperClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixPagHiperClass, "showPix");
+        $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixC6Class->id, $this->LknPaymentPixForWoocommercePixC6Class, "process_admin_options");
+        $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixC6Class, "showPix");
+        $this->loader->add_action('wp_ajax_lkn_pix_for_woocommerce_c6_save_settings', $this->LknPaymentPixForWoocommercePixC6Class, 'lkn_pix_for_woocommerce_c6_save_settings');
+        $this->loader->add_action('wp_ajax_nopriv_lkn_pix_for_woocommerce_c6_save_settings', $this->LknPaymentPixForWoocommercePixC6Class, 'lkn_pix_for_woocommerce_c6_save_settings');
+        $this->loader->add_action('wp_ajax_lkn_pix_for_woocommerce_generate_nonce', $plugin_admin, 'generate_nonce');
+        $this->loader->add_action('wp_ajax_nopriv_lkn_pix_for_woocommerce_generate_nonce', $plugin_admin, 'generate_nonce');
+        $this->loader->add_action('wp_ajax_pixforwoo_test_c6_pix_charge', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_test_c6_pix_charge');
+        $this->loader->add_action('wp_ajax_nopriv_pixforwoo_test_c6_pix_charge', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_test_c6_pix_charge');
     }
 
     /**
@@ -176,6 +188,7 @@ class LknPaymentPixForWoocommerce
     {
         $gateways[] = $this->LknPaymentPixForWoocommercePixClass;
         $gateways[] = $this->LknPaymentPixForWoocommercePixPagHiperClass;
+        $gateways[] = $this->LknPaymentPixForWoocommercePixC6Class;
         return $gateways;
     }
 
@@ -195,11 +208,26 @@ class LknPaymentPixForWoocommerce
         $this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_scripts');
         $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixClass, 'checkoutScripts');
         $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixPagHiperClass, 'checkoutScripts');
+        $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixC6Class, 'checkoutScripts');
         $this->loader->add_filter('plugin_action_links_' . PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME, $this, 'lknPaymentPixForWoocommercePluginRowMeta', 10, 2);
         $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixPagHiperEndpointClass, 'registerVerifyPixEndPoint');
+        $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixC6EndpointClass, 'registerVerifyPixEndPoint');
 
         $this->loader->add_action('before_woocommerce_init', $this, 'wcEditorBlocksActive');
         $this->loader->add_action('woocommerce_blocks_payment_method_type_registration', $this, 'wcEditorBlocksAddPaymentMethod');
+        $this->loader->add_action('before_woocommerce_init', $this, 'lknpix_declare_compatibility');
+    }
+
+
+    public function lknpix_declare_compatibility()
+    {
+        if (class_exists('\Automattic\WooCommerce\Utilities\FeaturesUtil')) {
+            \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
+                'cart_checkout_blocks',
+                __FILE__,
+                true
+            );
+        }
     }
 
     public function wcEditorBlocksActive()
@@ -221,6 +249,7 @@ class LknPaymentPixForWoocommerce
 
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixBlocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixPagHiperBlocks());
+        $payment_method_registry->register(new LknPaymentPixForWoocommercePixC6Blocks());
     }
 
     /**
