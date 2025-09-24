@@ -656,6 +656,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             true
         );
 
+        $api_url = get_rest_url(null, 'pixforwoo/verify_c6_pix_status');
+
         $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
         $generate_after_exp = isset($settings['generate_pix_after_expiration']) ? $settings['generate_pix_after_expiration'] : 'no';
 
@@ -678,6 +680,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'shareError'        => __('Your browser does not support sharing.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'expiredPayment'    => $expiredPaymentMsg,
                 'expiredPaymentDate'=> __('Pix expired at:', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'apiUrl'            => $api_url,
             )
         );
     }
