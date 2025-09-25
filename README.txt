@@ -1,6 +1,6 @@
 === Pix for WooCommerce ===
 Contributors: linknacional
-Tags: woocommerce, pagamento, pix, c6, paghiper, brasil
+Tags: woocommerce, pagamento, pix, c6, brasil
 Requires at least: 5.0
 Tested up to: 6.8
 Stable tag: 1.2.1
