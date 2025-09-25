@@ -60,7 +60,7 @@ Pronto! Seus clientes já podem pagar via Pix.
 
 ---
 
-## 🆕 Novidades (1.2.1)
+## 🆕 Novidades (1.2.0/1.2.1)
 
 - 🏦 Novo gateway de pagamento **C6 PIX**.
 - 🎨 Novo template exclusivo para **C6 PIX**.
