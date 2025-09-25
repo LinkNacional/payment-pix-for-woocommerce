@@ -84,6 +84,6 @@ Pronto! Seus clientes já podem pagar via Pix.
 
 ---
 
-## 📢 Aumente suas conversões e ofereça a melhor experiência Pix para seus clientes com o Pix Gateway de Pagamento para WooCommerce!
+## 📢 Aumente suas conversões e ofereça a melhor experiência Pix para seus clientes com o Pix para WooCommerce!
 
 ---
