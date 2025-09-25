@@ -704,12 +704,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             $settings['pix_expiration_minutes'] = max(1, intval($settings['pix_expiration_minutes']));
         }
 
-        // Diretório dos certificados
-        $certs_dir = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/files/certs_c6/';
-        if (!is_dir($certs_dir)) {
-            mkdir($certs_dir, 0755, true);
-        }
-
         // Inicializa o WP_Filesystem
         global $wp_filesystem;
         if (empty($wp_filesystem)) {
@@ -717,6 +711,17 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             WP_Filesystem();
         }
 
+        // Diretório dos certificados
+        $base_dir = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . 'Includes/files/';
+        $certs_dir = $base_dir . 'certs_c6/';
+
+        if (!$wp_filesystem->is_dir($base_dir)) {
+            $wp_filesystem->mkdir($base_dir, FS_CHMOD_DIR);
+        }
+        if (!$wp_filesystem->is_dir($certs_dir)) {
+            $wp_filesystem->mkdir($certs_dir, FS_CHMOD_DIR);
+        }
+        
         $has_crt = !empty($_FILES['certificate_crt_path']['name']);
         $has_key = !empty($_FILES['certificate_key_path']['name']);
 

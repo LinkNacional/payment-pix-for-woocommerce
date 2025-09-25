@@ -29,10 +29,12 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     public static function get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url) {
         $auth_basic = base64_encode($client_id . ':' . $client_secret);
         $auth_url = $base_url . '/v1/auth/';
+        $parsed_url = wp_parse_url($base_url);
+        $base_url_host = !empty($parsed_url['host']) ? $parsed_url['host'] : '';
         $auth_header = [
             'Authorization: Basic ' . $auth_basic,
             'Content-Type: application/x-www-form-urlencoded',
-            'Host: ' . parse_url($base_url, PHP_URL_HOST)
+            'Host: ' . $base_url_host
         ];
 
         $ch = curl_init($auth_url);
