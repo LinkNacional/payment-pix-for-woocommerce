@@ -1,4 +1,4 @@
-=== Pix Payment Gateway for WooCommerce ===
+=== Pix for WooCommerce ===
 Contributors: linknacional
 Tags: woocommerce, pagamento, pix, c6, paghiper, brasil
 Requires at least: 5.0
