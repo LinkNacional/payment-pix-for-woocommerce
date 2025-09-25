@@ -5,7 +5,7 @@
 [![Rating](https://img.shields.io/wordpress/plugin/r/payment-gateway-pix-for-woocommerce.svg?style=flat-square)](https://wordpress.org/plugins/payment-gateway-pix-for-woocommerce/)
 [![License](https://img.shields.io/badge/license-GPLv2-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
-**Contribuidores:** @linknacional  
+**Contribuidores:** [linknacional](https://github.com/LinkNacional)
 **Site:** [linknacional.com.br](https://www.linknacional.com.br/)  
 **Tags:** woocommerce, pagamento, pix, c6, paghiper  
 **Testado até:** 6.8  
