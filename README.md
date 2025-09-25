@@ -37,8 +37,10 @@ O **Pix Gateway de Pagamento para WooCommerce** é um plugin [WordPress](https:/
 
 Ao selecionar Pix com PagHiper ou C6 como método de pagamento, os dados da transação são enviados com segurança para o gateway escolhido (PagHiper ou C6), que processa o pagamento e confirma o pagamento automaticamente alterando o status do pedido diretamente dentro da sua loja.
 
-Para Pix Cielo use o plugin [Cielo para WooCommerce](https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/)
-Para Pix eRede (Itaú) use o plugin [Rede para WooCommerce]([https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/](https://br.wordpress.org/plugins/woo-rede/))
+## ⚙️ Pix WooCommerce para eRede ou Cielo
+
+Para Pix Cielo use o plugin [Cielo para WooCommerce](https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/).
+Para Pix eRede (Itaú) use o plugin [Rede para WooCommerce]([https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/](https://br.wordpress.org/plugins/woo-rede/).
 
 ---
 
