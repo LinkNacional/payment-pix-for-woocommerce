@@ -13,7 +13,7 @@
  * @package           LknPaymentPixForWoocommerce
  *
  * @wordpress-plugin
- * Plugin Name:       Payment Gateway Pix for Woocommerce
+ * Plugin Name:       Pix Payment Gateway for WooCommerce
  * Plugin URI:        https://linknacional.com.br/wordpress
  * Description:       This payment method offers your customers the convenience of making quick and secure payments using PIX, Brazil's instant payment system.
  * Version:           1.2.0

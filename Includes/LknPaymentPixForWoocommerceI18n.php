@@ -35,13 +35,14 @@ class LknPaymentPixForWoocommerceI18n
      */
     public function load_plugin_textdomain()
     {
+        // No need to call load_plugin_textdomain() for plugins hosted on WordPress.org.
+        // WordPress loads translations automatically since version 4.6.
 
-        load_plugin_textdomain(
-            'gateway-de-pagamento-pix-para-woocommerce',
-            false,
-            dirname(dirname(plugin_basename(__FILE__))) . '/languages/'
-        );
-
+        // load_plugin_textdomain(
+        //     'gateway-de-pagamento-pix-para-woocommerce',
+        //     false,
+        //     dirname(dirname(plugin_basename(__FILE__))) . '/languages/'
+        // );
     }
 
 

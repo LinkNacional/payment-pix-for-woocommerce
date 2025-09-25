@@ -182,7 +182,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
 
             try {
 
-                $cpf = sanitize_text_field($_POST['pix_for_woocommerce_cpf']);
+                $cpf = isset($_POST['pix_for_woocommerce_cpf']) ? sanitize_text_field(wp_unslash($_POST['pix_for_woocommerce_cpf'])) : '';
 
                 if ($cpf === '' || !$this->validateCpfCnpj($cpf)) {
                     throw new Exception(__('Please enter a valid CPF or CNPJ.', 'gateway-de-pagamento-pix-para-woocommerce'));

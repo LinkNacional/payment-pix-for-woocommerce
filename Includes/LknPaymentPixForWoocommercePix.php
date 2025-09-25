@@ -165,7 +165,7 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
 
         global $pagenow;
 
-        $sectionGet = isset($_GET['section']) ? sanitize_text_field($_GET['section']) : '';
+        $sectionGet = isset($_GET['section']) ? sanitize_text_field(wp_unslash($_GET['section'])) : '';
         if (is_admin() && $pagenow == 'admin.php' && $sectionGet && $sectionGet == 'lkn_pix_for_woocommerce') {
             wp_enqueue_script('lkn-payment-pix-for-woocommerce-qrcode');
             wp_enqueue_script('lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array(), '1.0.0', 'all');

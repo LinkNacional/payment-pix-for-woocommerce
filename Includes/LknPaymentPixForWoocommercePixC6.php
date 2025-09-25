@@ -414,7 +414,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             }
 
             // Validate CPF/CNPJ
-            $cpfCnpj = isset($_POST['pix_for_woocommerce_cpf_cnpj']) ? sanitize_text_field($_POST['pix_for_woocommerce_cpf_cnpj']) : '';
+            $cpfCnpj = isset($_POST['pix_for_woocommerce_cpf_cnpj']) ? sanitize_text_field(wp_unslash($_POST['pix_for_woocommerce_cpf_cnpj'])) : '';
             $cpfCnpjData = $this->validateCpfCnpjType($cpfCnpj);
 
             if (!$cpfCnpjData['valid']) {
@@ -694,7 +694,15 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
     {
         check_ajax_referer('lkn_pix_for_woocommerce_c6_settings_nonce');
 
-        $settings = isset($_POST['settings']) ? json_decode(stripslashes($_POST['settings']), true) : [];
+        // The $_POST['settings'] value is sanitized right after decoding below.
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $settings = isset($_POST['settings']) ? json_decode(wp_unslash($_POST['settings']), true) : [];
+
+        foreach ($settings as $key => $value) {
+            if (is_string($value)) {
+                $settings[$key] = sanitize_text_field($value);
+            }
+        }
 
         if (!is_array($settings)) {
             wp_send_json_error(['message' => 'Invalid settings data']);
@@ -721,7 +729,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         if (!$wp_filesystem->is_dir($certs_dir)) {
             $wp_filesystem->mkdir($certs_dir, FS_CHMOD_DIR);
         }
-        
+
         $has_crt = !empty($_FILES['certificate_crt_path']['name']);
         $has_key = !empty($_FILES['certificate_key_path']['name']);
 
@@ -731,10 +739,10 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
         // Processa o upload do arquivo .crt
         if ($has_crt) {
-            $crt_filename = basename($_FILES['certificate_crt_path']['name']);
+            $crt_filename = isset($_FILES['certificate_crt_path']['name']) ? sanitize_file_name($_FILES['certificate_crt_path']['name']) : '';
             $crt_target = $certs_dir . $crt_filename;
 
-            $tmp_file = $_FILES['certificate_crt_path']['tmp_name'];
+            $tmp_file = isset($_FILES['certificate_crt_path']['tmp_name']) ? sanitize_text_field($_FILES['certificate_crt_path']['tmp_name']) : '';
             if (is_uploaded_file($tmp_file)) {
                 $wp_filesystem->copy($tmp_file, $crt_target, true);
                 $settings['certificate_crt_path'] = 'Includes/files/certs_c6/' . $crt_filename;
@@ -745,10 +753,10 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
         // Processa o upload do arquivo .key
         if ($has_key) {
-            $key_filename = basename($_FILES['certificate_key_path']['name']);
+            $key_filename = isset($_FILES['certificate_key_path']['name']) ? sanitize_file_name($_FILES['certificate_key_path']['name']) : '';
             $key_target = $certs_dir . $key_filename;
 
-            $tmp_file = $_FILES['certificate_key_path']['tmp_name'];
+            $tmp_file = isset($_FILES['certificate_key_path']['tmp_name']) ? sanitize_text_field($_FILES['certificate_key_path']['tmp_name']) : '';
             if (is_uploaded_file($tmp_file)) {
                 $wp_filesystem->copy($tmp_file, $key_target, true);
                 $settings['certificate_key_path'] = 'Includes/files/certs_c6/' . $key_filename;
@@ -791,9 +799,10 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
     public function pixforwoo_test_c6_pix_charge()
     {
+        $nonce = isset($_POST['pixforwoo_nonce']) ? sanitize_text_field(wp_unslash($_POST['pixforwoo_nonce'])) : '';
         if (
-            !isset($_POST['pixforwoo_nonce']) ||
-            !wp_verify_nonce($_POST['pixforwoo_nonce'], 'pixforwoo_test_c6_pix_charge')
+            empty($nonce) ||
+            !wp_verify_nonce($nonce, 'pixforwoo_test_c6_pix_charge')
         ) {
             wp_send_json_error([
                 'status' => 'error',
@@ -803,10 +812,10 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         }
 
         // Sanitiza os parâmetros recebidos
-        $client_id    = isset($_POST['client_id']) ? sanitize_text_field($_POST['client_id']) : '';
-        $client_secret= isset($_POST['client_secret']) ? sanitize_text_field($_POST['client_secret']) : '';
-        $pix_key      = isset($_POST['pix_key']) ? sanitize_text_field($_POST['pix_key']) : '';
-        $environment  = isset($_POST['environment']) ? sanitize_text_field($_POST['environment']) : 'sandbox';
+        $client_id    = isset($_POST['client_id']) ? sanitize_text_field(wp_unslash($_POST['client_id'])) : '';
+        $client_secret= isset($_POST['client_secret']) ? sanitize_text_field(wp_unslash($_POST['client_secret'])) : '';
+        $pix_key      = isset($_POST['pix_key']) ? sanitize_text_field(wp_unslash($_POST['pix_key'])) : '';
+        $environment  = isset($_POST['environment']) ? sanitize_text_field(wp_unslash($_POST['environment'])) : 'sandbox';
 
         // Validação básica
         if (empty($client_id) || empty($client_secret) || empty($pix_key)) {
