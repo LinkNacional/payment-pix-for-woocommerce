@@ -6,14 +6,14 @@
 [![License](https://img.shields.io/badge/license-GPLv2-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
 **Contribuidores:** linknacional  
-**Site:** [linknacional.com.br/wordpress](https://www.linknacional.com.br/wordpress/)  
+**Site:** [linknacional.com.br](https://www.linknacional.com.br/)  
 **Tags:** woocommerce, pagamento, pix, c6, paghiper  
 **Testado até:** 6.8  
 **Versão estável:** 1.2.1  
 **Licença:** GPLv2 ou posterior  
 **Traduções:** Português (Brasil) / Inglês
 
-Receba pagamentos via Pix, Pix com PagHiper ou Pix C6 diretamente na sua loja WooCommerce.
+Receba pagamentos via chave Pix, Pix com PagHiper ou Pix C6 diretamente na sua loja WooCommerce.
 
 ---
 
@@ -33,9 +33,12 @@ Receba pagamentos via Pix, Pix com PagHiper ou Pix C6 diretamente na sua loja Wo
 
 ## 📝 Descrição
 
-O **Pix Gateway de Pagamento para WooCommerce** é um plugin completo para integrar pagamentos via Pix à sua loja WooCommerce. Ofereça aos seus clientes Pix, Pix PagHiper e agora Pix C6, garantindo flexibilidade, segurança e agilidade nas transações.
+O **Pix Gateway de Pagamento para WooCommerce** é um plugin [WordPress](https://www.linknacional.com.br/wordpress/) completo para integrar pagamentos via Pix à sua loja [WooCommerce](https://www.linknacional.com.br/wordpress/woocommerce/). Ofereça aos seus clientes oppção de pagamento por chave Pix, Pix PagHiper e Pix C6, garantindo flexibilidade, segurança e agilidade nas transações.
 
-Ao selecionar Pix como método de pagamento, os dados da transação são enviados com segurança para o gateway escolhido (PagHiper ou C6), que processa o pagamento e retorna o status diretamente para sua loja.
+Ao selecionar Pix com PagHiper ou C6 como método de pagamento, os dados da transação são enviados com segurança para o gateway escolhido (PagHiper ou C6), que processa o pagamento e confirma o pagamento automaticamente alterando o status do pedido diretamente dentro da sua loja.
+
+Para Pix Cielo use o plugin [Cielo para WooCommerce](https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/)
+Para Pix eRede (Itaú) use o plugin [Rede para WooCommerce]([https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/](https://br.wordpress.org/plugins/woo-rede/))
 
 ---
 
@@ -74,7 +77,7 @@ Pronto! Seus clientes já podem pagar via Pix.
 ## 📖 Documentação & Suporte
 
 - [Documentação do Plugin](https://wordpress.org/plugins/payment-gateway-pix-for-woocommerce/)
-- [Link Nacional - WordPress](https://www.linknacional.com.br/wordpress/)
+- [Link Nacional Especialista em WordPress](https://www.linknacional.com.br/wordpress/)
 - [Suporte](https://www.linknacional.com.br/wordpress/suporte/)
 
 ---
