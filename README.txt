@@ -1,6 +1,6 @@
 === Pix Payment Gateway for WooCommerce ===
 Contributors: linknacional
-Tags: woocommerce,payment,pix
+Tags: woocommerce,payment,pix,c6,paghiper
 Requires at least: 5.0
 Tested up to: 6.8
 Stable tag: 1.2.0
@@ -8,13 +8,16 @@ Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://opensource.org/licenses/MIT
 
-Receive payments through Pix or Pix with PagHiper.
+Receive payments through Pix, Pix with PagHiper, or Pix C6.
 
 == Description ==
 
-Integrate Pix or Pix with PagHiper into your WooCommerce store and enable your customers to pay via Pix.
+Integrate Pix, Pix with PagHiper, or Pix C6 into your WooCommerce store and enable your customers to pay via Pix.
 
-[PagHiper](https://www.paghiper.com) PagHiper is a payment platform that provides a secure and efficient payment gateway for businesses to accept Pix payments in Brazil. When a customer chooses Pix as the payment method, transaction data is securely sent to PagHiper to process the payment.
+[PagHiper](https://www.paghiper.com) is a payment platform that provides a secure and efficient payment gateway for businesses to accept Pix payments in Brazil. When a customer chooses Pix as the payment method, transaction data is securely sent to PagHiper to process the payment.
+
+Pix C6 is a new payment gateway option, allowing direct integration with C6 Bank for Pix charge generation.
+
 - [PagHiper’s Privacy Policy](https://www.paghiper.com/contratos/politica-de-privacidade-paghiper.pdf)
 - [PagHiper’s Terms of Service](https://www.paghiper.com/contratos/termos-e-condicoes-de-uso-paghiper.pdf)
 
@@ -25,11 +28,8 @@ Pix Payment Gateway for WooCommerce plugin is dependent on WooCommerce plugin, p
 **User instructions**
 
 1. Search the WordPress sidebar for 'Pix Payment Gateway for WooCommerce'.
-
-2. In the WooCommerce options, navigate to 'Payments' and then proceed to the settings for 'Pix' or 'Pix with PagHiper' as your preferred choice.
-
+2. In the WooCommerce options, navigate to 'Payments' and then proceed to the settings for 'Pix', 'Pix with PagHiper', or 'Pix C6' as your preferred choice.
 3. Configure the required credentials for your selected payment gateway.
-
 4. Save your settings.
 
 You have successfully configured Pix Payment Gateway for WooCommerce and enabled your customers to pay via Pix.
@@ -37,11 +37,8 @@ You have successfully configured Pix Payment Gateway for WooCommerce and enabled
 == Installation ==
 
 1. Look in the sidebar for the WordPress plugins area;
-
 2. In installed plugins look for the 'add new' option in the header;
-
 3. Click on the 'submit plugin' option in the page title and upload the payment-pix-for-woocommerce-master.zip plugin;
-
 4. Click on the 'install now' button and then activate the installed plugin;
 
 The Pix Payment Gateway for WooCommerce plugin is now live and working.
@@ -53,7 +50,7 @@ The Pix Payment Gateway for WooCommerce plugin is now live and working.
 1. After installing the plugin, access the WordPress admin dashboard and navigate to the WooCommerce settings.
 2. In the sidebar menu, click on "WooCommerce" and then on "Settings".
 3. In the "Payments" tab, you'll see a list of available payment methods.
-4. Locate "Pix" or "Pix with PagHiper" in the list of payment methods and go to settings.
+4. Locate "Pix", "Pix with PagHiper", or "Pix C6" in the list of payment methods and go to settings.
 5. Enter the required configuration information for each payment method.
 6. After configuring the payment methods, make sure to activate each one by toggling the switch.
 
@@ -96,6 +93,10 @@ The Pix Payment Gateway for WooCommerce plugin is now live and working.
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.2.0 =
+* New C6 PIX payment gateway.
+* New C6 PIX template.
+
 = 1.1.0 =
 * Add modal to share Pix code;
 * Add Pix QRCode in the administrator settings;
