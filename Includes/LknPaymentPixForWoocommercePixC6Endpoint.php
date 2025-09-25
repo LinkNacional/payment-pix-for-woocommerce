@@ -158,6 +158,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             $order->update_status('processing');
             $order->add_order_note(
                 sprintf(
+                    // translators: %s is the payment value formatted by wc_price().
                     __('Payment completed via PIX (C6 Bank). Value: %s', 'gateway-de-pagamento-pix-para-woocommerce'),
                     wc_price($order->get_total())
                 )
