@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
         <div class="pixforwoo-link-links">
             <div>
                 <a target="_blank" href="<?php echo esc_url('https://wordpress.org/plugins/woo-better-shipping-calculator-for-brazil/'); ?>">
-                    <b>•</b><?php echo esc_attr__('Documentação', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+                    <b>•</b><?php echo esc_attr__('Documentation', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
                 </a>
                 <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com.br/wordpress/'); ?>">
                     <b>•</b><?php echo esc_attr__('Hosting', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
@@ -26,7 +26,7 @@ if (!defined('ABSPATH')) {
                     <b>•</b><?php echo esc_attr__('WP Plugin', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
                 </a>
                 <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com.br/wordpress/suporte/'); ?>">
-                    <b>•</b><?php echo esc_attr__('Suporte WP', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+                    <b>•</b><?php echo esc_attr__('WP Support', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
                 </a>
             </div>
         </div>
