@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce,payment,pix,c6,paghiper
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://opensource.org/licenses/MIT
@@ -66,6 +66,11 @@ The Pix Payment Gateway for WooCommerce plugin is now live and working.
 
 == Changelog ==
 
+= 1.2.1 = *2025/09/25*
+* Adjustments for the WordPress environment.
+* Translation fixes.
+* README.md update.
+
 = 1.2.0 = *2025/09/22*
 * New C6 PIX payment gateway.
 * New C6 PIX template.
@@ -93,6 +98,11 @@ The Pix Payment Gateway for WooCommerce plugin is now live and working.
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.2.1 =
+* Adjustments for the WordPress environment.
+* Translation fixes.
+* README.md update.
+
 = 1.2.0 =
 * New C6 PIX payment gateway.
 * New C6 PIX template.
