@@ -32,6 +32,18 @@ Offer your customers a fast, secure, and modern checkout experience. This plugin
 
 Start selling with Pix today and boost your conversions in the Brazilian market!
 
+== Screenshots ==
+
+1. C6 Pix payment template on checkout.
+2. C6 Pix gateway payment option on the WooCommerce checkout page.
+3. C6 Pix gateway configuration page in the admin panel.
+4. Basic Pix payment template on checkout.
+5. Basic Pix gateway payment option on the WooCommerce checkout page.
+6. Basic Pix gateway configuration page in the admin panel.
+7. PagHiper Pix payment template on checkout.
+8. PagHiper Pix gateway payment option on the WooCommerce checkout page.
+9. PagHiper Pix gateway configuration page in the admin panel.
+
 == Recommended Integrations ==
 
 Please note that this plugin provides a direct integration for Pix Key, PagHiper, and C6 Bank. If you need to process Pix payments through other major Brazilian gateways, we recommend the following official plugins:
