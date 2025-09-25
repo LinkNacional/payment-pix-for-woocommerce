@@ -39,7 +39,7 @@ Ao selecionar Pix com PagHiper ou C6 como método de pagamento, os dados da tran
 
 ## ⚙️ Pix WooCommerce para eRede ou Cielo
 
-Para Pix Cielo use o plugin [Cielo para WooCommerce](https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/).
+Para Pix Cielo use o plugin [Cielo para WooCommerce](https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/). 
 Para Pix eRede (Itaú) use o plugin [Rede para WooCommerce](https://br.wordpress.org/plugins/woo-rede/).
 
 ---
