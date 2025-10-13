@@ -1,3 +1,8 @@
+# 1.2.1 - 25/09/2025
+* Ajustes para o ambiente Wordpress.
+* Correção nas traduções.
+* Ajuste no README.md
+
 # 1.2.0 - 22/09/2025
 * Novo gateway de pagamento C6 PIX.
 * Novo template C6 PIX.

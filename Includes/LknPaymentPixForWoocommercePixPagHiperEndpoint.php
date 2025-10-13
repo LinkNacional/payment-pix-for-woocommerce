@@ -23,9 +23,9 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
         $logger = new WC_Logger();
         $data = array(
             'token' => get_option('woocommerce_lkn_pix_for_woocommerce_paghiper_settings')['api_token'],
-            'apiKey' => sanitize_text_field($_POST['apiKey']),
-            'transaction_id' => sanitize_text_field($_POST['transaction_id']),
-            'notification_id' => sanitize_text_field($_POST['notification_id']),
+            'apiKey' => isset($_POST['apiKey']) ? sanitize_text_field(wp_unslash($_POST['apiKey'])) : '',
+            'transaction_id' => isset($_POST['transaction_id']) ? sanitize_text_field(wp_unslash($_POST['transaction_id'])) : '',
+            'notification_id' => isset($_POST['notification_id']) ? sanitize_text_field(wp_unslash($_POST['notification_id'])) : '',
         );
 
         $url = "https://pix.paghiper.com/invoice/notification";

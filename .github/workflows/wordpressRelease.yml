@@ -6,7 +6,7 @@ on:
 env:
   PLUGIN_NAME: payment-pix-for-woocommerce
   PHP_VERSION: "7.4"
-  DEPLOY_TAG: "1.2.0"
+  DEPLOY_TAG: "1.2.1"
 
 jobs:
   deploy-to-wp:
@@ -42,5 +42,5 @@ jobs:
           SLUG: ${{ env.PLUGIN_NAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-          ASSETS_DIR: .wordpress-org
+          ASSETS_DIR: build/Includes/assets/wordpress_assets
           BUILD_DIR: build

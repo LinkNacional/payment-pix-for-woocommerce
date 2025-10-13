@@ -29,28 +29,47 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     public static function get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url) {
         $auth_basic = base64_encode($client_id . ':' . $client_secret);
         $auth_url = $base_url . '/v1/auth/';
-        $auth_header = [
-            'Authorization: Basic ' . $auth_basic,
-            'Content-Type: application/x-www-form-urlencoded',
-            'Host: ' . parse_url($base_url, PHP_URL_HOST)
-        ];
+        $parsed_url = wp_parse_url($base_url);
+        $base_url_host = !empty($parsed_url['host']) ? $parsed_url['host'] : '';
 
-        $ch = curl_init($auth_url);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $auth_header);
-        curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
-        curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, 'grant_type=client_credentials');
-        $auth_response = curl_exec($ch);
-        $auth_error = curl_error($ch);
-        curl_close($ch);
+        // Hook para adicionar certificados ao cURL
+        add_action('http_api_curl', function (&$handle, $r) use ($crt_path, $key_path) {
+            if (is_readable($crt_path)) {
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the C6 Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLCERT, $crt_path);
+            }
+            if (is_readable($key_path)) {
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the C6 Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLKEY, $key_path);
+            }
+            // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+            // This is necessary for secure authentication with the C6 Bank Pix API.
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+            curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+        }, 10, 2);
 
-        if ($auth_error || !$auth_response) {
-            return array('error' => __('Authentication error: ', 'gateway-de-pagamento-pix-para-woocommerce') . $auth_error);
+        $response = wp_remote_post($auth_url, [
+            'headers' => [
+                'Authorization' => 'Basic ' . $auth_basic,
+                'Content-Type'  => 'application/x-www-form-urlencoded',
+                'Host'          => $base_url_host
+            ],
+            'body'    => 'grant_type=client_credentials',
+            'timeout' => 20,
+        ]);
+
+        // Remove o hook para não afetar outras requisições
+        remove_all_actions('http_api_curl');
+
+        if (is_wp_error($response)) {
+            return array('error' => __('Authentication error: ', 'gateway-de-pagamento-pix-para-woocommerce') . $response->get_error_message());
         }
 
-        $auth_data = json_decode($auth_response, true);
+        $auth_data = json_decode(wp_remote_retrieve_body($response), true);
         if (empty($auth_data['access_token'])) {
             return array('error' => __('No token received from C6 API.', 'gateway-de-pagamento-pix-para-woocommerce'));
         }
@@ -132,32 +151,51 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         // Check Pix status by txid
         $pix_status_url = $base_url . '/v2/pix/cob/' . urlencode($pixTxID);
-        $pix_header = [
-            'Authorization: Bearer ' . $access_token,
-            'Content-Type: application/json',
-            'Host: ' . parse_url($base_url, PHP_URL_HOST)
-        ];
 
-        $ch = curl_init($pix_status_url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $pix_header);
-        curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
-        curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
-        $pix_response = curl_exec($ch);
-        $pix_error = curl_error($ch);
-        curl_close($ch);
+        // Hook para adicionar certificados ao cURL
+        add_action('http_api_curl', function (&$handle, $r) use ($crt_path, $key_path) {
+            if (is_readable($crt_path)) {
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the C6 Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLCERT, $crt_path);
+            }
+            if (is_readable($key_path)) {
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the C6 Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLKEY, $key_path);
+            }
+            // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+            // This is necessary for secure authentication with the C6 Bank Pix API.
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+            curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+        }, 10, 2);
 
-        if ($pix_error || !$pix_response) {
-            return new WP_REST_Response(array('error' => 'Pix status error: ' . $pix_error), 500);
+        $response = wp_remote_get($pix_status_url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $access_token,
+                'Content-Type'  => 'application/json',
+                'Host'          => wp_parse_url($base_url)['host']
+            ],
+            'timeout' => 20,
+        ]);
+
+        // Remove o hook para não afetar outras requisições
+        remove_all_actions('http_api_curl');
+
+        if (is_wp_error($response)) {
+            return new WP_REST_Response(array('error' => 'Pix status error: ' . $response->get_error_message()), 500);
         }
 
-        $pix_data = json_decode($pix_response, true);
+        $pix_data = json_decode(wp_remote_retrieve_body($response), true);
         $status = !empty($pix_data['status']) ? strtolower($pix_data['status']) : 'pending';
 
         if ($status === 'concluida') {
             $order->update_status('processing');
             $order->add_order_note(
                 sprintf(
+                    // translators: %s is the payment value formatted by wc_price().
                     __('Payment completed via PIX (C6 Bank). Value: %s', 'gateway-de-pagamento-pix-para-woocommerce'),
                     wc_price($order->get_total())
                 )
@@ -170,11 +208,12 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
     public static function create_pix_charge($access_token, $crt_path, $key_path, $base_url, $pix_key, $order, $extra_data = [])
     {
+        $parsed_url = wp_parse_url($base_url);
         $pix_url = $base_url . '/v2/pix/cob';
         $pix_header = [
-            'Authorization: Bearer ' . $access_token,
-            'Content-Type: application/json',
-            'Host' => parse_url($base_url, PHP_URL_HOST)
+            'Authorization' => 'Bearer ' . $access_token,
+            'Content-Type'  => 'application/json',
+            'Host'          => !empty($parsed_url['host']) ? $parsed_url['host'] : ''
         ];
 
         // Casas decimais do WooCommerce
@@ -213,22 +252,40 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             "solicitacaoPagador" => "C6 PIX",
         ];
 
-        $ch = curl_init($pix_url);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $pix_header);
-        curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
-        curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pix_body));
-        $pix_response = curl_exec($ch);
-        $pix_error = curl_error($ch);
-        curl_close($ch);
+        // Hook para adicionar certificados ao cURL
+        add_action('http_api_curl', function (&$handle, $r) use ($crt_path, $key_path) {
+            if (is_readable($crt_path)) {
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the C6 Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLCERT, $crt_path);
+            }
+            if (is_readable($key_path)) {
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the C6 Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLKEY, $key_path);
+            }
+            // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+            // This is necessary for secure authentication with the C6 Bank Pix API.
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+            curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+        }, 10, 2);
 
-        if ($pix_error || !$pix_response) {
-            return ['error' => 'Error creating Pix: ' . $pix_error];
+        $response = wp_remote_post($pix_url, [
+            'headers' => $pix_header,
+            'body'    => wp_json_encode($pix_body),
+            'timeout' => 20,
+        ]);
+
+        // Remove o hook para não afetar outras requisições
+        remove_all_actions('http_api_curl');
+
+        if (is_wp_error($response)) {
+            return ['error' => 'Error creating Pix: ' . $response->get_error_message()];
         }
 
-        $pix_data = json_decode($pix_response, true);
+        $pix_data = json_decode(wp_remote_retrieve_body($response), true);
         if (empty($pix_data['pixCopiaECola'])) {
             return ['error' => 'Pix not generated correctly. Try again.'];
         }
@@ -286,32 +343,51 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             "solicitacaoPagador" => "C6 PIX Test",
         ];
 
+        $parsed_url = wp_parse_url($base_url);
         $pix_url = $base_url . '/v2/pix/cob';
         $pix_header = [
-            'Authorization: Bearer ' . $access_token,
-            'Content-Type: application/json',
-            'Host' => parse_url($base_url, PHP_URL_HOST)
+            'Authorization' => 'Bearer ' . $access_token,
+            'Content-Type'  => 'application/json',
+            'Host'          => !empty($parsed_url['host']) ? $parsed_url['host'] : ''
         ];
 
-        $ch = curl_init($pix_url);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $pix_header);
-        curl_setopt($ch, CURLOPT_SSLCERT, $crt_path);
-        curl_setopt($ch, CURLOPT_SSLKEY, $key_path);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($pix_body));
-        $pix_response = curl_exec($ch);
-        $pix_error = curl_error($ch);
-        curl_close($ch);
+        // Hook para adicionar certificados ao cURL
+        add_action('http_api_curl', function (&$handle, $r) use ($crt_path, $key_path) {
+            if (is_readable($crt_path)) {
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the C6 Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLCERT, $crt_path);
+            }
+            if (is_readable($key_path)) {
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the C6 Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLKEY, $key_path);
+            }
+            // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+            // This is necessary for secure authentication with the C6 Bank Pix API.
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with C6 Bank Pix API.
+            curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+        }, 10, 2);
 
-        if ($pix_error || !$pix_response) {
+        $response = wp_remote_post($pix_url, [
+            'headers' => $pix_header,
+            'body'    => wp_json_encode($pix_body),
+            'timeout' => 20,
+        ]);
+
+        // Remove o hook para não afetar outras requisições
+        remove_all_actions('http_api_curl');
+
+        if (is_wp_error($response)) {
             return [
                 'status' => 'error',
                 'message' => 'Invalid credentials, please check the filled data or save the settings and try again.'
             ];
         }
 
-        $pix_data = json_decode($pix_response, true);
+        $pix_data = json_decode(wp_remote_retrieve_body($response), true);
         if (empty($pix_data['pixCopiaECola'])) {
             return [
                 'status' => 'error',
