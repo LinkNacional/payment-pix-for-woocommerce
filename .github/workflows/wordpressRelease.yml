@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 env:
-  PLUGIN_NAME: payment-pix-for-woocommerce
+  PLUGIN_NAME: payment-gateway-pix-for-woocommerce
   PHP_VERSION: "7.4"
   DEPLOY_TAG: "1.2.1"
 
