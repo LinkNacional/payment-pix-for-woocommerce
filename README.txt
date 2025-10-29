@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce, pagamento, pix, c6, brasil
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -202,6 +202,9 @@ If you need help or have questions, please post them in the [support forum](http
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.2.2 =
+* Fix payment pix.
+
 = 1.2.1 =
 * Adjustments for the WordPress environment.
 * Translation fixes.

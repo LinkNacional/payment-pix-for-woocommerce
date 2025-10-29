@@ -9,7 +9,7 @@
 **Site:** [linknacional.com.br](https://www.linknacional.com.br/)  
 **Tags:** woocommerce, pagamento, pix, c6, paghiper  
 **Testado até:** 6.8  
-**Versão estável:** 1.2.1  
+**Versão estável:** 1.2.2  
 **Licença:** GPLv2 ou posterior  
 **Traduções:** Português (Brasil) / Inglês
 
@@ -65,14 +65,9 @@ Pronto! Seus clientes já podem pagar via Pix.
 
 ---
 
-## 🆕 Novidades (1.2.0/1.2.1)
+## 🆕 Novidades (1.2.2)
 
-- 🏦 Novo gateway de pagamento **C6 PIX**.
-- 🎨 Novo template exclusivo para **C6 PIX**.
-- 🔄 Suporte para regeneração automática de Pix após expiração (opcional).
-- 🛡️ Validação aprimorada de CPF/CNPJ.
-- 👁️ Melhorias visuais e de integração.
-- 🛠️ Correções gerais de compatibilidade.
+- 🔧 Correção nos métodos de pagamento PIX básico + PagHiper.
 
 ---
 
