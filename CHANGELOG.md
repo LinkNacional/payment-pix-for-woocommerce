@@ -1,3 +1,6 @@
+# 1.2.2 - 29/10/2025
+* Correção nos métodos de pagamento PIX básico + PagHiper.
+
 # 1.2.1 - 25/09/2025
 * Ajustes para o ambiente Wordpress.
 * Correção nas traduções.

@@ -167,6 +167,9 @@ If you need help or have questions, please post them in the [support forum](http
 
 == Changelog ==
 
+# 1.2.2 - 2025/10/29
+* Fix in basic PIX + PagHiper payment methods.
+
 = 1.2.1 = *2025/09/25*
 * Adjustments for the WordPress environment.
 * Translation fixes.
