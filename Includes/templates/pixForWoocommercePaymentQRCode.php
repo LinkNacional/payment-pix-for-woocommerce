@@ -2,8 +2,7 @@
 if (! defined('ABSPATH')) {
     exit();
 }
-$site_url = get_site_url();
-$telegramIconPath = $site_url . '/wp-content/plugins/payment-pix-for-woocommerce/Public/images/telegram.svg';
+$telegramIconPath = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/images/telegram.svg';
 
 ?>
 
@@ -27,7 +26,6 @@ $telegramIconPath = $site_url . '/wp-content/plugins/payment-pix-for-woocommerce
         <div id="lknPaymentPixForWoocommerceCloseModalDiv">
             <button
                 id="lknPaymentPixForWoocommerceCloseModal"
-                onclick="changeModalVisibility()"
             >×</button>
         </div>
         <div id="lknPaymentPixForWoocommerceTitleButtonsDiv">

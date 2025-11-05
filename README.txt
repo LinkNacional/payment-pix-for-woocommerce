@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce, pagamento, pix, c6, brasil
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -48,8 +48,8 @@ Start selling with Pix today and boost your conversions in the Brazilian market!
 
 Please note that this plugin provides a direct integration for Pix Key, PagHiper, and C6 Bank. If you need to process Pix payments through other major Brazilian gateways, we recommend the following official plugins:
 
-* **Cielo:** To accept Pix payments through the Cielo gateway, we recommend using the [Cielo para WooCommerce](https://wordpress.org/plugins/lkn-wc-gateway-cielo/) plugin.
-* **eRede (Itaú):** For processing Pix payments with the eRede (Itaú) gateway, we recommend the [Rede para WooCommerce](https://wordpress.org/plugins/rede-woocommerce/) plugin.
+* **Cielo:** To accept Pix payments through the Cielo gateway, we recommend using the [Cielo para WooCommerce](https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/) plugin.
+* **eRede (Itaú):** For processing Pix payments with the eRede (Itaú) gateway, we recommend the [Rede para WooCommerce](https://wordpress.org/plugins/woo-rede/) plugin.
 
 
 == Minimum Requirements ==
@@ -167,6 +167,9 @@ If you need help or have questions, please post them in the [support forum](http
 
 == Changelog ==
 
+# 1.2.2 - 2025/10/29
+* Fix in basic PIX + PagHiper payment methods.
+
 = 1.2.1 = *2025/09/25*
 * Adjustments for the WordPress environment.
 * Translation fixes.
@@ -199,6 +202,9 @@ If you need help or have questions, please post them in the [support forum](http
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.2.2 =
+* Fix payment pix.
+
 = 1.2.1 =
 * Adjustments for the WordPress environment.
 * Translation fixes.

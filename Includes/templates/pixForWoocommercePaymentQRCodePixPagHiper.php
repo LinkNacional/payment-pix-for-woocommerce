@@ -2,8 +2,7 @@
 if (! defined('ABSPATH')) {
     exit();
 }
-$site_url = get_site_url();
-$telegramIconPath = $site_url . '/wp-content/plugins/payment-pix-for-woocommerce/Public/images/telegram.svg';
+$telegramIconPath = PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/images/telegram.svg';
 
 ?>
 <div id="lknPaymentPixForWoocommerceShareModal">
