@@ -16,6 +16,12 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
             'callback' => array($this, 'verifyPix'),
             'permission_callback' => '__return_true',
         ));
+        
+        register_rest_route('pixPagHiper', '/checkStatus', array(
+            'methods' => 'GET',
+            'callback' => array($this, 'checkPaymentStatus'),
+            'permission_callback' => '__return_true',
+        ));
     }
 
     public function verifyPix($request)
@@ -63,5 +69,86 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
                 return new WP_Error($bodyResponse->response_message, array('status' => 404));
             }
         }
+    }
+
+    public function checkPaymentStatus($request)
+    {
+        $orderId = isset($_GET['orderId']) ? sanitize_text_field(wp_unslash($_GET['orderId'])) : '';
+        
+        if (empty($orderId)) {
+            return new WP_REST_Response(array('status' => 'error', 'message' => 'Order ID is required'), 400);
+        }
+
+        $order = wc_get_order($orderId);
+        if (!$order) {
+            return new WP_REST_Response(array('status' => 'error', 'message' => 'Order not found'), 404);
+        }
+
+        // Verificar se o PIX expirou
+        $expirationTimestamp = $order->get_meta('_pix_expiration_timestamp');
+        if ($expirationTimestamp && time() > $expirationTimestamp) {
+            return new WP_REST_Response(array('status' => 'expired'), 200);
+        }
+
+        // Verificar status atual do pedido - se já foi processado, não precisa verificar na API
+        if ($order->get_status() === 'processing' || $order->get_status() === 'completed') {
+            return new WP_REST_Response(array('status' => 'completed'), 200);
+        }
+
+        // Só fazer requisição para o PagHiper se o pedido estiver pendente
+        if ($order->get_status() === 'pending') {
+            $transactionId = $order->get_meta('_pix_transaction_id');
+            if (empty($transactionId)) {
+                return new WP_REST_Response(array('status' => 'pending'), 200);
+            }
+
+            $settings = get_option('woocommerce_lkn_pix_for_woocommerce_paghiper_settings');
+            $data = array(
+                'token' => $settings['api_token'],
+                'apiKey' => $settings['api_key'],
+                'transaction_id' => $transactionId
+            );
+
+            $url = "https://pix.paghiper.com/invoice/status/";
+            $response = wp_remote_post(
+                $url,
+                array(
+                    'method' => 'POST',
+                    'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
+                    'body' => wp_json_encode($data),
+                    'timeout' => 15
+                )
+            );
+
+            if (is_wp_error($response)) {
+                // Em caso de erro na API, retorna status pendente para não interromper o fluxo
+                return new WP_REST_Response(array('status' => 'pending'), 200);
+            }
+
+            $bodyResponse = json_decode(wp_remote_retrieve_body($response));
+            
+            // Log para debug
+            $logger = new WC_Logger();
+            $logger->log('info', 'paghiper-status-check', array(
+                'order_id' => $orderId,
+                'transaction_id' => $transactionId,
+                'response' => $bodyResponse
+            ));
+
+            if (isset($bodyResponse->status_request)) {
+                $status = $bodyResponse->status_request->status;
+                
+                if ($status === 'paid' || $status === 'completed') {
+                    // Atualizar status do pedido
+                    $order->update_status('processing', __('Payment confirmed via PagHiper API', 'gateway-de-pagamento-pix-para-woocommerce'));
+                    $order->save();
+                    return new WP_REST_Response(array('status' => 'completed'), 200);
+                } elseif ($status === 'canceled' || $status === 'expired') {
+                    return new WP_REST_Response(array('status' => 'expired'), 200);
+                }
+            }
+        }
+
+        return new WP_REST_Response(array('status' => 'pending'), 200);
     }
 }
