@@ -1,19 +1,40 @@
-lknPaymentPixForWoocommercePixCodeButton = document.querySelector('#lknPaymentPixForWoocommercePixCodeButton')
-if(lknPaymentPixForWoocommercePixCodeButton){
+const pixCopyButton = document.querySelector('#pixforwoo-qrcode-copy-btn')
+if(pixCopyButton){
     // Armazena o texto original do botão
-    let originalButtonText = lknPaymentPixForWoocommercePixCodeButton.textContent;
-    lknPaymentPixForWoocommercePixCodeButton.addEventListener('click', function (e) {
+    const originalButtonText = pixCopyButton.textContent;
+    const originalBackgroundColor = window.getComputedStyle(pixCopyButton).backgroundColor;
+    let isAnimating = false;
+    
+    pixCopyButton.addEventListener('click', function (e) {
         e.preventDefault();
 
-        const linkInput = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
+        if (isAnimating) {
+            return;
+        }
+
+        const linkInput = document.querySelector('#pixforwoo-qrcode-copy-input')
         linkInput.select()
         navigator.clipboard.writeText(linkInput.value)
-        if (lknPaymentPixForWoocommercePixCodeButton.textContent === originalButtonText) {
-            lknPaymentPixForWoocommercePixCodeButton.textContent = phpVariables.copiedText;
-    
+        
+        if (pixCopyButton.textContent === originalButtonText) {
+            isAnimating = true;
+            
+            pixCopyButton.textContent = phpVariables.copiedText;
+            pixCopyButton.style.cursor = 'not-allowed';
+            
+            pixCopyButton.style.transition = 'background-color 0.3s ease-in-out';
+            pixCopyButton.style.backgroundColor = '#28A428';
+            
             setTimeout(function() {
-                lknPaymentPixForWoocommercePixCodeButton.textContent = originalButtonText;
-            }, 1000);
+                pixCopyButton.style.backgroundColor = originalBackgroundColor;
+                pixCopyButton.textContent = originalButtonText;
+                pixCopyButton.style.cursor = '';
+                isAnimating = false;
+                
+                setTimeout(function() {
+                    pixCopyButton.style.transition = '';
+                }, 300);
+            }, 5000);
         }
     });
 }
@@ -41,29 +62,21 @@ function lknPGPFGGiveWPCrcChecksum(string) {
     return hex
 }
 
-if(document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code')){
-    let keyTypeElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_key_type');
-    let keyElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_key');
-    let nameElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_name');
-    let cityElement = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_city');
-
-    phpVariables.pixKeyType = keyTypeElement && keyTypeElement.value;
-    phpVariables.pixKey = keyElement && keyElement.value;
-    phpVariables.pixName = nameElement && nameElement.value;
-    phpVariables.pixCity = cityElement && cityElement.value;
-    phpVariables.pixAmount = '';
-}
-
 function lknPGPFGGiveWPPixBuilder(amount = '') {
-    const pixType = phpVariables.pixKeyType
-    const pixKey = phpVariables.pixKey
-    const pixName = phpVariables.pixName
-    const pixCity = phpVariables.pixCity
+    // Verificar se as variáveis existem
+    if (!phpVariables || !phpVariables.pixKey || !phpVariables.pixName || !phpVariables.pixCity) {
+        return '';
+    }
+
+    const pixType = phpVariables.pixKeyType || ''
+    const pixKey = phpVariables.pixKey || ''
+    const pixName = phpVariables.pixName || ''
+    const pixCity = phpVariables.pixCity || ''
     
     let key
     switch (pixType) {
         case 'tel':
-            key = (pixKey.substr(0, 3) === '+55') ? pixKey : '+55' + pixKey.replace(/\D/g, '')
+            key = (pixKey.substring(0, 3) === '+55') ? pixKey : '+55' + pixKey.replace(/\D/g, '')
             break
         case 'cpf':
             key = pixKey.replace(/\D/g, '')
@@ -75,14 +88,15 @@ function lknPGPFGGiveWPPixBuilder(amount = '') {
             key = pixKey
             break
     }
-    const keyName = (pixName.length > 25) ? pixName.substr(0, 25).normalize('NFD').replace(/[\u0300-\u036f]/g, '') : pixName.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    const keyCity = (pixCity.length > 15) ? pixCity.substr(0, 15).normalize('NFD').replace(/[\u0300-\u036f]/g, '') : pixCity.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const keyName = (pixName.length > 25) ? pixName.substring(0, 25).normalize('NFD').replace(/[\u0300-\u036f]/g, '') : pixName.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const keyCity = (pixCity.length > 15) ? pixCity.substring(0, 15).normalize('NFD').replace(/[\u0300-\u036f]/g, '') : pixCity.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     const keyId = '***'
 
+    // Summary of the PIX QR Code structure:
     // (00 Payload Format Indicator)
     // (26 Merchant Account Information)
-    //   (00 GUI - Default br.gov.bcb.pix)
-    //   (01 Chave Pix)
+    // (00 GUI - Default br.gov.bcb.pix)
+    // (01 Chave Pix)
     // (52 Merchant Category Code)
     // (53 Transaction  Currency - BRL 986)
     // (54 Transaction Amount - Optional)
@@ -108,46 +122,57 @@ function lknPGPFGGiveWPPixBuilder(amount = '') {
     return qr
 }
 
-if(!document.querySelector('#lknPaymentPixForWoocommercePixQRCodePagHiper')){
+// Inicializar PIX quando o DOM estiver pronto
+function initializePixPayment() {
+    if (typeof phpVariables === 'undefined') {
+        return;
+    }
+
+    // Gerar código PIX e popular interface
     const pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
-    pixCodeInput  = document.querySelector('#lknPaymentPixForWoocommercePixCodeInput')
+    
+    if (!pixCode) {
+        return;
+    }
+    
+    // Admin page: inserir QR Code no local do input hidden
+    const adminPixInput = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code');
+    if (adminPixInput) {
+        const qr = qrcode(10, 'L');
+        qr.addData(pixCode);
+        qr.make();
+        const qrImage = qr.createImgTag(5);
+        adminPixInput.parentNode.innerHTML = qrImage;
+        return;
+    }
+    
+    const pixCodeInput = document.querySelector('#pixforwoo-qrcode-copy-input')
     if(pixCodeInput){
         pixCodeInput.value = pixCode;
     }
 
-    // Increase the size of the QR Code
-    const qr = qrcode(10, 'L'); // Set the typeNumber to 10 for larger size and errorCorrectionLevel to 'L'
+    const currencyTextElement = document.querySelector('#pixforwoo-qrcode-currency-text');
+    if(currencyTextElement && phpVariables.pixAmount){
+        const formattedAmount = new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        }).format(phpVariables.pixAmount);
+        currencyTextElement.textContent = formattedAmount;
+    }
+
+    const qr = qrcode(10, 'L');
     qr.addData(pixCode);
     qr.make();
 
-    // Generate the QR Code image
-    const qrImage = qr.createImgTag(3); // Set the cellSize to 10 for larger size
-
-    divPixQRCode = document.querySelector('#lknPaymentPixForWoocommercePixQRCode')
+    const qrImage = qr.createImgTag(5);
+    const divPixQRCode = document.querySelector('#pixforwoo-qrcode-image')
     if(divPixQRCode){
         divPixQRCode.innerHTML = qrImage;
-    }else{
-        pixQRCodeInput = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code');
-        if(pixQRCodeInput){
-            divPixQRCode = pixQRCodeInput.parentNode
-
-            pixQRCodeInput.parentNode.innerHTML = qrImage;
-
-            parser = new DOMParser();
-            qrCodeImage = qr.createImgTag(8);
-            img = parser.parseFromString(qrCodeImage, 'text/html').querySelector('img');
-
-            aDownloadQRCode = document.createElement('a');
-            aDownloadQRCode.href = img.src;
-            aDownloadQRCode.download = 'QRCode.png';
-            aDownloadQRCode.textContent = phpVariables.downloadQRCodeText;
-
-            divPixQRCode.appendChild(aDownloadQRCode);
-            divPixQRCode.style.width = 'fit-content';
-            divPixQRCode.style.display = 'flex';
-            divPixQRCode.style.flexDirection = 'column';
-            divPixQRCode.style.alignItems = 'center';
-            divPixQRCode.style.gap = '10px';
-        }
     }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializePixPayment);
+} else {
+    initializePixPayment();
 }

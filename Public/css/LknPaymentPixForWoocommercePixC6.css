@@ -41,12 +41,34 @@
     color: black;
 }
 
+.pixforwoo-basic-qrcode-title-text {
+    font-size: 24px;
+    font-weight: bold;
+    color: black;
+}
+
+.pixforwoo-qrcode-instructions-list {
+    padding-right: 20px;
+}
+
 .pixforwoo-qrcode-instructions {
     display: flex;
     flex-direction: column;
     margin-top: 16px;
     padding-left: 20px;
     box-sizing: border-box;
+}
+
+.pixforwoo-basic-qrcode-instructions {
+    display: flex;
+    flex-direction: column;
+    margin-top: 16px;
+    box-sizing: border-box;
+    color: #838383;
+}
+
+.pixforwoo-qrcode-important-notice {
+    text-align: justify;
 }
 
 .pixforwoo-qrcode-check-container {
