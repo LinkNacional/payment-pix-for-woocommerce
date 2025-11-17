@@ -167,6 +167,10 @@ If you need help or have questions, please post them in the [support forum](http
 
 == Changelog ==
 
+# 1.3.0 - 2025/11/17
+* New PIX template for basic PIX.
+* New PIX template for PagHiper.
+
 # 1.2.2 - 2025/10/29
 * Fix in basic PIX + PagHiper payment methods.
 
