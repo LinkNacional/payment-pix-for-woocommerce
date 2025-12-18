@@ -93,6 +93,7 @@ class LknPaymentPixForWoocommerce
     public $LknPaymentPixForWoocommercePixPagHiperEndpointClass;
     public $LknPaymentPixForWoocommercePixC6Class;
     public $LknPaymentPixForWoocommercePixC6EndpointClass;
+    public $LknPaymentPixForWoocommercePixCieloClass;
 
     public function define_hook()
     {
@@ -102,6 +103,7 @@ class LknPaymentPixForWoocommerce
             $this->LknPaymentPixForWoocommercePixPagHiperEndpointClass = new LknPaymentPixForWoocommercePixPagHiperEndpoint();
             $this->LknPaymentPixForWoocommercePixC6Class = new LknPaymentPixForWoocommercePixC6();
             $this->LknPaymentPixForWoocommercePixC6EndpointClass = new LknPaymentPixForWoocommercePixC6Endpoint();
+            $this->LknPaymentPixForWoocommercePixCieloClass = new LknPaymentPixForWoocommercePixCielo();
             $this->define_admin_hooks();
             $this->define_public_hooks();
         }
@@ -176,6 +178,9 @@ class LknPaymentPixForWoocommerce
         $this->loader->add_action('wp_ajax_nopriv_lkn_pix_for_woocommerce_generate_nonce', $plugin_admin, 'generate_nonce');
         $this->loader->add_action('wp_ajax_pixforwoo_test_c6_pix_charge', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_test_c6_pix_charge');
         $this->loader->add_action('wp_ajax_nopriv_pixforwoo_test_c6_pix_charge', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_test_c6_pix_charge');
+
+        $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixCieloClass->id, $this->LknPaymentPixForWoocommercePixCieloClass, "process_admin_options");
+        $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixCieloClass, "showPix");
     }
 
     /**
@@ -189,6 +194,7 @@ class LknPaymentPixForWoocommerce
         $gateways[] = $this->LknPaymentPixForWoocommercePixClass;
         $gateways[] = $this->LknPaymentPixForWoocommercePixPagHiperClass;
         $gateways[] = $this->LknPaymentPixForWoocommercePixC6Class;
+        $gateways[] = $this->LknPaymentPixForWoocommercePixCieloClass;
         return $gateways;
     }
 
@@ -250,6 +256,7 @@ class LknPaymentPixForWoocommerce
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixBlocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixPagHiperBlocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixC6Blocks());
+        $payment_method_registry->register(new LknPaymentPixForWoocommercePixCieloBlocks());
     }
 
     /**
