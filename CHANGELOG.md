@@ -1,3 +1,7 @@
+# 1.3.0 - 17/11/2025
+* Nova template PIX para o PIX básico.
+* Nova template PIX para o PagHiper.
+
 # 1.2.2 - 29/10/2025
 * Correção nos métodos de pagamento PIX básico + PagHiper.
 

@@ -40,12 +40,25 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
             if ((($order->get_status() == 'processing' || $order->get_status() == 'completed') && $this->get_option('hidde_paid_pix') === 'yes')) {
                 return;
             }
+            
+            // Verificar se o PIX expirou
+            $expirationTimestamp = $order->get_meta('_pix_expiration_timestamp');
+            $isExpired = $expirationTimestamp && time() > $expirationTimestamp;
+            
             wc_get_template(
                 '/pixForWoocommercePaymentQRCodePixPagHiper.php',
                 array(
-                    'pixCodeBase64' => $order->get_meta('_pix_qrcode_base64'),
-                    'pixCodeImageUrl' => $order->get_meta('_pix_qrcode_image_url'),
-                    'pixCodeEmv' => $order->get_meta('_pix_qrcode_emv')
+                    'pix_code_base64' => $order->get_meta('_pix_qrcode_base64'),
+                    'pix_code_image_url' => $order->get_meta('_pix_qrcode_image_url'),
+                    'pix_code_emv' => $order->get_meta('_pix_qrcode_emv'),
+                    'currency_txt' => wc_price($order->get_total()),
+                    'due_date_msg' => $order->get_meta('_pix_expiration_date') ? 
+                        sprintf(__('Valid until: %s', 'gateway-de-pagamento-pix-para-woocommerce'), 
+                                date_i18n(get_option('date_format') . ' ' . get_option('time_format'), 
+                                         strtotime($order->get_meta('_pix_expiration_date')))) : '',
+                    'donation_id' => $order->get_id(),
+                    'expiration_pix_date' => $order->get_meta('_pix_expiration_date'),
+                    'pix_is_expired' => $isExpired
                 ),
                 'woocommerce/payment/',
                 plugin_dir_path(__FILE__) . 'templates/'
@@ -54,6 +67,12 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
             wp_enqueue_script('lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixPagHiper.js', array(), '1.0.0', 'all');
             wp_localize_script('lkn-woo-payment-pix-js', 'phpVariables', array(
                 'copiedText' => __('Copied!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'apiUrl' => home_url('/wp-json/pixPagHiper/checkStatus'),
+                'nextVerify' => __('Next verification in (Number of attempts:', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'successPayment' => __('Payment successful!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'expiredPayment' => __('Payment expired', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'expiredPaymentDate' => __('Expired on:', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'pixButton' => __('I have already paid the PIX', 'gateway-de-pagamento-pix-para-woocommerce')
             ));
 
             wp_enqueue_script('lkn-woo-payment-pix-share-modal-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixShareModal.js', array(), '1.0.0', 'all');
@@ -190,6 +209,18 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 if ($this->get_option('api_key') == '') {
                     throw new Exception(__('API key is not configured. Please set the api key in the plugin settings.', 'gateway-de-pagamento-pix-para-woocommerce'));
                 }
+                
+                // Calcular data de expiração
+                $daysToExpire = (int) $this->get_option('pix_key_type');
+                if ($daysToExpire > 0) {
+                    $expirationDate = new \DateTime();
+                    $expirationDate->add(new \DateInterval('P' . $daysToExpire . 'D'));
+                } else {
+                    // Padrão: até o final do dia atual
+                    $expirationDate = new \DateTime();
+                    $expirationDate->setTime(23, 59, 59);
+                }
+                
                 $email = sanitize_email($order->get_billing_email());
                 $tel = sanitize_text_field($order->get_billing_phone());
 
@@ -261,6 +292,11 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                         $order->update_meta_data('_pix_qrcode_base64', $bodyResponse->pix_code->qrcode_base64);
                         $order->update_meta_data('_pix_qrcode_emv', $bodyResponse->pix_code->emv);
                         $order->update_meta_data('_pix_transaction_id', $bodyResponse->transaction_id);
+                        
+                        // Salvar data de expiração
+                        $order->update_meta_data('_pix_expiration_date', $expirationDate->format('Y-m-d H:i:s'));
+                        $order->update_meta_data('_pix_expiration_timestamp', $expirationDate->getTimestamp());
+                        
                         $order->save();
                     } else {
                         throw new Exception($bodyResponse->response_message);

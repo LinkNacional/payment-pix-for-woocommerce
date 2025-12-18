@@ -138,7 +138,7 @@
                                     checkPayment.prop('disabled', true).css({ 'background-color': '#D9D9D9', cursor: 'not-allowed' }).removeClass('back_hover_button');
                                     const result = await checkPaymentStatus();
                                     if (attempt !== 0) {
-                                        time = 10;
+                                        time = 30;
                                     } else {
                                         time = 0;
                                         clearInterval(paymentTimer);
