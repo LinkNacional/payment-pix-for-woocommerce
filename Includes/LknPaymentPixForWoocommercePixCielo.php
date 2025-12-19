@@ -258,7 +258,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
             }
 
             $response = self::$request->pix_request($fullName, $amount, $billingCpfCpnj, $this, $order);
-
+            error_log('RESPOSTA DA REQUISIÇÃO PIX CIELO: ' . json_encode($response));
             if (isset($response['sucess']) && $response['sucess'] === false) {
                 throw new Exception(json_encode($response['response']), 1);
             }
@@ -291,7 +291,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
                 'redirect' => $this->get_return_url($order)
             );
         } else {
-            $this->log->log('error', 'PIX Payment failed: ' . var_export($response, true), array('source' => 'woocommerce-cielo-pix'));
+            $this->log->log('error', 'PIX Payment failed ', array('source' => 'woocommerce-cielo-pix'));
             $this->add_notice_once(__('PIX Payment Failed', 'lkn-wc-gateway-cielo-pro'), 'error');
             throw new Exception(esc_attr(__('PIX Payment Failed', 'lkn-wc-gateway-cielo-pro')));
         }
@@ -394,4 +394,10 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
         parent::process_admin_options();
     }
     
+    private function add_notice_once($message, $type): void
+    {
+        if (! wc_has_notice($message, $type)) {
+            wc_add_notice($message, $type);
+        }
+    }
 }

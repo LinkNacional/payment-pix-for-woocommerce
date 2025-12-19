@@ -1,7 +1,7 @@
-const cieloPixSettings = window.wc.wcSettings.getSetting('lkn_cielo_pix_for_woocommerce_data', {})
-const cieloPix = window.wp.htmlEntities.decodeEntities(cieloPixSettings.title || 'Cielo Pix')
+const cieloPixSettingsWoocommerce = window.wc.wcSettings.getSetting('lkn_cielo_pix_for_woocommerce_data', {})
+const cieloPixWoocommerce = window.wp.htmlEntities.decodeEntities(cieloPixSettingsWoocommerce.title || 'Cielo Pix')
 
-const ContentCieloPix = props => {
+const ContentCieloPixWoocommerce = props => {
   const wcComponents = window.wc.blocksComponents
   const [userCpf, setUserCpf] = window.wp.element.useState('')
   const {
@@ -12,12 +12,12 @@ const ContentCieloPix = props => {
     onPaymentSetup
   } = eventRegistration
   
-  const handleCpfChange = value => {
+  const handleCpfChangeWoocommerce = value => {
     const numericValue = value.replace(/\D/g, '')
     setUserCpf(numericValue)
   }
   
-  const handleCpfBlur = () => {
+  const handleCpfBlurWoocommerce = () => {
     let maskedValue = ''
     const value = userCpf
 
@@ -53,27 +53,27 @@ const ContentCieloPix = props => {
   return React.createElement('div', {
     id: 'LknCieloPixFields'
   }, 
-    React.createElement('p', null, cieloPixSettings.description || 'Pay with Cielo Pix'), 
+    React.createElement('p', null, cieloPixSettingsWoocommerce.description || 'Pay with Cielo Pix'), 
     React.createElement(wcComponents.TextInput, {
       label: 'CPF/CNPJ',
       maxlength: '18',
       value: userCpf,
-      onChange: handleCpfChange,
-      onBlur: handleCpfBlur
+      onChange: handleCpfChangeWoocommerce,
+      onBlur: handleCpfBlurWoocommerce
     })
   )
 }
 
-const blockGatewayCieloPix = {
+const blockGatewayCieloPixWoocommerce = {
   name: 'lkn_cielo_pix_for_woocommerce', // Corrigido para match com a classe PHP
-  label: cieloPix,
-  content: window.wp.element.createElement(ContentCieloPix),
-  edit: window.wp.element.createElement(ContentCieloPix),
+  label: cieloPixWoocommerce,
+  content: window.wp.element.createElement(ContentCieloPixWoocommerce),
+  edit: window.wp.element.createElement(ContentCieloPixWoocommerce),
   canMakePayment: () => true,
-  ariaLabel: cieloPix,
+  ariaLabel: cieloPixWoocommerce,
   supports: {
-    features: cieloPixSettings.supports || []
+    features: cieloPixSettingsWoocommerce.supports || []
   }
 }
 
-window.wc.wcBlocksRegistry.registerPaymentMethod(blockGatewayCieloPix)
+window.wc.wcBlocksRegistry.registerPaymentMethod(blockGatewayCieloPixWoocommerce)

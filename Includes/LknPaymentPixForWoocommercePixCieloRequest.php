@@ -2,6 +2,7 @@
 
 namespace Lkn\PaymentPixForWoocommerce\Includes;
 
+use LknPaymentPixForWoocommerceHelper;
 use WC_Logger;
 
 final class LknPaymentPixForWoocommercePixCieloRequest
@@ -77,7 +78,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             );
         }
         if ($instance->get_option('debug') === 'yes') {
-            $LknWcCieloHelper = new LknWcCieloHelper();
+            $LknWcCieloHelper = new LknPaymentPixForWoocommerceHelper();
 
             $orderLogsArray = array(
                 'url' => $postUrl . '1/sales',

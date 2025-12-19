@@ -54,9 +54,9 @@ final class LknPaymentPixForWoocommercePixCieloBlocks extends AbstractPaymentMet
             true
         );*/
 
-        if (function_exists('wp_set_script_translations')) {
-            wp_set_script_translations('wc-lkn-cielo-pix-payments-blocks', 'gateway-de-pagamento-pix-para-woocommerce');
-        }
+        // if (function_exists('wp_set_script_translations')) {
+        //     wp_set_script_translations('wc-lkn-cielo-pix-payments-blocks', 'gateway-de-pagamento-pix-para-woocommerce');
+        // }
 
         return ['lkn_pix_for_woocommerce_cielo-blocks-integration'];
     }
