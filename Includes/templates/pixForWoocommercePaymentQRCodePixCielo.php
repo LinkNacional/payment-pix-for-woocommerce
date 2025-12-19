@@ -55,7 +55,7 @@ if ( ! defined( 'ABSPATH' ) ) {
                         <div class="lknCieloShareButtonIcon dashicons">
                             <?php
                             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe SVG, bundled with the plugin, not user-supplied.
-                            echo $telegramIconContent;
+                            //echo $telegramIconContent;
                             ?>
                         </div>
                     </button>

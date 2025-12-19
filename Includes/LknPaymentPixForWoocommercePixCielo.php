@@ -125,34 +125,6 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
                     'data-title-description' => esc_attr__('Define automaticamente o status do pedido após pagamento.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 ),
             ),
-            'pix_layout' => array(
-                'title'       => __('PIX Layout', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type'        => 'select',
-                'default'     => 'standard',
-                'options'     => array(
-                    'standard' => __('Standard', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    'new'      => __('New', 'gateway-de-pagamento-pix-para-woocommerce'),
-                ),
-                'description' => __('Selecione o layout do PIX que o cliente verá no checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'desc_tip'    => __('Escolha entre o layout padrão ou o novo layout para o PIX.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'custom_attributes' => array(
-                    'data-title-description' => __('Layout do PIX mostrado para o cliente no checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                ),
-            ),
-            'layout_location' => array(
-                'title'       => __('Layout Location', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'type'        => 'select',
-                'default'     => 'bottom',
-                'options'     => array(
-                    'top'    => __('Top', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    'bottom' => __('Bottom', 'gateway-de-pagamento-pix-para-woocommerce'),
-                ),
-                'description' => __('Selecione a posição onde o layout PIX será exibido na página de checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'desc_tip'    => __('Defina se o layout PIX aparece no topo ou rodapé do checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'custom_attributes' => array(
-                    'data-title-description' => __('Posição do layout PIX na página de checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                ),
-            ),
             'show_button' => array(
                 'title' => esc_attr__('Botão Gerar PIX', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type' => 'checkbox',
@@ -161,7 +133,6 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
                 'default' => 'no',
                 'custom_attributes' => array(
                     'data-title-description' => __('Exibe um botão adicional para gerar o PIX', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    'disabled' => 'disabled',
                 ),
 
             ),
@@ -297,10 +268,9 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
             if (! $response['response']) {
                 throw new Exception('Erro na Requisição. Tente novamente!', 1);
             }
-            error_log('passou pelos if');
-            /*if (! wp_next_scheduled('lkn_schedule_check_free_pix_payment_hook', array($response["response"]["paymentId"], $order_id))) {
-                wp_schedule_event(time(), "every_minute", 'lkn_schedule_check_free_pix_payment_hook', array($response["response"]["paymentId"], $order_id));
-            }*/
+            if (! wp_next_scheduled('lkn_schedule_check_cielo_pix_payment_hook', array($response["response"]["paymentId"], $order_id))) {
+                wp_schedule_event(time(), "every_minute", 'lkn_schedule_check_cielo_pix_payment_hook', array($response["response"]["paymentId"], $order_id));
+            }
 
             $order->update_meta_data('_pix_wc_cielo_qrcode_image', $response['response']['qrcodeImage']);
             $order->update_meta_data('_pix_wc_cielo_qrcode_string', $response['response']['qrcodeString']);
@@ -342,7 +312,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
                 'base64Image' => $bas64Image
             ),'woocommerce/pix/',plugin_dir_path(__FILE__) . 'templates/');
 
-           wp_enqueue_style('lkn-pix-for-woocommerce-cielo-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixCielo.css', array(), '1.0.0', 'all');
+            wp_enqueue_style('lkn-pix-for-woocommerce-cielo-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixCielo.css', array(), '1.0.0', 'all');
 
             wp_enqueue_script('lkn-pix-for-woocommerce-cielo-script', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixCielo.js', array(), '1.0.0', false);
             wp_localize_script('lkn-pix-for-woocommerce-cielo-script', 'phpVariables', array(

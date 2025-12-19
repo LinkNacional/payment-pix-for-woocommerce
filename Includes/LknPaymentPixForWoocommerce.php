@@ -181,6 +181,11 @@ class LknPaymentPixForWoocommerce
 
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixCieloClass->id, $this->LknPaymentPixForWoocommercePixCieloClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixCieloClass, "showPix");
+
+        //Cron de verificação de pagamento Cielo PIX
+        $this->loader->add_action('lkn_schedule_check_cielo_pix_payment_hook', LknPaymentPixForWoocommercePixCieloRequest::class, 'check_payment', 10, 2);
+        $this->loader->add_action('lkn_remove_custom_check_cielo_pix_payment_job_hook', LknPaymentPixForWoocommercePixCieloRequest::class, 'lkn_remove_custom_cron_job', 20, 2);
+
     }
 
     /**

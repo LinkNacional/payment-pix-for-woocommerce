@@ -20,8 +20,8 @@ final class LknPaymentPixForWoocommercePixCieloRequest
 
     public function pix_request($name, $amount, $billingCpfCpnj, $instance, $order)
     {
-        $postUrl = get_option('woocommerce_lkn_wc_cielo_pix_settings')['env'] != 'sandbox' ? $this->urls[1] : $this->urls[0];
-        $options = get_option('woocommerce_lkn_wc_cielo_pix_settings');
+        $postUrl = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['env'] != 'sandbox' ? $this->urls[1] : $this->urls[0];
+        $options = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
         // Format the amount to not have decimal separator
         $amount = (int) number_format($amount, 2, '', '');
 
@@ -143,5 +143,109 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         $end = substr($string, -$endLength);
 
         return $start . str_repeat('*', 8) . $end;
+    }
+
+    public static function check_payment($paymentId, $order_id): void
+    {
+        if (empty($paymentId)) {
+            $timestamp = wp_next_scheduled('lkn_schedule_check_cielo_pix_payment_hook', array($paymentId, $order_id));
+            if ($timestamp !== false) {
+                wp_unschedule_event($timestamp, 'lkn_schedule_check_cielo_pix_payment_hook', array($paymentId, $order_id));
+            }
+        } else {
+            $instance = new self();
+            $order = wc_get_order($order_id);
+            $response = $instance->payment_request($paymentId);
+
+            $response = wp_remote_retrieve_body($response);
+            if (! wp_next_scheduled('lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id))) {
+                wp_schedule_single_event(time() + (120*60), 'lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id));
+            }
+
+            if (get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['debug'] == 'yes') {
+                $instance->log->notice($response, array('source' => 'woocommerce-cielo-pix'));
+            }
+            if ($order->get_status() === self::WC_STATUS_PENDING) {
+                $order->update_status($instance->update_status($response));
+            }
+        }
+    }
+
+    public function pixCompleteStatus()
+    {
+        $pixOptions = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
+        $status = $pixOptions['payment_complete_status'];
+
+        if ("" == $status) {
+            $status = 'processing';
+        }
+
+        return $status;
+    }
+
+    private function update_status($response)
+    {
+        $response = json_decode($response, true);
+        if (!is_array($response) || !isset($response['Payment'])) {
+            return 'cancelled';
+        }
+        $payment_status = (int) $response['Payment']['Status'];
+
+        switch ($payment_status) {
+            case 1:
+                return $this->pixCompleteStatus();
+                break;
+            case 2:
+                return $this->pixCompleteStatus();
+                break;
+            case 12:
+                return 'pending';
+                break;
+            case 3:
+                return 'cancelled';
+                break;
+            case 10:
+                return 'cancelled';
+                break;
+            default:
+                return 'cancelled';
+                break;
+        }
+    }
+
+    private function payment_request($paymentId)
+    {
+        $postUrl = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['env'] != 'sandbox' ? $this->queryUrl[1] : $this->queryUrl[0];
+        $options = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
+
+        $header = array(
+            'Content-Type' => 'application/json',
+            'MerchantId' => $options['merchant_id'],
+            'MerchantKey' => $options['merchant_key']
+        );
+
+        $response = wp_remote_get($postUrl . '1/sales/' . $paymentId, array(
+            'headers' => $header,
+            'timeout' => 120,
+        ));
+
+        if (is_wp_error($response)) {
+            $this->log->error('Request failed', array('error' => $response->get_error_message()));
+            return $response;
+        }
+
+        return $response;
+    }
+
+    public static function lkn_remove_custom_cron_job($paymentId, $orderId): void
+    {
+        $timestamp = wp_next_scheduled('lkn_schedule_check_cielo_pix_payment_hook', array($paymentId, $orderId));
+        if ($timestamp !== false) {
+            wp_unschedule_event($timestamp, 'lkn_schedule_check_cielo_pix_payment_hook', array($paymentId, $orderId));
+        }
+        $timestamp = wp_next_scheduled('lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $orderId));
+        if ($timestamp !== false) {
+            wp_unschedule_event($timestamp, 'lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $orderId));
+        }
     }
 }
