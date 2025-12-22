@@ -1,4 +1,3 @@
-console.log('teste')
 function changeModalVisibility() {
   modal = document.querySelector('#lknCieloShareModal')
   if (modal) {

@@ -1,6 +1,8 @@
 const cieloPixSettingsWoocommerce = window.wc.wcSettings.getSetting('lkn_cielo_pix_for_woocommerce_data', {})
 const cieloPixWoocommerce = window.wp.htmlEntities.decodeEntities(cieloPixSettingsWoocommerce.title || 'Cielo Pix')
 
+const showButton = cieloPixSettingsWoocommerce.show_button === 'yes'
+
 const ContentCieloPixWoocommerce = props => {
   const wcComponents = window.wc.blocksComponents
   const [userCpf, setUserCpf] = window.wp.element.useState('')
@@ -62,7 +64,7 @@ const ContentCieloPixWoocommerce = props => {
       onChange: handleCpfChangeWoocommerce,
       onBlur: handleCpfBlurWoocommerce
     }),
-    React.createElement('div', {
+    showButton && React.createElement('div', {
       style: { display: 'flex', justifyContent: 'center', marginTop: '20px' }
     },
       React.createElement('button', {

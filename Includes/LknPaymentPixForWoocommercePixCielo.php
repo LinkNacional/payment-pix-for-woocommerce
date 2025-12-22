@@ -255,16 +255,18 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
             if (empty($fullName)) {
                 throw new Exception('Nome não informado');
             }
+            error_log('Nome completo: ' . $fullName);
             if (isset($_POST['billing_cpf']) && '' === $_POST['billing_cpf']) {
                 $_POST['billing_cpf'] = isset($_POST['billing_cnpj']) ? sanitize_text_field(wp_unslash($_POST['billing_cnpj'])) : '';
             }
+            error_log('CPF/CNPJ informado: ' . $_POST['billing_cpf']);
 
             $billingCpfCpnj = array(
                 'Identity' => isset($_POST['billing_cpf']) ? sanitize_text_field(wp_unslash($_POST['billing_cpf'])) : '',
                 'IdentityType' => isset($_POST['billing_cpf']) && strlen(sanitize_text_field(wp_unslash($_POST['billing_cpf']))) === 14 ? 'CPF' : 'CNPJ'
             );
+            error_log('CPF/CNPJ : ' . print_r($billingCpfCpnj, true));
             if ('' === $billingCpfCpnj['Identity'] || ! $this->validateCpfCnpj($billingCpfCpnj['Identity'])) {
-                error_log('CPF/CNPJ inválido: ' . $billingCpfCpnj['Identity']);
                 throw new Exception(__('Please enter a valid CPF or CNPJ.', 'gateway-de-pagamento-pix-para-woocommerce'));
             }
             $amount = number_format((float) $order->get_total(), 2, '.', '');
@@ -414,6 +416,20 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
     {
         if (! wc_has_notice($message, $type)) {
             wc_add_notice($message, $type);
+        }
+    }
+
+    public function add_error($message): void
+    {
+        global $woocommerce;
+
+        $title = '<strong>' . esc_html($this->title) . ':</strong> ';
+
+        if (function_exists('wc_add_notice')) {
+            $message = wp_kses($message, array());
+            throw new Exception(wp_kses_post("{$title} {$message}"));
+        } else {
+            $woocommerce->add_error($title . $message);
         }
     }
 }

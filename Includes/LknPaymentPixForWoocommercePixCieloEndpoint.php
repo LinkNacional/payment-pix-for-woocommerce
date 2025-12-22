@@ -17,7 +17,6 @@ class LknPaymentPixForWoocommercePixCieloEndpoint
 
     public function clearOrderLogs($request)
     {
-        error_log('Iniciando a limpeza dos logs de pedidos Cielo Pix');
         $args = array(
             'limit' => -1, // Sem limite, pega todas as ordens
             'meta_key' => 'lknPaymentPixCieloOrderLogs', // Meta key específica
@@ -27,7 +26,6 @@ class LknPaymentPixForWoocommercePixCieloEndpoint
         $orders = wc_get_orders($args);
 
         foreach ($orders as $order) {
-            error_log('Limpando logs do pedido ID: ' . $order->get_id());
             $order->delete_meta_data('lknPaymentPixCieloOrderLogs');
             $order->save();
         }

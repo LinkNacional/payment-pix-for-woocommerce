@@ -45,6 +45,7 @@ final class LknPaymentPixForWoocommercePixCieloBlocks extends AbstractPaymentMet
             'title' => $this->get_setting('title'),
             'description' => $this->get_setting('description'),
             'label' => $this->get_setting('title'),
+            'show_button' => $this->get_setting('show_button'),
             'supports' => array_filter($this->gateway->supports, [$this->gateway, 'supports'])
         ];
     }
