@@ -3,94 +3,85 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit();
 }
 ?>
-<div class="lknCieloApiProPixFieldsWrapper">
-    <div>
-        <img
-            src="data:image/jpeg;base64,<?php echo esc_attr($base64Image); ?>"
-            alt=""
-            width="320px"
-        />
-    </div>
-</div>
-<div id="lknCieloShareModal">
-    <div id="lknCieloShareModalContent">
-        <div id="lknCieloApiProCloseModalDiv">
-            <button
-                id="lknCieloApiProCloseModal"
-                onclick="changeModalVisibility()"
-            >×</button>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+
+<div class="pixforwoo-qrcode-content-cielo" id="pixforwoo-cielo-block">
+    <div class="pixforwoo-qrcode-section-cielo">
+        <div class="pixforwoo-qrcode-title-container-cielo">
+            <span class="pixforwoo-qrcode-title-text-cielo">
+                <?php echo esc_attr__('Instructions', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+            </span>
         </div>
-        <div id="lknCieloApiProTitleButtonsDiv">
-            <p id="lknCieloApiProShareTitle">
-                <?php esc_attr_e('Share with', 'lkn-wc-gateway-cielo') ?>
-            </p>
-            <div id="lknCieloApiProShareButtons">
-                <a
-                    id="lknCieloShareButtonIconWhatsapp"
-                    class="lknCieloApiProShareButtonLink"
-                >
-                    <button class="button alt wp-element-button lknCieloApiProShareButton">
-                        <div class="lknCieloShareButtonIcon dashicons dashicons-whatsapp"></div>
-                    </button>
-                </a>
-                <a
-                    id="lknCieloShareButtonIconEmail"
-                    class="lknCieloApiProShareButtonLink"
-                >
-                    <button
-                        id="lknCieloShareButtonIconEmail"
-                        class="button alt wp-element-button lknCieloApiProShareButton"
-                    >
-                        <div class="lknCieloShareButtonIcon dashicons dashicons-email"></div>
-                    </button>
-                </a>
-                <a
-                    id="lknCieloShareButtonIconTelegram"
-                    class="lknCieloApiProShareButtonLink"
-                >
-                    <button
-                        id="lknCieloShareButtonIconTelegram"
-                        class="button alt wp-element-button lknCieloApiProShareButton"
-                    >
-                        <div class="lknCieloShareButtonIcon dashicons">
-                            <?php
-                            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Safe SVG, bundled with the plugin, not user-supplied.
-                            //echo $telegramIconContent;
-                            ?>
-                        </div>
-                    </button>
-                </a>
-            </div>
+        <div class="pixforwoo-qrcode-instructions-cielo">
+            <ol>
+                <li>
+                    <span><?php echo esc_html__('Clique no botão "Copiar" (código PIX).', 'gateway-de-pagamento-pix-para-woocommerce'); ?></span>
+                </li>
+                <li>
+                    <span><?php echo esc_html__('Acesse ao Aplicativo do seu Banco.', 'gateway-de-pagamento-pix-para-woocommerce'); ?></span>
+                </li>
+                <li>
+                    <span><?php echo esc_html__('Entre na opção de PIX.', 'gateway-de-pagamento-pix-para-woocommerce'); ?></span>
+                </li>
+                <li>
+                    <span><?php echo esc_html__('Selecione a opção PIX QR Code ou Copia e Cola.', 'gateway-de-pagamento-pix-para-woocommerce'); ?></span>
+                </li>
+                <li>
+                    <span><?php echo esc_html__('Para pagamento via QR Code, utilize a câmera do seu celular, aponte para o código apresentado na tela.', 'gateway-de-pagamento-pix-para-woocommerce'); ?></span>
+                </li>
+                <li>
+                    <span><?php echo esc_html__('Confirme todos os dados, verifique o valor e o destinatário do pagamento.', 'gateway-de-pagamento-pix-para-woocommerce'); ?></span>
+                </li>
+                <li>
+                    <span><?php echo esc_html__('Finalize o PIX.', 'gateway-de-pagamento-pix-para-woocommerce'); ?></span>
+                </li>
+                <li>
+                    <span><?php echo esc_html__('Pagamento concluído em segundos.', 'gateway-de-pagamento-pix-para-woocommerce'); ?></span>
+                </li>
+            </ol>
         </div>
     </div>
-</div>
-<div class="lknCieloApiProSharePixCodeDiv">
-    <button
-        class="button alt wp-element-button"
-        id="lknCieloSharePixCodeButton"
-    >
-        <p>
-            <?php esc_attr_e('Share', 'lkn-wc-gateway-cielo') ?>
-        </p>
-    </button>
-</div>
-<div class="lknCieloApiProPixCodeDiv">
-    <span
-        class="woocommerce-input-wrapper"
-        id="lknCieloPixCodeSpan"
-    >
-        <input
-            type="text"
-            class="input-text"
-            id="lknCieloPixCodeInput"
-            readonly
-            value="<?php echo esc_attr($pixString); ?>"
-        >
-        <button
-            class="button alt wp-element-button"
-            id="lknCieloPixCodeButton"
-        >
-            <?php esc_attr_e('Copy', 'lkn-wc-gateway-cielo') ?>
-        </button>
-    </span>
+    <div class="pixforwoo-qrcode-section-cielo">
+        <div class="pixforwoo-qrcode-value-container-cielo">
+            <span class="pixforwoo-qrcode-value-title-cielo">
+                <?php echo esc_attr__('Total:', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+            </span>
+            <span class="pixforwoo-qrcode-value-amount-cielo" id="pixforwoo-qrcode-currency-text">
+                <?php echo isset($currencyTxt) ? wp_kses_post($currencyTxt) : ''; ?>
+            </span>
+            <span class="pixforwoo-qrcode-value-date-cielo">
+                <?php echo isset($dueDateMsg) ? esc_attr($dueDateMsg) : ''; ?>
+            </span>
+        </div>
+        <div class="pixforwoo-qrcode-copy-container-cielo">
+            <input
+                type="text"
+                class="pixforwoo-qrcode-copy-input-cielo"
+                readonly
+                style="border: none; background-color: #D9D9D9;"
+                value="<?php echo isset($pixString) ? esc_attr($pixString) : ''; ?>"
+            >
+            <input
+                type="hidden"
+                id="pixforwoo-qrcode-donation-id"
+                value="<?php echo esc_attr($donationId); ?>"
+            >
+
+            <input
+                type="hidden"
+                id="pixforwoo-qrcode-expiration-date"
+                value="<?php echo esc_attr($expirationPixDate); ?>"
+            >
+            <button class="pixforwoo-qrcode-copy-btn-cielo">
+                <?php echo esc_attr__('COPY', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+            </button>
+        </div>
+        <div class="pixforwoo-qrcode-image-container-cielo">
+            <?php if (!empty($base64Image)): ?>
+                <img src="data:image/png;base64,<?php echo esc_attr($base64Image); ?>" class="pixforwoo-qrcode-img-cielo" alt="PIX QR Code">
+            <?php elseif (!empty($pixString)): ?>
+                <img src="<?php echo esc_url($pixString); ?>" class="pixforwoo-qrcode-img-cielo" alt="PIX QR Code">
+            <?php endif; ?>
+        </div>
+    </div>
 </div>

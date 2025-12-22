@@ -326,7 +326,9 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
             wc_get_template('pixForWoocommercePaymentQRCodePixCielo.php', array(
                 'paymentId' => $paymentId,
                 'pixString' => $pixString,
-                'base64Image' => $bas64Image
+                'base64Image' => $bas64Image,
+                'currencyTxt' => wc_price($order->get_total()),
+                'donationId' => $order->get_id()
             ),'woocommerce/pix/',plugin_dir_path(__FILE__) . 'templates/');
 
             wp_enqueue_style('lkn-pix-for-woocommerce-cielo-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixCielo.css', array(), '1.0.0', 'all');
