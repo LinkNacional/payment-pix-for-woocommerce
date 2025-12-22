@@ -258,7 +258,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
             }
 
             $response = self::$request->pix_request($fullName, $amount, $billingCpfCpnj, $this, $order);
-            error_log('RESPOSTA DA REQUISIÇÃO PIX CIELO: ' . json_encode($response));
+
             if (isset($response['sucess']) && $response['sucess'] === false) {
                 throw new Exception(json_encode($response['response']), 1);
             }

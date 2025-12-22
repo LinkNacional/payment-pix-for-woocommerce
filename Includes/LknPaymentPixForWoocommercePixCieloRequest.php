@@ -2,7 +2,7 @@
 
 namespace Lkn\PaymentPixForWoocommerce\Includes;
 
-use LknPaymentPixForWoocommerceHelper;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommerceHelper;
 use WC_Logger;
 
 final class LknPaymentPixForWoocommercePixCieloRequest
@@ -78,14 +78,14 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             );
         }
         if ($instance->get_option('debug') === 'yes') {
-            $LknWcCieloHelper = new LknPaymentPixForWoocommerceHelper();
+            $LknPaymentPixHelper = new LknPaymentPixForWoocommerceHelper();
 
             $orderLogsArray = array(
                 'url' => $postUrl . '1/sales',
                 'headers' => array(
                     'Content-Type' => $header['Content-Type'],
-                    'MerchantId' => $LknWcCieloHelper->censorString($header['MerchantId'], 10),
-                    'MerchantKey' => $LknWcCieloHelper->censorString($header['MerchantKey'], 10)
+                    'MerchantId' => $LknPaymentPixHelper->censorString($header['MerchantId'], 10),
+                    'MerchantKey' => $LknPaymentPixHelper->censorString($header['MerchantKey'], 10)
                 ),
                 'body' => $body,
                 'response' => json_decode(json_encode($response), true)
@@ -94,7 +94,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             unset($orderLogsArray['response']['Payment']['Links']);
 
             $orderLogs = json_encode($orderLogsArray);
-            $order->update_meta_data('lknWcCieloOrderLogs', $orderLogs);
+            $order->update_meta_data('lknPaymentPixCieloOrderLogs', $orderLogs);
         }
 
         // Mascarar campos sensíveis na resposta antes de fazer o log completo
@@ -106,7 +106,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
 
         // Registrar o log completo com os dados mascarados
         if ('yes' == $instance->debug) {
-            $this->log->log('info', 'pixRequest', array(
+            $this->log->log('info', 'pixRequest Cielo Payment Pix', array(
                 'request' => array(
                     'url' => $postUrl . '/1/sales/',
                     'current_time' => current_time('mysql'),
@@ -164,7 +164,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             }
 
             if (get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['debug'] == 'yes') {
-                $instance->log->notice($response, array('source' => 'woocommerce-cielo-pix'));
+                $instance->log->notice($response, array('source' => 'pix-cielo-for-woocommerce'));
             }
             if ($order->get_status() === self::WC_STATUS_PENDING) {
                 $order->update_status($instance->update_status($response));

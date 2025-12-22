@@ -5,6 +5,7 @@ namespace Lkn\PaymentPixForWoocommerce\Includes;
 use Lkn\PaymentPixForWoocommerce\Admin\LknPaymentPixForWoocommerceAdmin;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePix;
 use Lkn\PaymentPixForWoocommerce\PublicView\LknPaymentPixForWoocommercePublic;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommerceHelper;
 use WC_Order;
 
 /**
@@ -94,6 +95,7 @@ class LknPaymentPixForWoocommerce
     public $LknPaymentPixForWoocommercePixC6Class;
     public $LknPaymentPixForWoocommercePixC6EndpointClass;
     public $LknPaymentPixForWoocommercePixCieloClass;
+    public $LknPaymentPixForWoocommerceHelper;
 
     public function define_hook()
     {
@@ -104,6 +106,7 @@ class LknPaymentPixForWoocommerce
             $this->LknPaymentPixForWoocommercePixC6Class = new LknPaymentPixForWoocommercePixC6();
             $this->LknPaymentPixForWoocommercePixC6EndpointClass = new LknPaymentPixForWoocommercePixC6Endpoint();
             $this->LknPaymentPixForWoocommercePixCieloClass = new LknPaymentPixForWoocommercePixCielo();
+            $this->LknPaymentPixForWoocommerceHelper = new LknPaymentPixForWoocommerceHelper();
             $this->define_admin_hooks();
             $this->define_public_hooks();
         }
@@ -227,6 +230,8 @@ class LknPaymentPixForWoocommerce
         $this->loader->add_action('before_woocommerce_init', $this, 'wcEditorBlocksActive');
         $this->loader->add_action('woocommerce_blocks_payment_method_type_registration', $this, 'wcEditorBlocksAddPaymentMethod');
         $this->loader->add_action('before_woocommerce_init', $this, 'lknpix_declare_compatibility');
+
+        $this->loader->add_action('add_meta_boxes', $this->LknPaymentPixForWoocommerceHelper, 'showOrderLogs');
     }
 
 
@@ -235,7 +240,7 @@ class LknPaymentPixForWoocommerce
         if (class_exists('\Automattic\WooCommerce\Utilities\FeaturesUtil')) {
             \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
                 'cart_checkout_blocks',
-                __FILE__,
+                PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME,
                 true
             );
         }
@@ -246,7 +251,7 @@ class LknPaymentPixForWoocommerce
         if (class_exists('\Automattic\WooCommerce\Utilities\FeaturesUtil')) {
             \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
                 'cart_checkout_blocks',
-                __FILE__,
+                PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME,
                 true
             );
         }
