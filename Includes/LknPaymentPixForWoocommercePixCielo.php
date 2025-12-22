@@ -37,6 +37,20 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
     }
 
+    public function admin_options() {
+        // Carregar JavaScript para as configurações administrativas
+        wp_enqueue_script(
+            'lkn-cielo-admin-settings',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Admin/js/PaymentPixForWoocommerceAdminCielo.js',
+            array('jquery'),
+            '1.0.0',
+            true
+        );
+        
+        // Chamar o método pai para mostrar as opções
+        parent::admin_options();
+    }
+
     public function init_form_fields()
     {
         $this->form_fields = array(
@@ -180,6 +194,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
                 'desc_tip'    => __('Use with caution, as this action is irreversible.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'custom_attributes' => array(
                     'data-title-description' => __('Button to permanently remove all logs related to orders.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    'value' => __('Clear Logs', 'gateway-de-pagamento-pix-para-woocommerce'),
                 ),
             );
         }
