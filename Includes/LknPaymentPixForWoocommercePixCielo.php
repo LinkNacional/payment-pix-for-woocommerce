@@ -264,6 +264,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
                 'IdentityType' => isset($_POST['billing_cpf']) && strlen(sanitize_text_field(wp_unslash($_POST['billing_cpf']))) === 14 ? 'CPF' : 'CNPJ'
             );
             if ('' === $billingCpfCpnj['Identity'] || ! $this->validateCpfCnpj($billingCpfCpnj['Identity'])) {
+                error_log('CPF/CNPJ inválido: ' . $billingCpfCpnj['Identity']);
                 throw new Exception(__('Please enter a valid CPF or CNPJ.', 'gateway-de-pagamento-pix-para-woocommerce'));
             }
             $amount = number_format((float) $order->get_total(), 2, '.', '');
