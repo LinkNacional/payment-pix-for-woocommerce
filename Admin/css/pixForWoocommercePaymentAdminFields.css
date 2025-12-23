@@ -2,6 +2,7 @@
     width: 100%;
     display: flex;
     padding: 0px 20px;
+    box-sizing: border-box;
 }
 
 .admin-gateway-content {
@@ -205,7 +206,6 @@
 }
 
 .admin-gateway-joined-label-desc {
-    margin-left: -5px;
     width: 100%;
     flex: 0;
     display: flex;
@@ -215,7 +215,6 @@
 }
 
 .admin-gateway-joined-component-bg {
-    margin-left: -5px;
     padding: 0px;
     background: none;
     border-radius: 0;

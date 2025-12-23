@@ -37,6 +37,7 @@ if (! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME')) {
 if (! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS')) {
     define('PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS', json_encode([
         'lkn_pix_for_woocommerce_c6',
+        'lkn_cielo_pix_for_woocommerce',
     ]));
 }
 

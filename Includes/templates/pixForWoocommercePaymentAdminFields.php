@@ -82,7 +82,7 @@ foreach ($form_fields as $key => $field) {
                                 if ($sub):
                                 ?>
                                     <span class="admin-gateway-description">
-                                        <?php echo esc_html($sub); ?>
+                                        <?php echo wp_kses_post($sub); ?>
                                     </span>
                                 <?php endif; ?>
                                 <hr class="admin-gateway-hr">
