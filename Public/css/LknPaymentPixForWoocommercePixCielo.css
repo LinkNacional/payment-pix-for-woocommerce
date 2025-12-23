@@ -19,8 +19,8 @@
 .pixforwoo-qrcode-section-cielo {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
+    justify-content: start;
+    align-items: start;
     align-self: center;
     width: 450px;
     height: 100%;
@@ -203,14 +203,12 @@
 }
 
 .pixforwoo-qrcode-img-cielo {
-    width: 300px;
     height: auto;
     padding: 5px;
 }
 
 .pixforwoo-qrcode-image-container-cielo {
     display: flex;
-    justify-content: center;
     align-items: center;
     width: 100%;
 }

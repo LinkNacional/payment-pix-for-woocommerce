@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     <div class="pixforwoo-qrcode-section-cielo">
         <div class="pixforwoo-qrcode-title-container-cielo">
             <span class="pixforwoo-qrcode-title-text-cielo">
-                <?php echo esc_attr__('Instructions', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+                <?php echo esc_attr__('Instruções de Pagamento (PIX):', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
             </span>
         </div>
         <div class="pixforwoo-qrcode-instructions-cielo">
@@ -67,11 +67,6 @@ if ( ! defined( 'ABSPATH' ) ) {
                 value="<?php echo esc_attr($donationId); ?>"
             >
 
-            <input
-                type="hidden"
-                id="pixforwoo-qrcode-expiration-date"
-                value="<?php echo esc_attr($expirationPixDate); ?>"
-            >
             <button class="pixforwoo-qrcode-copy-btn-cielo">
                 <?php echo esc_attr__('COPY', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
             </button>
