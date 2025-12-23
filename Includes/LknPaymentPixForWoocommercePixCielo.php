@@ -8,8 +8,9 @@ use WC_Logger;
 use WC_Order;
 use WC_Payment_Gateway;
 
-class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
-    
+class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
+{
+
     public static $request;
     public $configs;
     public $log;
@@ -37,7 +38,8 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
     }
 
-    public function admin_options() {
+    public function admin_options()
+    {
         // Carregar JavaScript para as configurações administrativas
         wp_enqueue_script(
             'lkn-cielo-admin-settings',
@@ -46,7 +48,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
             '1.0.0',
             true
         );
-        
+
         // Chamar o método pai para mostrar as opções
         parent::admin_options();
     }
@@ -202,31 +204,27 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
 
     public function payment_fields()
     {
-        /*wc_get_template(
-            '/pixForWoocommercePaymentFields.php',
-            array(),
-            'woocommerce/pix/',
-            plugin_dir_path(__FILE__) . 'templates/'
-        );*/
         $template_path = plugin_dir_path(__FILE__) . 'templates/pixForWoocommercePaymentFieldsPixCielo.php';
-    
-    if (file_exists($template_path)) {
-        wc_get_template(
-            '/pixForWoocommercePaymentFieldsPixCielo.php',
-            array(),
-            'woocommerce/pix/',
-            plugin_dir_path(__FILE__) . 'templates/'
-        );
-    } else {
-        // Fallback: mostra descrição simples se template não existir
-        if ($this->description) {
-            echo '<p>' . wp_kses_post($this->description) . '</p>';
+
+        if (file_exists($template_path)) {
+            wc_get_template(
+                '/pixForWoocommercePaymentFieldsPixCielo.php',
+                array(),
+                'woocommerce/pix/',
+                plugin_dir_path(__FILE__) . 'templates/'
+            );
+        } else {
+            // Fallback: mostra descrição simples se template não existir
+            if ($this->description) {
+                echo '<p>' . wp_kses_post($this->description) . '</p>';
+            }
+            echo '<div id="lkn-cielo-pix-payment-fields">
+                    <p>' . __('PIX payment will be generated after order confirmation.', 'gateway-de-pagamento-pix-para-woocommerce') . '</p>
+                </div>';
         }
-        echo '<div id="lkn-cielo-pix-payment-fields">
-                <p>' . __('PIX payment will be generated after order confirmation.', 'gateway-de-pagamento-pix-para-woocommerce') . '</p>
-              </div>';
-    }
         wp_enqueue_style('lknPaymentPixForWoocommercePixCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
+
+        wp_enqueue_script('lknPaymentPixForWoocommercePixJs', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixCieloShortcode.js', array(), '1.0.0', false);
     }
 
     final public function get_logger()
@@ -294,14 +292,13 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
             $order->update_meta_data('_pix_wc_cielo_qrcode_payment_id', $response['response']['paymentId']);
 
             $order->save();
-
         } catch (\Throwable $th) {
             //throw $th;
             $paymentComplete = false;
             $this->add_error($th->getMessage());
         }
 
-         if ($paymentComplete) {
+        if ($paymentComplete) {
 
             return array(
                 'result' => 'success',
@@ -329,7 +326,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
                 'base64Image' => $bas64Image,
                 'currencyTxt' => wc_price($order->get_total()),
                 'donationId' => $order->get_id()
-            ),'woocommerce/pix/',plugin_dir_path(__FILE__) . 'templates/');
+            ), 'woocommerce/pix/', plugin_dir_path(__FILE__) . 'templates/');
 
             wp_enqueue_style('lkn-pix-for-woocommerce-cielo-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixCielo.css', array(), '1.0.0', 'all');
 
@@ -412,7 +409,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway{
     {
         parent::process_admin_options();
     }
-    
+
     private function add_notice_once($message, $type): void
     {
         if (! wc_has_notice($message, $type)) {
