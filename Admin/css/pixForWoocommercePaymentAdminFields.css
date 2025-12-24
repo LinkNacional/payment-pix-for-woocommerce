@@ -472,6 +472,11 @@ p.submit {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
+.payment-pix-cielo-desactivated {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
 @media (max-width: 1300px) {
     .admin-gateway-content {
         flex-direction: column;

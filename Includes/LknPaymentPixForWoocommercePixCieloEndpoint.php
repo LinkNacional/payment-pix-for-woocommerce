@@ -6,12 +6,14 @@ use WP_REST_Response;
 
 class LknPaymentPixForWoocommercePixCieloEndpoint
 {
-    public function registerRoutes() : void
+    public function registerRoutes(): void
     {
         register_rest_route('paymentPixCielo', '/clearOrderLogs', array(
             'methods' => 'DELETE',
             'callback' => array($this, 'clearOrderLogs'),
-            'permission_callback' => '__return_true',
+            'permission_callback' => function () {
+                return current_user_can('manage_options');
+            },
         ));
     }
 
