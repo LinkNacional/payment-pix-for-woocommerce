@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce, pagamento, pix, c6, brasil
 Requires at least: 5.0
 Tested up to: 6.8
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -166,6 +166,8 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.4.0 - 2025/12/24
+* New Cielo Pix payment gateway.
 
 # 1.3.0 - 2025/11/17
 * New PIX template for basic PIX.

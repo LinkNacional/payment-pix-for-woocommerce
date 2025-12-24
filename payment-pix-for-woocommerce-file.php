@@ -16,7 +16,7 @@ require_once __DIR__ . '/vendor/autoload.php';
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION', '1.3.0');
+define('PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION', '1.4.0');
 
 if (! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_FILE')) {
     define('PAYMENT_PIX_FOR_WOOCOMMERCE_FILE', __DIR__ . '/payment-pix-for-woocommerce.php');
@@ -76,6 +76,5 @@ function run_payment_pix_for_woocommerce()
 
     $plugin = new LknPaymentPixForWoocommerce();
     $plugin->run();
-
 }
 run_payment_pix_for_woocommerce();
