@@ -178,7 +178,9 @@ final class LknPaymentPixForWoocommercePixCieloRequest
                 wp_schedule_single_event(time() + (120 * 60), 'lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id));
             }
 
-            if (!isset(get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['debug']) || get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['debug'] == 'yes') {
+            $pix_settings = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
+            $pix_settings = is_array($pix_settings) ? $pix_settings : array();
+            if (isset($pix_settings['debug']) && 'yes' === $pix_settings['debug']) {
                 $instance->log->notice($response, array('source' => 'pix-cielo-for-woocommerce'));
             }
             if ($order->get_status() === self::WC_STATUS_PENDING) {
