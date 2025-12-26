@@ -1,5 +1,5 @@
 function changeModalVisibility() {
-  modal = document.querySelector('#lknCieloShareModal')
+  const modal = document.querySelector('#lknCieloShareModal')
   if (modal) {
     if (modal.style.display == 'none' || !modal.style.display) {
       modal.style.display = 'flex'
@@ -10,13 +10,13 @@ function changeModalVisibility() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-  lknCieloPixCodeButton = document.querySelector('.pixforwoo-qrcode-copy-btn-cielo')
+  const lknCieloPixCodeButton = document.querySelector('.pixforwoo-qrcode-copy-btn-cielo')
   if (lknCieloPixCodeButton) {
     const originalButtonText = lknCieloPixCodeButton.textContent
     lknCieloPixCodeButton.addEventListener('click', (e) => {
       e.preventDefault()
 
-      linkInput = document.querySelector('.pixforwoo-qrcode-copy-input-cielo')
+      const linkInput = document.querySelector('.pixforwoo-qrcode-copy-input-cielo')
       //linkInput.select()
       navigator.clipboard.writeText(linkInput.value)
       lknCieloPixCodeButton.style.backgroundColor = '#28a428'

@@ -21,8 +21,9 @@ final class LknPaymentPixForWoocommercePixCieloRequest
 
     public function pix_request($name, $amount, $billingCpfCpnj, $instance, $order)
     {
-        $postUrl = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['env'] != 'sandbox' ? $this->urls[1] : $this->urls[0];
         $options = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
+        $env = isset($options['env']) ? $options['env'] : 'production';
+        $postUrl = $env === 'production' ? $this->urls[1] : $this->urls[0];
         // Format the amount to not have decimal separator
         $amount = (int) number_format($amount, 2, '', '');
 
@@ -53,7 +54,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
 
         if (is_wp_error($response)) {
             return array(
-                'sucess' => false,
+                'success' => false,
                 'response' => null
             );
         }
@@ -62,7 +63,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
 
         if (isset($response['Payment']['ReturnCode']) && $response['Payment']['ReturnCode'] === '422') {
             return array(
-                'sucess' => false,
+                'success' => false,
                 'response' => 'Error on merchantResponse integration.'
             );
         }
@@ -70,10 +71,10 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         if (
             $response == null ||
             (is_array($response) && isset($response[0]) && isset($response[0]['Code']) &&
-            ($response[0]['Code'] == '129' || $response[0]['Code'] == '132' || $response[0]['Code'] == '101'))
+                ($response[0]['Code'] == '129' || $response[0]['Code'] == '132' || $response[0]['Code'] == '101'))
         ) {
             return array(
-                'sucess' => false,
+                'success' => false,
                 'response' => 'Invalid credential(s).'
             );
         }
@@ -118,7 +119,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         }
 
         return array(
-            'sucess' => true,
+            'success' => true,
             'response' => array(
                 'qrcodeImage' => $response['Payment']['QrCodeBase64Image'],
                 'qrcodeString' => $response['Payment']['QrCodeString'],
@@ -160,7 +161,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
 
             $response = wp_remote_retrieve_body($response);
             if (! wp_next_scheduled('lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id))) {
-                wp_schedule_single_event(time() + (120*60), 'lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id));
+                wp_schedule_single_event(time() + (120 * 60), 'lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id));
             }
 
             if (get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['debug'] == 'yes') {
@@ -216,8 +217,9 @@ final class LknPaymentPixForWoocommercePixCieloRequest
 
     private function payment_request($paymentId)
     {
-        $postUrl = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['env'] != 'sandbox' ? $this->queryUrl[1] : $this->queryUrl[0];
         $options = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
+        $env = isset($options['env']) ? $options['env'] : 'production';
+        $postUrl = $env === 'production' ? $this->queryUrl[1] : $this->queryUrl[0];
 
         $header = array(
             'Content-Type' => 'application/json',
