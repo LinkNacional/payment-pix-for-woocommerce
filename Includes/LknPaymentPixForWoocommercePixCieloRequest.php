@@ -40,6 +40,13 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             )
         );
 
+        if (!isset($options['merchant_id']) || !isset($options['merchant_key'])) {
+            return array(
+                'success' => false,
+                'response' => 'MerchantId or MerchantKey not set.'
+            );
+        }
+
         $header = array(
             'Content-Type' => 'application/json',
             'MerchantId' => $options['merchant_id'],
@@ -164,7 +171,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
                 wp_schedule_single_event(time() + (120 * 60), 'lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id));
             }
 
-            if (get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['debug'] == 'yes') {
+            if (!isset(get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['debug']) || get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings')['debug'] == 'yes') {
                 $instance->log->notice($response, array('source' => 'pix-cielo-for-woocommerce'));
             }
             if ($order->get_status() === self::WC_STATUS_PENDING) {
@@ -175,8 +182,8 @@ final class LknPaymentPixForWoocommercePixCieloRequest
 
     public function pixCompleteStatus()
     {
-        $pixOptions = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
-        $status = $pixOptions['payment_complete_status'];
+        $pixOptions = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings') ?? [];
+        $status = $pixOptions['payment_complete_status'] ?? "";
 
         if ("" == $status) {
             $status = 'processing';
@@ -220,6 +227,10 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         $options = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
         $env = isset($options['env']) ? $options['env'] : 'production';
         $postUrl = $env === 'production' ? $this->queryUrl[1] : $this->queryUrl[0];
+
+        if (!isset($options['merchant_id']) || !isset($options['merchant_key'])) {
+            return new \WP_Error('missing_credentials', 'MerchantId or MerchantKey not set.');
+        }
 
         $header = array(
             'Content-Type' => 'application/json',
