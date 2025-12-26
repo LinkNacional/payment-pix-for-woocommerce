@@ -162,6 +162,13 @@ final class LknPaymentPixForWoocommercePixCieloRequest
                 wp_unschedule_event($timestamp, 'lkn_schedule_check_cielo_pix_payment_hook', array($paymentId, $order_id));
             }
         } else {
+            $order = wc_get_order($order_id);
+
+            if (!$order || $order->get_payment_method() !== 'lkn_cielo_pix_for_woocommerce') {
+                // Se não for o método correto, cancela o cron de verificação
+                self::lkn_remove_custom_cron_job($paymentId, $order_id);
+                return;
+            }
             $instance = new self();
             $order = wc_get_order($order_id);
             $response = $instance->payment_request($paymentId);
