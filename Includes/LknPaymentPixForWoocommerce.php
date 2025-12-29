@@ -86,7 +86,6 @@ class LknPaymentPixForWoocommerce
         $this->load_dependencies();
         $this->set_locale();
         $this->loader->add_action('plugins_loaded', $this, 'define_hook');
-
     }
 
     public $LknPaymentPixForWoocommercePixClass;
@@ -95,6 +94,7 @@ class LknPaymentPixForWoocommerce
     public $LknPaymentPixForWoocommercePixC6Class;
     public $LknPaymentPixForWoocommercePixC6EndpointClass;
     public $LknPaymentPixForWoocommercePixCieloClass;
+    public $LknPaymentPixForWoocommercePixRedeClass;
     public $LknPaymentPixForWoocommerceHelper;
     public $LknPaymentPixForWoocommercePixCieloEndpointClass;
 
@@ -109,6 +109,7 @@ class LknPaymentPixForWoocommerce
             $this->LknPaymentPixForWoocommercePixCieloClass = new LknPaymentPixForWoocommercePixCielo();
             $this->LknPaymentPixForWoocommerceHelper = new LknPaymentPixForWoocommerceHelper();
             $this->LknPaymentPixForWoocommercePixCieloEndpointClass = new LknPaymentPixForWoocommercePixCieloEndpoint();
+            $this->LknPaymentPixForWoocommercePixRedeClass = new LknPaymentPixForWoocommercePixRede();
             $this->define_admin_hooks();
             $this->define_public_hooks();
         }
@@ -152,7 +153,6 @@ class LknPaymentPixForWoocommerce
         $plugin_i18n = new LknPaymentPixForWoocommerceI18n();
 
         $this->loader->add_action('plugins_loaded', $plugin_i18n, 'load_plugin_textdomain');
-
     }
 
     /**
@@ -191,6 +191,8 @@ class LknPaymentPixForWoocommerce
         $this->loader->add_action('lkn_schedule_check_cielo_pix_payment_hook', LknPaymentPixForWoocommercePixCieloRequest::class, 'check_payment', 10, 2);
         $this->loader->add_action('lkn_remove_custom_check_cielo_pix_payment_job_hook', LknPaymentPixForWoocommercePixCieloRequest::class, 'lkn_remove_custom_cron_job', 20, 2);
 
+        $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixRedeClass->id, $this->LknPaymentPixForWoocommercePixRedeClass, "process_admin_options");
+        $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixRedeClass, "showPix");
     }
 
     /**
@@ -205,6 +207,7 @@ class LknPaymentPixForWoocommerce
         $gateways[] = $this->LknPaymentPixForWoocommercePixPagHiperClass;
         $gateways[] = $this->LknPaymentPixForWoocommercePixC6Class;
         $gateways[] = $this->LknPaymentPixForWoocommercePixCieloClass;
+        $gateways[] = $this->LknPaymentPixForWoocommercePixRedeClass;
         return $gateways;
     }
 
@@ -270,6 +273,7 @@ class LknPaymentPixForWoocommerce
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixPagHiperBlocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixC6Blocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixCieloBlocks());
+        $payment_method_registry->register(new LknPaymentPixForWoocommercePixRedeBlocks());
     }
 
     /**
@@ -337,5 +341,4 @@ class LknPaymentPixForWoocommerce
     {
         return $this->version;
     }
-
 }
