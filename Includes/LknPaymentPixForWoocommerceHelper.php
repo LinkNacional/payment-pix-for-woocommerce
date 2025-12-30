@@ -100,7 +100,12 @@ class LknPaymentPixForWoocommerceHelper
 
     public function isValidGatewayId($gateway_id): bool
     {
-        $valid_gateway_ids = json_decode(json_encode(PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS), true);
+        if (is_array(PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS)) {
+            $valid_gateway_ids = PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS;
+        } else {
+            // Se for string JSON, decodificar diretamente
+            $valid_gateway_ids = json_decode(PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS, true);
+        }
         return in_array($gateway_id, $valid_gateway_ids, true);
     }
 }

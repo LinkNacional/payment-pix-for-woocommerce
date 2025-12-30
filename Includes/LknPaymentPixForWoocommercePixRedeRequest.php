@@ -77,7 +77,13 @@ final class LknPaymentPixForWoocommercePixRedeRequest
         $response_body = json_decode($response_body, true);
 
         if ($pixInstance->get_option('debug') == 'yes') {
+            $headersLog = array(
+                'Content-Type' => 'application/json',
+                'Authorization' => 'Bearer token'
+            );
+
             $orderLogsArray = array(
+                'headers' => $headersLog,
                 'oauth_token_cached' => true,
                 'url' => $apiUrl,
                 'body' => $body,
