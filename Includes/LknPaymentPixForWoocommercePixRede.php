@@ -211,6 +211,10 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                 $pixQrCodeData = $pix['qrCodeResponse']['qrCodeData'];
                 $pixQrCodeImage = $pix['qrCodeResponse']['qrCodeImage'];
 
+                if (! wp_next_scheduled('lkn_schedule_check_rede_pix_payment_hook', array($pixTid, $orderId))) {
+                    wp_schedule_event(time(), "every_minute", 'lkn_schedule_check_rede_pix_payment_hook', array($pixTid, $orderId));
+                }
+
                 $order->update_meta_data('_lkn_rede_pix_integration_transaction_reference', $pixReference);
                 $order->update_meta_data('_lkn_rede_pix_integration_transaction_tid', $pixTid);
                 $order->update_meta_data('_lkn_rede_pix_integration_transaction_amount', $pixAmount);

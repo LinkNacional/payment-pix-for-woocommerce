@@ -193,6 +193,10 @@ class LknPaymentPixForWoocommerce
 
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixRedeClass->id, $this->LknPaymentPixForWoocommercePixRedeClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixRedeClass, "showPix");
+
+        //Cron rede de verificação de pagamento Rede PIX
+        $this->loader->add_action('lkn_schedule_check_rede_pix_payment_hook', LknPaymentPixForWoocommercePixRedeRequest::class, 'checkPixRedeStatus', 10, 2);
+        $this->loader->add_action('lkn_remove_custom_check_rede_pix_payment_job_hook', LknPaymentPixForWoocommercePixRedeRequest::class, 'lkn_remove_custom_cron_job_rede', 20, 2);
     }
 
     /**
