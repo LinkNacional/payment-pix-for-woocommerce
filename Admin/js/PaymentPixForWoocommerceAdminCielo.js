@@ -6,11 +6,11 @@ document.addEventListener('DOMContentLoaded', function () {
     function toggleDebugFields() {
         if (clearLogsButton && showOrderLog) {
             if (debug.checked) {
-                showOrderLog.closest('.admin-gateway-field-input-wrapper').classList.remove('payment-pix-cielo-desactivated')
-                clearLogsButton.closest('.admin-gateway-field-input-wrapper').classList.remove('payment-pix-cielo-desactivated')
+                showOrderLog.closest('.admin-gateway-field-input-wrapper').classList.remove('setting-field-pix-desactivated')
+                clearLogsButton.closest('.admin-gateway-field-input-wrapper').classList.remove('setting-field-pix-desactivated')
             } else {
-                showOrderLog.closest('.admin-gateway-field-input-wrapper').classList.add('payment-pix-cielo-desactivated')
-                clearLogsButton.closest('.admin-gateway-field-input-wrapper').classList.add('payment-pix-cielo-desactivated')
+                showOrderLog.closest('.admin-gateway-field-input-wrapper').classList.add('setting-field-pix-desactivated')
+                clearLogsButton.closest('.admin-gateway-field-input-wrapper').classList.add('setting-field-pix-desactivated')
             }
         }
     }

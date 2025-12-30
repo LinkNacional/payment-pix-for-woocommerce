@@ -27,12 +27,46 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
 
         // Define os campos de configuração do método de pagamento
         $this->init_form_fields();
-        //$this->init_settings();
+        $this->init_settings();
 
         // Define as configurações do método de pagamento
         $this->title = $this->get_option('title');
         $this->log = $this->get_logger();
         $this->debug = $this->get_option('debug');
+
+        add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
+        add_action('wp_ajax_lkn_pix_for_woocommerce_rede_pix_save_settings', array($this, 'lkn_rede_pix_save_settings'));
+    }
+
+    public function admin_options()
+    {
+        $plugin_path = 'invoice-payment-for-woocommerce/wc-invoice-payment.php';
+        $invoice_plugin_installed = file_exists(WP_PLUGIN_DIR . '/' . $plugin_path);
+
+        wc_get_template(
+            'pixForWoocommercePaymentAdminFields.php', // nome do template
+            array(
+                'form_fields'  => $this->form_fields,
+                'method_title' => $this->get_method_title(),
+                'gateway'      => $this, // opcional, para acessar métodos do gateway
+                'install_nonce' => wp_create_nonce('install-plugin_invoice-payment-for-woocommerce'),
+                'plugin_slug' => 'invoice-payment-for-woocommerce',
+                'invoice_plugin_installed' => $invoice_plugin_installed
+            ),
+            '', // subpasta, se necessário
+            plugin_dir_path(__FILE__) . 'templates/'
+        );
+        // Carregar JavaScript para as configurações administrativas
+        wp_enqueue_script(
+            'lkn-rede-admin-settings',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Admin/js/PaymentPixForWoocommerceAdminRede.js',
+            array('jquery'),
+            '1.0.0',
+            true
+        );
+
+        // Chamar o método pai para mostrar as opções
+        //parent::admin_options();
     }
 
     public function init_form_fields()
@@ -300,6 +334,41 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
             global $woocommerce;
 
             return $woocommerce->logger();
+        }
+    }
+
+    public function lkn_rede_pix_save_settings()
+    {
+        check_ajax_referer('lkn_pix_for_woocommerce_rede_pix_settings_nonce');
+
+        $settings = isset($_POST['settings']) ? json_decode(wp_unslash($_POST['settings']), true) : [];
+
+        foreach ($settings as $key => $value) {
+            if (is_string($value)) {
+                $settings[$key] = sanitize_text_field($value);
+            }
+        }
+
+        if (!is_array($settings)) {
+            wp_send_json_error(['message' => 'Invalid settings data']);
+        }
+
+        update_option('woocommerce_lkn_rede_pix_for_woocommerce_settings', $settings);
+        wp_send_json_success(['message' => 'Settings saved successfully!']);
+    }
+
+    public function process_admin_options()
+    {
+        if (wp_doing_ajax()) {
+            return;
+        }
+        parent::process_admin_options();
+    }
+
+    private function add_notice_once($message, $type): void
+    {
+        if (! wc_has_notice($message, $type)) {
+            wc_add_notice($message, $type);
         }
     }
 
