@@ -173,6 +173,11 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             $order = wc_get_order($order_id);
             $response = $instance->payment_request($paymentId);
 
+            if ($order->get_status() !== self::WC_STATUS_PENDING) {
+                self::lkn_remove_custom_cron_job($paymentId, $order_id);
+                return;
+            }
+
             $response = wp_remote_retrieve_body($response);
             if (! wp_next_scheduled('lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id))) {
                 wp_schedule_single_event(time() + (120 * 60), 'lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id));
