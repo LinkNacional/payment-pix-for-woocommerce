@@ -102,7 +102,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             unset($orderLogsArray['response']['Payment']['Links']);
 
             $orderLogs = json_encode($orderLogsArray);
-            $order->update_meta_data('lknPaymentPixCieloOrderLogs', $orderLogs);
+            $order->update_meta_data('lknPaymentPixGatewayOrderLogs', $orderLogs);
         }
 
         // Mascarar campos sensíveis na resposta antes de fazer o log completo

@@ -25,12 +25,15 @@ document.addEventListener('DOMContentLoaded', function () {
             clearLogsButton.disabled = true;
             let textoOriginal = clearLogsButton.textContent;
             clearLogsButton.textContent = 'Limpando...';
-            fetch('/wp-json/paymentPixCielo/clearOrderLogs', {
+            fetch('/wp-json/paymentPix/clearOrderLogs', {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-WP-Nonce': wpApiSettings.nonce
-                }
+                },
+                body: JSON.stringify({
+                    gateway_id: cieloPixData.gateway_id
+                })
             })
                 .then(response => {
                     if (response.ok) {

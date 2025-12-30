@@ -4,11 +4,27 @@ namespace Lkn\PaymentPixForWoocommerce\Includes;
 
 use DateTime;
 use DateTimeZone;
+use WC_Logger;
 
 final class LknPaymentPixForWoocommercePixRedeRequest
 {
 
     private const WC_STATUS_PENDING = 'pending';
+
+    public $log;
+
+    public function __construct()
+    {
+        $this->log = $this->get_logger();
+    }
+
+    private function get_logger()
+    {
+        if (class_exists('WC_Logger')) {
+            return new WC_Logger();
+        }
+        return null;
+    }
 
     public static function getPixRede($total, $pixInstance, $reference, $order)
     {
@@ -69,7 +85,7 @@ final class LknPaymentPixForWoocommercePixRedeRequest
             );
 
             $orderLogs = json_encode($orderLogsArray);
-            $order->update_meta_data('lknWcRedeOrderLogs', $orderLogs);
+            $order->update_meta_data('lknPaymentPixGatewayOrderLogs', $orderLogs);
         }
 
         return $response_body;
@@ -107,7 +123,7 @@ final class LknPaymentPixForWoocommercePixRedeRequest
             $pix_settings = get_option('woocommerce_lkn_rede_pix_for_woocommerce_settings');
             $pix_settings = is_array($pix_settings) ? $pix_settings : array();
             if (isset($pix_settings['debug']) && 'yes' === $pix_settings['debug']) {
-                $instance->log->notice($response, array('source' => 'pix-rede-for-woocommerce'));
+                $instance->log->notice(wp_json_encode($response), array('source' => 'lkn-rede-pix-for-woocommerce'));
             }
             if ($order->get_status() === self::WC_STATUS_PENDING) {
                 if ($instance->update_status($response)) {

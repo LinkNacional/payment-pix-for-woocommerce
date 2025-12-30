@@ -66,6 +66,10 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
             true
         );
 
+        wp_localize_script('lkn-cielo-admin-settings', 'cieloPixData', array(
+            'gateway_id' => $this->id
+        ));
+
         // Chamar o método pai para mostrar as opções
         //parent::admin_options();
     }

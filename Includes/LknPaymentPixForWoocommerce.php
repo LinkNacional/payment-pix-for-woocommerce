@@ -96,7 +96,7 @@ class LknPaymentPixForWoocommerce
     public $LknPaymentPixForWoocommercePixCieloClass;
     public $LknPaymentPixForWoocommercePixRedeClass;
     public $LknPaymentPixForWoocommerceHelper;
-    public $LknPaymentPixForWoocommercePixCieloEndpointClass;
+    public $LknPaymentPixForWoocommercePixEndpointClass;
 
     public function define_hook()
     {
@@ -108,7 +108,7 @@ class LknPaymentPixForWoocommerce
             $this->LknPaymentPixForWoocommercePixC6EndpointClass = new LknPaymentPixForWoocommercePixC6Endpoint();
             $this->LknPaymentPixForWoocommercePixCieloClass = new LknPaymentPixForWoocommercePixCielo();
             $this->LknPaymentPixForWoocommerceHelper = new LknPaymentPixForWoocommerceHelper();
-            $this->LknPaymentPixForWoocommercePixCieloEndpointClass = new LknPaymentPixForWoocommercePixCieloEndpoint();
+            $this->LknPaymentPixForWoocommercePixEndpointClass = new LknPaymentPixForWoocommercePixEndpoint();
             $this->LknPaymentPixForWoocommercePixRedeClass = new LknPaymentPixForWoocommercePixRede();
             $this->define_admin_hooks();
             $this->define_public_hooks();
@@ -235,7 +235,7 @@ class LknPaymentPixForWoocommerce
         $this->loader->add_filter('plugin_action_links_' . PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME, $this, 'lknPaymentPixForWoocommercePluginRowMeta', 10, 2);
         $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixPagHiperEndpointClass, 'registerVerifyPixEndPoint');
         $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixC6EndpointClass, 'registerVerifyPixEndPoint');
-        $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixCieloEndpointClass, 'registerRoutes');
+        $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixEndpointClass, 'registerRoutes');
 
         $this->loader->add_action('before_woocommerce_init', $this, 'wcEditorBlocksActive');
         $this->loader->add_action('woocommerce_blocks_payment_method_type_registration', $this, 'wcEditorBlocksAddPaymentMethod');

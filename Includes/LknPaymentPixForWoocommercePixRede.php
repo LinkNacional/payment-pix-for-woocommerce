@@ -65,6 +65,10 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
             true
         );
 
+        wp_localize_script('lkn-rede-admin-settings', 'redePixData', array(
+            'gateway_id' => $this->id
+        ));
+
         // Chamar o método pai para mostrar as opções
         //parent::admin_options();
     }
@@ -112,8 +116,8 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                 'block_sub_title' => __('Selecione entre o ambiente de teste ou de produção.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type'        => 'select',
                 'options'     => array(
-                    'test' => esc_attr__('Tests', 'woo-rede'),
-                    'production' => esc_attr__('Production', 'woo-rede'),
+                    'test' => esc_attr__('Tests', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    'production' => esc_attr__('Production', 'gateway-de-pagamento-pix-para-woocommerce'),
                 ),
                 'default'     => 'production',
                 'input_description' => esc_attr__('Selecione o ambiente para as requisições da API do Pix.', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -226,7 +230,7 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
 
                 $pix = LknPaymentPixForWoocommercePixRedeRequest::getPixRede($order->get_total(), $this, $reference, $order);
                 if ("25" == $pix['returnCode'] || "89" == $pix['returnCode']) {
-                    throw new Exception(__('PV or Token is invalid!', 'woo-rede'));
+                    throw new Exception(__('PV or Token is invalid!', 'gateway-de-pagamento-pix-para-woocommerce'));
                 }
                 if ("00" != $pix['returnCode']) {
                     if ('yes' == $this->debug) {
@@ -236,7 +240,7 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                             ),
                         ));
                     }
-                    throw new Exception(__('An error occurred while processing the payment.', 'woo-rede'));
+                    throw new Exception(__('An error occurred while processing the payment.', 'gateway-de-pagamento-pix-para-woocommerce'));
                 }
 
                 $pixReference = $pix['reference'];

@@ -18,10 +18,10 @@ class LknPaymentPixForWoocommerceHelper
             $order = wc_get_order($order_id);
 
             if ($order && $order instanceof WC_Order) {
-                $orderLogs = $order->get_meta('lknPaymentPixCieloOrderLogs');
+                $orderLogs = $order->get_meta('lknPaymentPixGatewayOrderLogs');
                 $payment_method_id = $order->get_payment_method();
                 $options = get_option('woocommerce_' . $payment_method_id . '_settings');
-                if ($orderLogs && 'yes' === $options['show_order_logs']) {
+                if ($orderLogs && 'yes' === $options['show_order_logs'] && $this->isValidGatewayId($payment_method_id)) {
                     //carregar css
                     wp_enqueue_style('lkn-wc-cielo-order-logs', plugin_dir_url(dirname(__FILE__)) . 'Public/css/lkn-admin-order-logs.css', array(), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, 'all');
 
@@ -46,7 +46,7 @@ class LknPaymentPixForWoocommerceHelper
     {
         // Obter o objeto WC_Order
         $order = is_a($object, 'WP_Post') ? wc_get_order($object->ID) : $object;
-        $orderLogs = $order->get_meta('lknPaymentPixCieloOrderLogs');
+        $orderLogs = $order->get_meta('lknPaymentPixGatewayOrderLogs');
 
         // Decodificar o JSON armazenado
         $decodedLogs = json_decode($orderLogs, true);
@@ -60,7 +60,7 @@ class LknPaymentPixForWoocommerceHelper
 
             // Exibir as seções formatadas
 ?>
-            <div id="lknPaymentPixCieloOrderLogs">
+            <div id="lknPaymentPixGatewayOrderLogs">
                 <div>
                     <h3>URL:</h3>
                     <pre class="wc-pre"><?php echo esc_html($url); ?></pre>
@@ -96,5 +96,11 @@ class LknPaymentPixForWoocommerceHelper
 
         $censored = str_repeat('*', $censorLength);
         return $start . $censored . $end;
+    }
+
+    public function isValidGatewayId($gateway_id): bool
+    {
+        $valid_gateway_ids = json_decode(json_encode(PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS), true);
+        return in_array($gateway_id, $valid_gateway_ids, true);
     }
 }
