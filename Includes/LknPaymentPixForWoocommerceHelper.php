@@ -23,7 +23,7 @@ class LknPaymentPixForWoocommerceHelper
                 $options = get_option('woocommerce_' . $payment_method_id . '_settings');
                 if ($orderLogs && 'yes' === $options['show_order_logs'] && $this->isValidGatewayId($payment_method_id)) {
                     //carregar css
-                    wp_enqueue_style('lkn-wc-cielo-order-logs', plugin_dir_url(dirname(__FILE__)) . 'Public/css/lkn-admin-order-logs.css', array(), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, 'all');
+                    wp_enqueue_style('lkn-pix-for-woocommerce-order-logs', plugin_dir_url(dirname(__FILE__)) . 'Public/css/lkn-admin-order-logs.css', array(), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, 'all');
 
                     $screen = class_exists('\Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController') && wc_get_container()->get('Automattic\WooCommerce\Internal\DataStores\Orders\CustomOrdersTableController')->custom_orders_table_usage_is_enabled()
                         ? wc_get_page_screen_id('shop-order')
