@@ -1,24 +1,23 @@
 jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e) {
-    e.preventDefault();
+    // Primeiro verifica validação HTML5
+    var form = jQuery('form#mainform')[0];
+    if (form.checkValidity && !form.checkValidity()) {
+        var firstInvalidField = form.querySelector(':invalid');
+        document.documentElement.style.scrollBehavior = 'smooth';
+        if (firstInvalidField) {
+            toggleBlockVisibility(firstInvalidField);
+            firstInvalidField.scrollIntoView({ block: 'center' });
 
-    var emptyField = requiredFieldsEmpty();
-    if (emptyField) {
-        toggleBlockVisibility(emptyField);
-        // Rola para o campo vazio e foca nele
-        jQuery('html, body').animate({
-            scrollTop: jQuery(emptyField).offset().top - 100
-        }, 500);
-        jQuery(emptyField).focus();
-
-        // Adiciona classe de erro temporariamente
-        jQuery(emptyField).addClass('error-field');
-        setTimeout(function () {
-            jQuery(emptyField).removeClass('error-field');
-        }, 3000);
-
-        alert('Por favor, preencha todos os campos obrigatórios.');
+            setTimeout(function () {
+                firstInvalidField.reportValidity();
+                document.documentElement.style.scrollBehavior = 'auto';
+            }, 300);
+        }
         return;
     }
+
+    // Se chegou até aqui, a validação HTML5 passou
+    e.preventDefault();
 
     var settings = {};
     var formData = new FormData();
@@ -146,18 +145,6 @@ jQuery(document).ready(function ($) {
         }
     });
 });
-
-function requiredFieldsEmpty() {
-    var emptyField = false;
-    jQuery('[required]').each(function () {
-        if (jQuery(this).val() === '') {
-            emptyField = this;
-            return false;
-        }
-    });
-
-    return emptyField;
-}
 
 function toggleBlockVisibility(input) {
     // Encontra o bloco que contém o campo vazio
