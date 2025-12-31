@@ -3,8 +3,9 @@ const labelPaymentPixRede = window.wp.htmlEntities.decodeEntities(settingsPaymen
 
 const showButtonRede = settingsPaymentPixRede.show_button === 'yes'
 const ContentPaymentPixRede = props => {
-    return /* #__PURE__ */ React.createElement('div', {},
+    const { onSubmit } = props;
 
+    return /* #__PURE__ */ React.createElement('div', {},
     /* #__PURE__ */React.createElement('div', {
         class: 'LknPaymentPixForWoocommerceRedePixFields'
     }, /* #__PURE__ */React.createElement('p', null, settingsPaymentPixRede.description), /* #__PURE__ */React.createElement('svg', {
