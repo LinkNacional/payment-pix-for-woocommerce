@@ -130,6 +130,9 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
                 'block_sub_title' => __('Insira seu Merchant ID da Cielo API 3.0.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type'        => 'password',
                 'input_description' => esc_attr__('Credencial da cielo.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'custom_attributes' => array(
+                    'required' => 'required',
+                ),
             ),
             'merchant_key' => array(
                 'title'       => __('Credenciais', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -138,7 +141,10 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
                 'block_sub_title' => __('Insira sua Merchant Key da Cielo API 3.0.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type'        => 'password',
                 'input_description' => esc_attr__('Credencial da cielo.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'join' => 'merchant_id'
+                'join' => 'merchant_id',
+                'custom_attributes' => array(
+                    'required' => 'required',
+                ),
             ),
             'payment_complete_status' => array(
                 'title'       => esc_attr__('Status do Pagamento Concluído', 'gateway-de-pagamento-pix-para-woocommerce'),

@@ -1,6 +1,25 @@
 jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e) {
     e.preventDefault();
 
+    var emptyField = requiredFieldsEmpty();
+    if (emptyField) {
+        toggleBlockVisibility(emptyField);
+        // Rola para o campo vazio e foca nele
+        jQuery('html, body').animate({
+            scrollTop: jQuery(emptyField).offset().top - 100
+        }, 500);
+        jQuery(emptyField).focus();
+
+        // Adiciona classe de erro temporariamente
+        jQuery(emptyField).addClass('error-field');
+        setTimeout(function () {
+            jQuery(emptyField).removeClass('error-field');
+        }, 3000);
+
+        alert('Por favor, preencha todos os campos obrigatórios.');
+        return;
+    }
+
     var settings = {};
     var formData = new FormData();
 
@@ -127,3 +146,34 @@ jQuery(document).ready(function ($) {
         }
     });
 });
+
+function requiredFieldsEmpty() {
+    var emptyField = jQuery('[required]').each(function () {
+        if (jQuery(this).val() === '') {
+            return this;
+        }
+    });
+    if (emptyField) {
+        return emptyField;
+    }
+    return false;
+}
+
+function toggleBlockVisibility(input) {
+    // Encontra o bloco que contém o campo vazio
+    var $fieldBlock = jQuery(input).closest('.admin-gateway-block');
+    var blockId = $fieldBlock.attr('id');
+
+    // Se o bloco não estiver ativo, ativa ele
+    if (!$fieldBlock.hasClass('active')) {
+        // Remove active de todos os blocos e links
+        jQuery('.admin-gateway-block').removeClass('active');
+        jQuery('.admin-gateway-title-link').removeClass('active');
+
+        // Ativa o bloco correto
+        $fieldBlock.addClass('active');
+
+        // Ativa o link correspondente
+        jQuery('.admin-gateway-title-link[data-target="' + blockId + '"]').addClass('active');
+    }
+}

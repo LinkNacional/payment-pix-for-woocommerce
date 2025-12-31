@@ -129,6 +129,9 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                 'block_sub_title' => __('Insira seu Pv da Rede API.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type'        => 'password',
                 'input_description' => esc_attr__('Credencial da rede.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'custom_attributes' => array(
+                    'required' => 'required'
+                ),
             ),
             'token' => array(
                 'title'       => __('Credenciais', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -137,7 +140,10 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                 'block_sub_title' => __('Insira seu Token da Rede API.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type'        => 'password',
                 'input_description' => esc_attr__('Credencial da rede.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'join' => 'pv'
+                'join' => 'pv',
+                'custom_attributes' => array(
+                    'required' => 'required'
+                ),
             ),
             'payment_complete_status' => array(
                 'title'       => esc_attr__('Status do Pagamento Concluído', 'gateway-de-pagamento-pix-para-woocommerce'),
