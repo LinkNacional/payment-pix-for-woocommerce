@@ -148,15 +148,15 @@ jQuery(document).ready(function ($) {
 });
 
 function requiredFieldsEmpty() {
-    var emptyField = jQuery('[required]').each(function () {
+    var emptyField = false;
+    jQuery('[required]').each(function () {
         if (jQuery(this).val() === '') {
-            return this;
+            emptyField = this;
+            return false;
         }
     });
-    if (emptyField) {
-        return emptyField;
-    }
-    return false;
+
+    return emptyField;
 }
 
 function toggleBlockVisibility(input) {
