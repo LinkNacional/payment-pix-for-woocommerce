@@ -232,7 +232,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
                 echo '<p>' . wp_kses_post($this->description) . '</p>';
             }
             echo '<div id="lkn-cielo-pix-payment-fields">
-                    <p>' . __('PIX payment will be generated after order confirmation.', 'gateway-de-pagamento-pix-para-woocommerce') . '</p>
+                    <p>' . esc_html__('PIX payment will be generated after order confirmation.', 'gateway-de-pagamento-pix-para-woocommerce') . '</p>
                 </div>';
         }
         wp_enqueue_style('lknPaymentPixForWoocommercePixCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
@@ -345,7 +345,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
 
             wp_enqueue_script('lkn-pix-for-woocommerce-cielo-script', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixCielo.js', array(), '1.0.0', false);
             wp_localize_script('lkn-pix-for-woocommerce-cielo-script', 'phpVariables', array(
-                'copiedText' => __('Copied!', 'lkn-wc-gateway-cielo'),
+                'copiedText' => __('Copied!', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'currentTheme' => wp_get_theme()->get('Name') ?? ''
             ));
         }
