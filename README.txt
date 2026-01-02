@@ -168,6 +168,7 @@ If you need help or have questions, please post them in the [support forum](http
 == Changelog ==
 # 1.4.0 - 2025/12/24
 * New Cielo Pix payment gateway.
+* New Rede Pix payment gateway.
 
 # 1.3.0 - 2025/11/17
 * New PIX template for basic PIX.

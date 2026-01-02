@@ -68,6 +68,7 @@ Pronto! Seus clientes já podem pagar via Pix.
 ## 🆕 Novidades (1.4.0)
 
 - ✨ Novo gateway de pagamento Cielo PIX.
+- ✨ Novo gateway de pagamento Rede PIX.
 
 ---
 
