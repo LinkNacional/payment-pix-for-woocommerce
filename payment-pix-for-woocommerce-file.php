@@ -60,8 +60,8 @@ function deactivate_payment_pix_for_woocommerce()
     LknPaymentPixForWoocommerceDeactivator::deactivate();
 }
 
-register_activation_hook(__FILE__, 'activate_payment_pix_for_woocommerce');
-register_deactivation_hook(__FILE__, 'deactivate_payment_pix_for_woocommerce');
+register_activation_hook(PAYMENT_PIX_FOR_WOOCOMMERCE_FILE, 'activate_payment_pix_for_woocommerce');
+register_deactivation_hook(PAYMENT_PIX_FOR_WOOCOMMERCE_FILE, 'deactivate_payment_pix_for_woocommerce');
 
 /**
  * Begins execution of the plugin.

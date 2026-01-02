@@ -1,4 +1,5 @@
 <?php
+
 namespace Lkn\PaymentPixForWoocommerce\Includes;
 
 /**
@@ -21,7 +22,8 @@ namespace Lkn\PaymentPixForWoocommerce\Includes;
  * @subpackage LknPaymentPixForWoocommerce/includes
  * @author     Link Nacional <contato@linknacional.com>
  */
-class LknPaymentPixForWoocommerceDeactivator {
+class LknPaymentPixForWoocommerceDeactivator
+{
 
 	/**
 	 * Short Description. (use period)
@@ -30,8 +32,12 @@ class LknPaymentPixForWoocommerceDeactivator {
 	 *
 	 * @since    1.0.0
 	 */
-	public static function deactivate() {
+	public static function deactivate()
+	{
+		wp_unschedule_hook('lkn_schedule_check_rede_pix_payment_hook');
+		wp_unschedule_hook('lkn_schedule_check_cielo_pix_payment_hook');
 
+		wp_unschedule_hook('lkn_remove_custom_check_rede_pix_payment_job_hook');
+		wp_unschedule_hook('lkn_remove_custom_check_cielo_pix_payment_job_hook');
 	}
-
 }
