@@ -38,10 +38,8 @@ final class LknPaymentPixForWoocommercePixRedeRequest
         }
 
         // Agora usar o token para a requisição de PIX
-        $pv = sanitize_text_field($pixInstance->get_option('pv'));
         $total = str_replace(".", "", $total);
-        $token = sanitize_text_field($pixInstance->get_option('token'));
-        $auth = base64_encode($pv . ':' . $token);
+
         $environment = $pixInstance->get_option('env');
         $date = new DateTime('now', new DateTimeZone('America/Sao_Paulo'));
         $date->modify('+' . 2 . ' hours');

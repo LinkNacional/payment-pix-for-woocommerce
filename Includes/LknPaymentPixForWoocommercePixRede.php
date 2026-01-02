@@ -70,7 +70,6 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
         ));
 
         // Chamar o método pai para mostrar as opções
-        //parent::admin_options();
     }
 
     public function init_form_fields()
@@ -208,8 +207,6 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                 'id'          => 'validateLicense',
                 'label' => __('Limpar Logs do Pedido', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'input_description' => esc_attr__('Limpa todos os logs armazenados nas páginas de pedido para liberar espaço ou redefinir dados.', 'gateway-de-pagamento-pix-para-woocommerce'),
-
-                //'class'       => 'woocommerce-save-button components-button is-primary',
             )
         );
     }

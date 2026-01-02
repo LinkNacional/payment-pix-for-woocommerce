@@ -98,6 +98,3 @@ const BlockGatewayPaymentPixRede = {
     }
 }
 window.wc.wcBlocksRegistry.registerPaymentMethod(BlockGatewayPaymentPixRede)
-
-//padding: 8px 21px; border-radius: 4px;
-// left: auto; position: static; top: auto; transform: none;
