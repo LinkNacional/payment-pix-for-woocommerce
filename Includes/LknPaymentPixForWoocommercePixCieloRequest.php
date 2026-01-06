@@ -40,7 +40,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             )
         );
 
-        if (!isset($options['merchant_id']) || !isset($options['merchant_key'])) {
+        if (!isset($options['merchant_id']) || !isset($options['merchant_key']) || empty(trim($options['merchant_id'])) || empty(trim($options['merchant_key']))) {
             return array(
                 'success' => false,
                 'response' => 'MerchantId or MerchantKey not set.'
@@ -67,7 +67,6 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         }
 
         $response = json_decode($response['body'], true);
-
         if (isset($response['Payment']['ReturnCode']) && $response['Payment']['ReturnCode'] === '422') {
             return array(
                 'success' => false,
@@ -78,7 +77,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         if (
             $response == null ||
             (is_array($response) && isset($response[0]) && isset($response[0]['Code']) &&
-                ($response[0]['Code'] == '129' || $response[0]['Code'] == '132' || $response[0]['Code'] == '101'))
+                ($response[0]['Code'] == '129' || $response[0]['Code'] == '132' || $response[0]['Code'] == '101' || $response[0]['Code'] == '131'))
         ) {
             return array(
                 'success' => false,
