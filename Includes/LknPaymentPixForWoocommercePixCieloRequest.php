@@ -43,7 +43,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         if (!isset($options['merchant_id']) || !isset($options['merchant_key']) || empty(trim($options['merchant_id'])) || empty(trim($options['merchant_key']))) {
             return array(
                 'success' => false,
-                'response' => __('MerchantId or MerchantKey not set.', 'lkn-payment-pix-for-woocommerce')
+                'response' => __('MerchantId or MerchantKey not set.', 'gateway-de-pagamento-pix-para-woocommerce')
             );
         }
 
