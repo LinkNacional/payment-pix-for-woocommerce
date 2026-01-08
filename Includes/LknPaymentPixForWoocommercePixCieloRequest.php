@@ -28,7 +28,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         $amount = (int) number_format($amount, 2, '', '');
 
         $body = array(
-            'MerchantOrderId' => wp_unique_id('lkn_free_cielo_'),
+            'MerchantOrderId' => $order->get_id() . '-' . time(),
             'Customer' => array(
                 'Name' => $name,
                 'Identity' => $this->maskSensitiveData($billingCpfCpnj['Identity']),
