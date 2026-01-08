@@ -28,7 +28,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         $amount = (int) number_format($amount, 2, '', '');
 
         $body = array(
-            'MerchantOrderId' => wp_unique_id('lkn_free_cielo_'),
+            'MerchantOrderId' => $order->get_id() . '-' . time(),
             'Customer' => array(
                 'Name' => $name,
                 'Identity' => $this->maskSensitiveData($billingCpfCpnj['Identity']),
@@ -40,10 +40,10 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             )
         );
 
-        if (!isset($options['merchant_id']) || !isset($options['merchant_key'])) {
+        if (!isset($options['merchant_id']) || !isset($options['merchant_key']) || empty(trim($options['merchant_id'])) || empty(trim($options['merchant_key']))) {
             return array(
                 'success' => false,
-                'response' => 'MerchantId or MerchantKey not set.'
+                'response' => __('MerchantId or MerchantKey not set.', 'gateway-de-pagamento-pix-para-woocommerce')
             );
         }
 
@@ -67,22 +67,21 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         }
 
         $response = json_decode($response['body'], true);
-
         if (isset($response['Payment']['ReturnCode']) && $response['Payment']['ReturnCode'] === '422') {
             return array(
                 'success' => false,
-                'response' => 'Error on merchantResponse integration.'
+                'response' => __('Error on merchantResponse integration.', 'lkn-payment-pix-for-woocommerce')
             );
         }
 
         if (
             $response == null ||
             (is_array($response) && isset($response[0]) && isset($response[0]['Code']) &&
-                ($response[0]['Code'] == '129' || $response[0]['Code'] == '132' || $response[0]['Code'] == '101'))
+                ($response[0]['Code'] == '129' || $response[0]['Code'] == '132' || $response[0]['Code'] == '101' || $response[0]['Code'] == '131'))
         ) {
             return array(
                 'success' => false,
-                'response' => 'Invalid credential(s).'
+                'response' => __('Invalid credential(s).', 'lkn-payment-pix-for-woocommerce')
             );
         }
         if ($instance->get_option('debug') === 'yes') {
@@ -102,7 +101,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             unset($orderLogsArray['response']['Payment']['Links']);
 
             $orderLogs = json_encode($orderLogsArray);
-            $order->update_meta_data('lknPaymentPixCieloOrderLogs', $orderLogs);
+            $order->update_meta_data('lknPaymentPixGatewayOrderLogs', $orderLogs);
         }
 
         // Mascarar campos sensíveis na resposta antes de fazer o log completo
@@ -172,6 +171,11 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             $instance = new self();
             $order = wc_get_order($order_id);
             $response = $instance->payment_request($paymentId);
+
+            if ($order->get_status() !== self::WC_STATUS_PENDING) {
+                self::lkn_remove_custom_cron_job($paymentId, $order_id);
+                return;
+            }
 
             $response = wp_remote_retrieve_body($response);
             if (! wp_next_scheduled('lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $order_id))) {

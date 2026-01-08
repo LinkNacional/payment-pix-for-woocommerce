@@ -6,11 +6,11 @@ document.addEventListener('DOMContentLoaded', function () {
     function toggleDebugFields() {
         if (clearLogsButton && showOrderLog) {
             if (debug.checked) {
-                showOrderLog.closest('.admin-gateway-field-input-wrapper').classList.remove('payment-pix-cielo-desactivated')
-                clearLogsButton.closest('.admin-gateway-field-input-wrapper').classList.remove('payment-pix-cielo-desactivated')
+                showOrderLog.closest('.admin-gateway-field-input-wrapper').classList.remove('setting-field-pix-desactivated')
+                clearLogsButton.closest('.admin-gateway-field-input-wrapper').classList.remove('setting-field-pix-desactivated')
             } else {
-                showOrderLog.closest('.admin-gateway-field-input-wrapper').classList.add('payment-pix-cielo-desactivated')
-                clearLogsButton.closest('.admin-gateway-field-input-wrapper').classList.add('payment-pix-cielo-desactivated')
+                showOrderLog.closest('.admin-gateway-field-input-wrapper').classList.add('setting-field-pix-desactivated')
+                clearLogsButton.closest('.admin-gateway-field-input-wrapper').classList.add('setting-field-pix-desactivated')
             }
         }
     }
@@ -25,12 +25,15 @@ document.addEventListener('DOMContentLoaded', function () {
             clearLogsButton.disabled = true;
             let textoOriginal = clearLogsButton.textContent;
             clearLogsButton.textContent = 'Limpando...';
-            fetch('/wp-json/paymentPixCielo/clearOrderLogs', {
+            fetch('/wp-json/paymentPix/clearOrderLogs', {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-WP-Nonce': wpApiSettings.nonce
-                }
+                },
+                body: JSON.stringify({
+                    gateway_id: cieloPixData.gateway_id
+                })
             })
                 .then(response => {
                     if (response.ok) {
