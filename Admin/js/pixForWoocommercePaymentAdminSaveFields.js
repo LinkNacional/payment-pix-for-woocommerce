@@ -1,12 +1,50 @@
 jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e) {
+    // Primeiro verifica validação HTML5
+    var form = jQuery('form#mainform')[0];
+    if (form.checkValidity && !form.checkValidity()) {
+        var firstInvalidField = form.querySelector(':invalid');
+        document.documentElement.style.scrollBehavior = 'smooth';
+        if (firstInvalidField) {
+            toggleBlockVisibility(firstInvalidField);
+            firstInvalidField.scrollIntoView({ block: 'center' });
+
+            setTimeout(function () {
+                firstInvalidField.reportValidity();
+                document.documentElement.style.scrollBehavior = 'auto';
+            }, 300);
+        }
+        return;
+    }
+
+    // Se chegou até aqui, a validação HTML5 passou
     e.preventDefault();
 
     var settings = {};
     var formData = new FormData();
 
+    // Detecta automaticamente qual gateway está sendo usado
+    var gatewayId = '';
+    var actionSuffix = '';
+
+    // Verifica se é C6, Cielo ou Rede baseado nos campos existentes
+    if (jQuery('[name^="woocommerce_lkn_pix_for_woocommerce_c6_"]').length > 0) {
+        gatewayId = 'lkn_pix_for_woocommerce_c6';
+        actionSuffix = 'c6';
+    } else if (jQuery('[name^="woocommerce_lkn_cielo_pix_for_woocommerce_"]').length > 0) {
+        gatewayId = 'lkn_cielo_pix_for_woocommerce';
+        actionSuffix = 'cielo_pix';
+    } else if (jQuery('[name^="woocommerce_lkn_rede_pix_for_woocommerce_"]').length > 0) {
+        gatewayId = 'lkn_rede_pix_for_woocommerce';
+        actionSuffix = 'rede_pix';
+    }
+
+    if (!gatewayId) {
+        return;
+    }
+
     // Pega todos os campos do formulário
-    jQuery('form [name^="woocommerce_"]').each(function () {
-        var name = jQuery(this).attr('name').replace('woocommerce_lkn_pix_for_woocommerce_c6_', '');
+    jQuery('form [name^="woocommerce_' + gatewayId + '_"]').each(function () {
+        var name = jQuery(this).attr('name').replace('woocommerce_' + gatewayId + '_', '');
         var type = jQuery(this).attr('type');
         if (type === 'checkbox') {
             settings[name] = jQuery(this).is(':checked') ? 'yes' : 'no';
@@ -50,7 +88,7 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
         type: 'POST',
         data: {
             action: 'lkn_pix_for_woocommerce_generate_nonce',
-            action_name: 'lkn_pix_for_woocommerce_c6_settings_nonce'
+            action_name: 'lkn_pix_for_woocommerce_' + actionSuffix + '_settings_nonce'
         },
         success: function (nonceResponse) {
             if (!nonceResponse.success || !nonceResponse.data.nonce) {
@@ -59,7 +97,7 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
             }
 
             formData.append('_ajax_nonce', nonceResponse.data.nonce);
-            formData.append('action', 'lkn_pix_for_woocommerce_c6_save_settings');
+            formData.append('action', 'lkn_pix_for_woocommerce_' + actionSuffix + '_save_settings');
 
             // Agora salva os dados e arquivos usando o nonce recebido
             jQuery.ajax({
@@ -107,3 +145,22 @@ jQuery(document).ready(function ($) {
         }
     });
 });
+
+function toggleBlockVisibility(input) {
+    // Encontra o bloco que contém o campo vazio
+    var $fieldBlock = jQuery(input).closest('.admin-gateway-block');
+    var blockId = $fieldBlock.attr('id');
+
+    // Se o bloco não estiver ativo, ativa ele
+    if (!$fieldBlock.hasClass('active')) {
+        // Remove active de todos os blocos e links
+        jQuery('.admin-gateway-block').removeClass('active');
+        jQuery('.admin-gateway-title-link').removeClass('active');
+
+        // Ativa o bloco correto
+        $fieldBlock.addClass('active');
+
+        // Ativa o link correspondente
+        jQuery('.admin-gateway-title-link[data-target="' + blockId + '"]').addClass('active');
+    }
+}
