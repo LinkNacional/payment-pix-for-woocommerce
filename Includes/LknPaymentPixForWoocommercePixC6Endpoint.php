@@ -272,6 +272,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         }
 
         $pix_data = json_decode(wp_remote_retrieve_body($response), true);
+        error_log('Pix status response for order ' . $order_id . ': ' . print_r($pix_data, true));
         $status = !empty($pix_data['status']) ? strtolower($pix_data['status']) : 'pending';
 
         if ($status === 'concluida') {

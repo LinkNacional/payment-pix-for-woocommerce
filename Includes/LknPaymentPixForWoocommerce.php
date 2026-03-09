@@ -210,11 +210,21 @@ class LknPaymentPixForWoocommerce
      */
     public function add_gateway($gateways)
     {
-        $gateways[] = $this->LknPaymentPixForWoocommercePixClass;
-        $gateways[] = $this->LknPaymentPixForWoocommercePixPagHiperClass;
-        $gateways[] = $this->LknPaymentPixForWoocommercePixC6Class;
-        $gateways[] = $this->LknPaymentPixForWoocommercePixCieloClass;
-        $gateways[] = $this->LknPaymentPixForWoocommercePixRedeClass;
+        if (isset($this->LknPaymentPixForWoocommercePixClass)) {
+            $gateways[] = $this->LknPaymentPixForWoocommercePixClass;
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixPagHiperClass)) {
+            $gateways[] = $this->LknPaymentPixForWoocommercePixPagHiperClass;
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixC6Class)) {
+            $gateways[] = $this->LknPaymentPixForWoocommercePixC6Class;
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixCieloClass)) {
+            $gateways[] = $this->LknPaymentPixForWoocommercePixCieloClass;
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixRedeClass)) {
+            $gateways[] = $this->LknPaymentPixForWoocommercePixRedeClass;
+        }
         return $gateways;
     }
 
@@ -232,20 +242,38 @@ class LknPaymentPixForWoocommerce
 
         $this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_styles');
         $this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'enqueue_scripts');
-        $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixClass, 'checkoutScripts');
-        $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixPagHiperClass, 'checkoutScripts');
-        $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixC6Class, 'checkoutScripts');
+        
+        if (isset($this->LknPaymentPixForWoocommercePixClass)) {
+            $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixClass, 'checkoutScripts');
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixPagHiperClass)) {
+            $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixPagHiperClass, 'checkoutScripts');
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixC6Class)) {
+            $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixC6Class, 'checkoutScripts');
+        }
         $this->loader->add_filter('plugin_action_links_' . PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME, $this, 'lknPaymentPixForWoocommercePluginRowMeta', 10, 2);
-        $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixPagHiperEndpointClass, 'registerVerifyPixEndPoint');
-        $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixC6EndpointClass, 'registerVerifyPixEndPoint');
-        $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixEndpointClass, 'registerRoutes');
+        
+        if (isset($this->LknPaymentPixForWoocommercePixPagHiperEndpointClass)) {
+            $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixPagHiperEndpointClass, 'registerVerifyPixEndPoint');
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixC6EndpointClass)) {
+            $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixC6EndpointClass, 'registerVerifyPixEndPoint');
+        }
+        
+        if (isset($this->LknPaymentPixForWoocommercePixEndpointClass)) {
+            $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixEndpointClass, 'registerRoutes');
+        }
+        
         $this->loader->add_filter('cron_schedules', $this, 'add_cron_intervals');
 
         $this->loader->add_action('before_woocommerce_init', $this, 'wcEditorBlocksActive');
         $this->loader->add_action('woocommerce_blocks_payment_method_type_registration', $this, 'wcEditorBlocksAddPaymentMethod');
         $this->loader->add_action('before_woocommerce_init', $this, 'lknpix_declare_compatibility');
 
-        $this->loader->add_action('add_meta_boxes', $this->LknPaymentPixForWoocommerceHelper, 'showOrderLogs');
+        if (isset($this->LknPaymentPixForWoocommerceHelper)) {
+            $this->loader->add_action('add_meta_boxes', $this->LknPaymentPixForWoocommerceHelper, 'showOrderLogs');
+        }
     }
 
 
