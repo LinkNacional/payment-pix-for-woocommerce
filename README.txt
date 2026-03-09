@@ -16,18 +16,26 @@ Easily accept Pix payments in your WooCommerce store via Pix Key, PagHiper, or C
 
 Integrate **Pix**, Brazil's revolutionary instant payment system, into your [WooCommerce](https://www.linknacional.com.br/wordpress/woocommerce/) store with our powerful and flexible gateway plugin.
 
-Offer your customers a fast, secure, and modern checkout experience. This plugin allows you to receive Pix payments through three different methods, giving you the flexibility to choose what works best for your business.
+Offer your customers a fast, secure, and modern checkout experience. This plugin allows you to receive Pix payments through five different methods, giving you the flexibility to choose what works best for your business:
+
+* **Direct Pix Key**
+* **PagHiper Gateway**
+* **C6 Bank Integration**
+* **Cielo Pix Gateway**
+* **Rede Pix Gateway**
 
 == Features ==
 
-* **Three Integration Modes:** Choose the best way to receive Pix payments.
+* **Five Integration Modes:** Choose the best way to receive Pix payments.
     * **Direct Pix Key:** The simplest setup. Just enter your registered Pix key (CPF/CNPJ, E-mail, Phone, Randon Code) and you're ready to sell. The plugin generates a "copy and paste" code and a QR Code for your customers.
     * **PagHiper Gateway:** Automate your sales with [PagHiper](https://www.paghiper.com). This integration provides a robust gateway to generate charges and automatically confirm payments, giving you and your customers more security and convenience.
     * **C6 Bank Integration:** Perfect for C6 Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation.
+    * **Cielo Pix Gateway:** Accept Pix payments through Cielo, one of Brazil's largest payment processors, with automatic order confirmation.
+    * **Rede Pix Gateway:** Accept Pix payments through Rede (Itaú), with automatic order confirmation and robust integration.
 
 * **Automatic QR Code Generation:** A dynamic QR Code is generated for every order.
 * **"Pix Copia e Cola" Button:** A one-click button for customers on desktop to easily copy the payment code.
-* **Automatic Order Confirmation:** Integrations with PagHiper and C6 Bank handle payment confirmation automatically, updating the order status in WooCommerce.
+* **Automatic Order Confirmation:** Integrations with PagHiper, C6 Bank, Cielo, and Rede handle payment confirmation automatically, updating the order status in WooCommerce.
 * **Easy to Configure:** A clean and intuitive settings panel to get you started in minutes.
 
 Start selling with Pix today and boost your conversions in the Brazilian market!
@@ -121,6 +129,18 @@ After clicking **Manage**, you will need to fill in the required information for
     3. Adjust additional settings as needed.
     4. Click **Save changes**.
 
+* **For Cielo Pix Gateway:**
+    1. Enter the **Title** and **Description**.
+    2. Input your Cielo **Merchant Id** and **Merchant Key** (found in your Cielo dashboard).
+    3. Configure any other available settings to your preference.
+    4. Click **Save changes**.
+
+* **For Rede Pix Gateway:**
+    1. Enter the **Title** and **Description**.
+    2. Input your Rede **Pv** and **Token** (found in your Rede dashboard).
+    3. Configure any other available settings to your preference.
+    4. Click **Save changes**.
+
 Your configured Pix method will now be available for customers at checkout.
 
 == Enjoying the Plugin? ==
@@ -167,6 +187,9 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.5.0 - 2026/03/09
+* New cron system for C6 PIX payment.
+
 # 1.4.0 - 2025/12/24
 * New Cielo Pix payment gateway.
 * New Rede Pix payment gateway.
