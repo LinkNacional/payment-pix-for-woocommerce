@@ -85,7 +85,7 @@ class LknPaymentPixForWoocommerce
 
         $this->load_dependencies();
         $this->set_locale();
-        $this->loader->add_action('plugins_loaded', $this, 'define_hook');
+        $this->loader->add_action('woocommerce_init', $this, 'define_hook');
     }
 
     public $LknPaymentPixForWoocommercePixClass;
@@ -152,7 +152,7 @@ class LknPaymentPixForWoocommerce
 
         $plugin_i18n = new LknPaymentPixForWoocommerceI18n();
 
-        $this->loader->add_action('plugins_loaded', $plugin_i18n, 'load_plugin_textdomain');
+        $this->loader->add_action('woocommerce_init', $plugin_i18n, 'load_plugin_textdomain');
     }
 
     /**
