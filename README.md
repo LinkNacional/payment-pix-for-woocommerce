@@ -9,7 +9,7 @@
 **Site:** [linknacional.com.br](https://www.linknacional.com.br/)  
 **Tags:** woocommerce, pagamento, pix, c6, paghiper  
 **Testado até:** 6.8  
-**Versão estável:** 1.4.0
+**Versão estável:** 1.5.0
 **Licença:** GPLv2 ou posterior  
 **Traduções:** Português (Brasil) / Inglês
 
@@ -62,13 +62,6 @@ Pronto! Seus clientes já podem pagar via Pix.
 3. Clique em **Enviar Plugin** e selecione o arquivo ZIP do plugin.
 4. Clique em **Instalar Agora** e depois em **Ativar Plugin**.
 5. Certifique-se de que o WooCommerce também está ativado.
-
----
-
-## 🆕 Novidades (1.4.0)
-
-- ✨ Novo gateway de pagamento Cielo PIX.
-- ✨ Novo gateway de pagamento Rede PIX.
 
 ---
 

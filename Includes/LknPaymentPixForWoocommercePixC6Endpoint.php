@@ -22,6 +22,75 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         );
     }
 
+    /**
+     * Inicia o cron job para verificação do C6 PIX
+     */
+    public static function schedule_c6_pix_check($order_id)
+    {
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            return false;
+        }
+
+        // Armazena quando o cron foi iniciado
+        $order->update_meta_data('_c6_pix_cron_started', time());
+        $order->save();
+
+        // Agenda a primeira verificação em 5 minutos
+        if (!wp_next_scheduled('lkn_check_c6_pix_payment_hook', array($order_id))) {
+            wp_schedule_event(time() + 300, 'lkn_five_minutes', 'lkn_check_c6_pix_payment_hook', array($order_id));
+        }
+
+        return true;
+    }
+
+    /**
+     * Para o cron job do C6 PIX
+     */
+    public static function unschedule_c6_pix_check($order_id)
+    {
+        wp_unschedule_event(wp_next_scheduled('lkn_check_c6_pix_payment_hook', array($order_id)), 'lkn_check_c6_pix_payment_hook', array($order_id));
+        
+        $order = wc_get_order($order_id);
+        if ($order) {
+            $order->delete_meta_data('_c6_pix_cron_started');
+            $order->save();
+        }
+    }
+
+    /**
+     * Callback do cron - verifica status do PIX
+     */
+    public static function check_c6_pix_payment_status($order_id)
+    {
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            self::unschedule_c6_pix_check($order_id);
+            return;
+        }
+
+        // Verifica se já passou 24h (86400 segundos)
+        $cron_started = $order->get_meta('_c6_pix_cron_started');
+        if ($cron_started && (time() - intval($cron_started)) > 86400) {
+            self::unschedule_c6_pix_check($order_id);
+            return;
+        }
+
+        // Se o pedido não está mais pendente, para o cron
+        if ($order->get_status() !== 'pending') {
+            self::unschedule_c6_pix_check($order_id);
+            return;
+        }
+
+        // Verifica o status usando a mesma lógica do REST API
+        $result = self::verify_c6_pix_status_internal($order_id);
+
+        // Se o status for concluída, para o cron
+        if (isset($result['status']) && $result['status'] === 'concluida') {
+            self::unschedule_c6_pix_check($order_id);
+        }
+    }
+
     private function check_cert_file($filepath) {
         return file_exists($filepath) && is_readable($filepath);
     }
@@ -87,9 +156,23 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return new WP_REST_Response(array('error' => 'Missing orderId'), 400);
         }
 
-        $order = wc_get_order($orderId);
+        $result = self::verify_c6_pix_status_internal($orderId);
+
+        if (isset($result['error'])) {
+            return new WP_REST_Response(array('error' => $result['error']), isset($result['code']) ? $result['code'] : 500);
+        }
+
+        return new WP_REST_Response($result, 200);
+    }
+
+    /**
+     * Função interna para verificar status do PIX (usada pelo REST API e pelo cron)
+     */
+    public static function verify_c6_pix_status_internal($order_id)
+    {
+        $order = wc_get_order($order_id);
         if (!$order) {
-            return new WP_REST_Response(array('error' => 'Order not found'), 404);
+            return array('error' => 'Order not found', 'code' => 404);
         }
 
         $expiration_timestamp = $order->get_meta('_c6_pix_expiration');
@@ -99,7 +182,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             $order->update_status('cancelled');
             $order->add_order_note(__('Order automatically cancelled due to PIX expiration.', 'gateway-de-pagamento-pix-para-woocommerce'));
             $order->save();
-            return new WP_REST_Response(array('status' => 'expired'), 200);
+            return array('status' => 'expired');
         }
 
         $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
@@ -114,18 +197,18 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $key_path = !empty($settings['certificate_key_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_key_path'] : '';
 
         if (empty($client_id) || empty($client_secret)) {
-            return new WP_REST_Response(array('error' => 'Client ID or Client Secret not configured.'), 500);
+            return array('error' => 'Client ID or Client Secret not configured.', 'code' => 500);
         }
         if (empty($crt_path) || !file_exists($crt_path)) {
-            return new WP_REST_Response(array('error' => 'Certificate .crt file not found: ' . $crt_path), 500);
+            return array('error' => 'Certificate .crt file not found: ' . $crt_path, 'code' => 500);
         }
         if (empty($key_path) || !file_exists($key_path)) {
-            return new WP_REST_Response(array('error' => 'Certificate .key file not found: ' . $key_path), 500);
+            return array('error' => 'Certificate .key file not found: ' . $key_path, 'code' => 500);
         }
 
         $pixTxID = $order->get_meta('_pix_txid');
         if (empty($pixTxID)) {
-            return new WP_REST_Response(array('status' => 'pending'), 200);
+            return array('status' => 'pending');
         }
 
         // Token logic (8 min)
@@ -138,7 +221,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             $auth_result = self::get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url);
 
             if (!empty($auth_result['error'])) {
-                return new WP_REST_Response(array('error' => $auth_result['error']), 500);
+                return array('error' => $auth_result['error'], 'code' => 500);
             }
 
             $access_token = $auth_result['access_token'];
@@ -185,25 +268,29 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         remove_all_actions('http_api_curl');
 
         if (is_wp_error($response)) {
-            return new WP_REST_Response(array('error' => 'Pix status error: ' . $response->get_error_message()), 500);
+            return array('error' => 'Pix status error: ' . $response->get_error_message(), 'code' => 500);
         }
 
         $pix_data = json_decode(wp_remote_retrieve_body($response), true);
         $status = !empty($pix_data['status']) ? strtolower($pix_data['status']) : 'pending';
 
         if ($status === 'concluida') {
-            $order->update_status('processing');
-            $order->add_order_note(
-                sprintf(
-                    // translators: %s is the payment value formatted by wc_price().
-                    __('Payment completed via PIX (C6 Bank). Value: %s', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    wc_price($order->get_total())
-                )
-            );
-            $order->save();
+            $current_status = $order->get_status();
+            
+            if ($current_status === 'pending') {
+                $order->update_status('processing');
+                $order->add_order_note(
+                    sprintf(
+                        // translators: %s is the payment value formatted by wc_price().
+                        __('Payment completed via PIX (C6 Bank). Value: %s', 'gateway-de-pagamento-pix-para-woocommerce'),
+                        wc_price($order->get_total())
+                    )
+                );
+                $order->save();
+            }
         }
 
-        return new WP_REST_Response(array('status' => $status), 200);
+        return array('status' => $status);
     }
 
     public static function create_pix_charge($access_token, $crt_path, $key_path, $base_url, $pix_key, $order, $extra_data = [])

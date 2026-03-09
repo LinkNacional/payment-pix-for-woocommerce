@@ -1,3 +1,6 @@
+# 1.5.0 - 09/03/2026
+* Novo sistema cron para o pagamento PIX C6.
+
 # 1.4.0 - 24/12/2025
 * Novo gateway de pagamento Cielo PIX.
 * Novo gateway de pagamento Rede PIX.

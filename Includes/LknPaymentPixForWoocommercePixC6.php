@@ -129,6 +129,9 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 $order->update_meta_data('_c6_pix_expiration', time() + $offset + $extra_data['expiration']);
                 $order->save();
 
+                // Inicia o cron de verificação de status do PIX C6
+                LknPaymentPixForWoocommercePixC6Endpoint::schedule_c6_pix_check($orderWCID);
+
                 // Atualiza datas para template
                 $created_date_order = date_i18n('d/m/Y H:i:s', time() + $offset);
                 $expirationPixDate = date_i18n('d/m/Y H:i:s', time() + $offset + $extra_data['expiration']);
@@ -482,6 +485,9 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             $order->update_meta_data('_generate_pix_after_expiration', isset($settings['generate_pix_after_expiration']) ? $settings['generate_pix_after_expiration'] : 'no');
             $order->update_meta_data('_pix_txid', $pixTxID);
             $order->save();
+
+            // Inicia o cron de verificação de status do PIX C6
+            LknPaymentPixForWoocommercePixC6Endpoint::schedule_c6_pix_check($orderId);
 
             return [
                 'result'   => 'success',

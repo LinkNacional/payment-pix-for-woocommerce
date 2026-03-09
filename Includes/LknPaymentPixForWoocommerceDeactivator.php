@@ -36,6 +36,7 @@ class LknPaymentPixForWoocommerceDeactivator
 	{
 		wp_unschedule_hook('lkn_schedule_check_rede_pix_payment_hook');
 		wp_unschedule_hook('lkn_schedule_check_cielo_pix_payment_hook');
+		wp_unschedule_hook('lkn_check_c6_pix_payment_hook');
 
 		wp_unschedule_hook('lkn_remove_custom_check_rede_pix_payment_job_hook');
 		wp_unschedule_hook('lkn_remove_custom_check_cielo_pix_payment_job_hook');
