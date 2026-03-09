@@ -1,3 +1,7 @@
+# 1.4.0 - 24/12/2025
+* Novo gateway de pagamento Cielo PIX.
+* Novo gateway de pagamento Rede PIX.
+
 # 1.3.0 - 17/11/2025
 * Nova template PIX para o PIX básico.
 * Nova template PIX para o PagHiper.

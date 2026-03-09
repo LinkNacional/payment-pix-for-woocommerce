@@ -5,6 +5,7 @@ namespace Lkn\PaymentPixForWoocommerce\Includes;
 use Lkn\PaymentPixForWoocommerce\Admin\LknPaymentPixForWoocommerceAdmin;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePix;
 use Lkn\PaymentPixForWoocommerce\PublicView\LknPaymentPixForWoocommercePublic;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommerceHelper;
 use WC_Order;
 
 /**
@@ -85,7 +86,6 @@ class LknPaymentPixForWoocommerce
         $this->load_dependencies();
         $this->set_locale();
         $this->loader->add_action('plugins_loaded', $this, 'define_hook');
-
     }
 
     public $LknPaymentPixForWoocommercePixClass;
@@ -153,7 +153,6 @@ class LknPaymentPixForWoocommerce
         $plugin_i18n = new LknPaymentPixForWoocommerceI18n();
 
         $this->loader->add_action('plugins_loaded', $plugin_i18n, 'load_plugin_textdomain');
-
     }
 
     /**
@@ -255,7 +254,7 @@ class LknPaymentPixForWoocommerce
         if (class_exists('\Automattic\WooCommerce\Utilities\FeaturesUtil')) {
             \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
                 'cart_checkout_blocks',
-                __FILE__,
+                PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME,
                 true
             );
         }
@@ -278,7 +277,7 @@ class LknPaymentPixForWoocommerce
         if (class_exists('\Automattic\WooCommerce\Utilities\FeaturesUtil')) {
             \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility(
                 'cart_checkout_blocks',
-                __FILE__,
+                PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME,
                 true
             );
         }
@@ -362,5 +361,4 @@ class LknPaymentPixForWoocommerce
     {
         return $this->version;
     }
-
 }

@@ -95,8 +95,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 $extra_data = [
                     'cpf_cnpj_type' => $cpfCnpjType,
                     'cpf_cnpj_value' => $cpfCnpjValue,
-                    'expiration' => isset($settings['pix_expiration_minutes']) 
-                        ? intval($settings['pix_expiration_minutes']) * 60 
+                    'expiration' => isset($settings['pix_expiration_minutes'])
+                        ? intval($settings['pix_expiration_minutes']) * 60
                         : 1440 * 60
                 ];
 
@@ -145,7 +145,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     'pixCodeEmv'       => $order->get_meta('_pix_qrcode_emv'),
                     'currencyTxt'      => wc_price($order->get_total()),
                     'dueDateMsg'       => $created_date_order,
-                    'expirationPixDate'=> $expirationPixDate,
+                    'expirationPixDate' => $expirationPixDate,
                     'donationId'       => $order->get_id()
                 ),
                 'woocommerce/payment/',
@@ -325,7 +325,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             'debug' => array(
                 'title' => esc_attr__('Debug', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'type' => 'checkbox',
-                'label' => esc_attr__('Enable debug logs.', 'gateway-de-pagamento-pix-para-woocommerce') . ' ' . wp_kses_post('<a href="' . esc_url(admin_url('admin.php?page=wc-status&tab=logs')) . '" target="_blank">'. __('See logs', 'gateway-de-pagamento-pix-para-woocommerce') .'</a>'),
+                'label' => esc_attr__('Enable debug logs.', 'gateway-de-pagamento-pix-para-woocommerce') . ' ' . wp_kses_post('<a href="' . esc_url(admin_url('admin.php?page=wc-status&tab=logs')) . '" target="_blank">' . __('See logs', 'gateway-de-pagamento-pix-para-woocommerce') . '</a>'),
                 'description' => esc_attr__('Enable this option to log Pix payment events for troubleshooting.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'default' =>  'no',
                 'block_title' => esc_attr__('Debug Mode', 'gateway-de-pagamento-pix-para-woocommerce'),
@@ -358,12 +358,12 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
         );
-         wp_enqueue_script(
+        wp_enqueue_script(
             'lkn-pix-for-woocommerce-c6-shortcode',
             PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixC6Shortcode.js',
-            array('jquery'), 
+            array('jquery'),
             PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
-            true 
+            true
         );
         wp_enqueue_style('lknPaymentPixForWoocommercePixC6Css', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixC6.css', array(), '1.0.0', 'all');
         wp_enqueue_style('lknPaymentPixForWoocommercePixC6CssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
@@ -431,8 +431,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             $extra_data = [
                 'cpf_cnpj_type' => $cpfCnpjData['type'],
                 'cpf_cnpj_value' => $cpfCnpjData['value'],
-                'expiration'      => isset($settings['pix_expiration_minutes']) 
-                    ? intval($settings['pix_expiration_minutes']) * 60 
+                'expiration'      => isset($settings['pix_expiration_minutes'])
+                    ? intval($settings['pix_expiration_minutes']) * 60
                     : 1440 * 60
             ];
 
@@ -493,7 +493,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'result'   => 'success',
                 'redirect' => $this->get_return_url($order)
             ];
-
         } catch (Exception $e) {
             $this->add_error($e->getMessage());
             return [
@@ -503,7 +502,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         }
     }
 
-    private function mask_sensitive_data($data) {
+    private function mask_sensitive_data($data)
+    {
         // Mascara CPF/CNPJ
         if (isset($data['devedor'])) {
             if (isset($data['devedor']['cpf'])) {
@@ -671,13 +671,14 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'shareTitle'        => __('Share PIX code', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'shareError'        => __('Your browser does not support sharing.', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'expiredPayment'    => $expiredPaymentMsg,
-                'expiredPaymentDate'=> __('Pix expired at:', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'expiredPaymentDate' => __('Pix expired at:', 'gateway-de-pagamento-pix-para-woocommerce'),
                 'apiUrl'            => $api_url,
             )
         );
     }
 
-    public function admin_options() {
+    public function admin_options()
+    {
         $plugin_path = 'invoice-payment-for-woocommerce/wc-invoice-payment.php';
         $invoice_plugin_installed = file_exists(WP_PLUGIN_DIR . '/' . $plugin_path);
 
@@ -786,7 +787,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
     }
 
     // Função para limpar a pasta
-    private function lkn_clear_cert_folder($dir) {
+    private function lkn_clear_cert_folder($dir)
+    {
         global $wp_filesystem;
         if (empty($wp_filesystem)) {
             require_once(ABSPATH . '/wp-admin/includes/file.php');
@@ -819,7 +821,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
         // Sanitiza os parâmetros recebidos
         $client_id    = isset($_POST['client_id']) ? sanitize_text_field(wp_unslash($_POST['client_id'])) : '';
-        $client_secret= isset($_POST['client_secret']) ? sanitize_text_field(wp_unslash($_POST['client_secret'])) : '';
+        $client_secret = isset($_POST['client_secret']) ? sanitize_text_field(wp_unslash($_POST['client_secret'])) : '';
         $pix_key      = isset($_POST['pix_key']) ? sanitize_text_field(wp_unslash($_POST['pix_key'])) : '';
         $environment  = isset($_POST['environment']) ? sanitize_text_field(wp_unslash($_POST['environment'])) : 'sandbox';
 
