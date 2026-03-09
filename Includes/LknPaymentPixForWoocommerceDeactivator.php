@@ -30,7 +30,11 @@ class LknPaymentPixForWoocommerceDeactivator {
 	 *
 	 * @since    1.0.0
 	 */
-	public static function deactivate() {
+	public static function deactivate()
+	{
+		wp_unschedule_hook('lkn_schedule_check_rede_pix_payment_hook');
+		wp_unschedule_hook('lkn_schedule_check_cielo_pix_payment_hook');
+		wp_unschedule_hook('lkn_check_c6_pix_payment_hook');
 
 	}
 

@@ -74,8 +74,9 @@ class LknPaymentPixForWoocommercePublic {
 		 * class.
 		 */
 
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/payment-pix-for-woocommerce-public.css', array(), $this->version, 'all' );
-
+		if(is_checkout()) {
+			wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/payment-pix-for-woocommerce-public.css', array(), $this->version, 'all' );
+		}
 	}
 
 	/**

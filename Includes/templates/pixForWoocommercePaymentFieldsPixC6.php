@@ -17,7 +17,7 @@ if (! defined('ABSPATH')) {
                 class="required"
             >*</span>
             <div
-                class="icon-maxipago-input"
+                class="icon-c6-input"
                 id="lknPaymentPixForWoocommerceC6InputIcon"
             >
                 <!-- Você pode manter o mesmo SVG ou trocar por outro ícone se quiser -->

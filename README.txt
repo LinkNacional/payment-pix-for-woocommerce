@@ -48,6 +48,7 @@ Start selling with Pix today and boost your conversions in the Brazilian market!
 
 Please note that this plugin provides a direct integration for Pix Key, PagHiper, and C6 Bank. If you need to process Pix payments through other major Brazilian gateways, we recommend the following official plugins:
 
+* **Payment Method Discounts:** To configure discounts based on payment methods, we recommend using the [Link Invoice for WooCommerce](https://br.wordpress.org/plugins/invoice-payment-for-woocommerce/) plugin.
 * **Cielo:** To accept Pix payments through the Cielo gateway, we recommend using the [Cielo para WooCommerce](https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/) plugin.
 * **eRede (Itaú):** For processing Pix payments with the eRede (Itaú) gateway, we recommend the [Rede para WooCommerce](https://wordpress.org/plugins/woo-rede/) plugin.
 
