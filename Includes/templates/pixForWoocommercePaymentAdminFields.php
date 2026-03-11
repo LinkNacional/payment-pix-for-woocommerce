@@ -1,4 +1,6 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 if (!isset($form_fields) || !is_array($form_fields)) return;
 
 // Agrupa campos por títulos (type 'title')
@@ -243,7 +245,7 @@ foreach ($form_fields as $key => $field) {
                                                 ?>
                                                 <div class="admin-gateway-file-current">
                                                     <span>
-                                                        <?php esc_html_e('Last file uploaded:', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+                                                        <?php esc_html_e('Last file uploaded:', 'lkn-payment-pix-for-woocommerce'); ?>
                                                         <strong><?php echo esc_html($file_name); ?></strong>
                                                     </span>
                                                 </div>
@@ -435,7 +437,7 @@ foreach ($form_fields as $key => $field) {
                                                         ?>
                                                         <div class="admin-gateway-file-current">
                                                             <span>
-                                                                <?php esc_html_e('Last file uploaded:', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+                                                                <?php esc_html_e('Last file uploaded:', 'lkn-payment-pix-for-woocommerce'); ?>
                                                                 <strong><?php echo esc_html($file_name); ?></strong>
                                                             </span>
                                                         </div>
@@ -458,7 +460,7 @@ foreach ($form_fields as $key => $field) {
                 <?php endforeach; ?>
                 <div class="admin-gateway-submit-wrapper">
                     <button type="submit" class="button button-primary">
-                        <?php esc_html_e('Save changes', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+                        <?php esc_html_e('Save changes', 'lkn-payment-pix-for-woocommerce'); ?>
                     </button>
                 </div>
             </form>

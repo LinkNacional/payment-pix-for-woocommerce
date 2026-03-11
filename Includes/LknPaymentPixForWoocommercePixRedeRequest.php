@@ -168,7 +168,7 @@ final class LknPaymentPixForWoocommercePixRedeRequest
         }
     }
 
-    private function payment_request($tid)
+    public function payment_request($tid)
     {
         $access_token = LknPaymentPixForWoocommercePixRedeHelper::get_rede_oauth_token_pix();
         if ($access_token === null) {

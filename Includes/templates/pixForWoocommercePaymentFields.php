@@ -6,6 +6,6 @@ if (! defined('ABSPATH')) {
 ?>
 
 <div class="lknPaymentPixForWoocommercePaymentFields">
-    <p><?php esc_html_e('Pay for your purchase with pix using Pix QR Code', 'gateway-de-pagamento-pix-para-woocommerce'); ?>
+    <p><?php esc_html_e('Pay for your purchase with pix using Pix QR Code', 'lkn-payment-pix-for-woocommerce'); ?>
     </p>
 </div>

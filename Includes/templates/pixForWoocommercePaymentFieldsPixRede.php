@@ -6,7 +6,7 @@ $lkn_rede_pix_for_woocommerce_option = get_option('woocommerce_lkn_rede_pix_for_
 
 ?>
 <div id="LknPaymentPixForWoocommerceRedePixFields">
-    <p><?php echo esc_html($lkn_rede_pix_for_woocommerce_option['description'] ?? __('Pague sua compra com Pix usando a Rede.', 'gateway-de-pagamento-pix-para-woocommerce')); ?>
+    <p><?php echo esc_html($lkn_rede_pix_for_woocommerce_option['description'] ?? __('Pague sua compra com Pix usando a Rede.', 'lkn-payment-pix-for-woocommerce')); ?>
     </p>
     <svg
         id="payment-logo-rede"

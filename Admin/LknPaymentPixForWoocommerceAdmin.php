@@ -158,16 +158,4 @@ class LknPaymentPixForWoocommerceAdmin {
 			);
 		}
 	}
-
-	public function generate_nonce()
-	{
-		if (empty($_REQUEST['action_name'])) {
-			wp_send_json_error(['message' => 'Missing action_name parameter.'], 400);
-		}
-
-		$action = sanitize_text_field(wp_unslash($_REQUEST['action_name']));
-		$nonce = wp_create_nonce($action);
-
-		wp_send_json_success(['nonce' => $nonce, 'action' => $action]);
-	}
 }

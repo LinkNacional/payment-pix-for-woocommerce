@@ -1,3 +1,8 @@
+# 1.6.0 - 11/03/2026
+* Ajuste no sistema de upload de certificado do C6.
+* Ajuste nas templates do C6, Rede, Cielo e PagHiper.
+* Ajuste de segurança nas rotas de requisição.
+
 # 1.5.0 - 09/03/2026
 * Novo sistema cron para o pagamento PIX C6.
 

@@ -16,28 +16,29 @@ jQuery(document).ready(function ($) {
         }
         $resultDiv.html('<span>Testing integration...</span>');
 
-        // Primeiro, obtém o nonce via AJAX
-        $.post(ajaxurl, {
-            action: 'lkn_pix_for_woocommerce_generate_nonce',
-            action_name: 'pixforwoo_test_c6_pix_charge'
-        }, function (nonceResponse) {
-            if (!nonceResponse.success || !nonceResponse.data.nonce) {
-                $resultDiv.html('<span class="pix-test-integration-error">Failed to get nonce.</span>');
-                return;
-            }
+        // SECURITY: Use pre-generated secure nonce instead of AJAX call
+        var nonce = null;
+        if (typeof pixC6AdminNonces !== 'undefined' && pixC6AdminNonces.test_integration) {
+            nonce = pixC6AdminNonces.test_integration;
+        }
+        
+        if (!nonce) {
+            $resultDiv.html('<span class="pix-test-integration-error">Security error: nonce not found.</span>');
+            return;
+        }
 
-            // Faz a requisição AJAX principal com o nonce
-            $.post(ajaxurl, {
-                action: 'pixforwoo_test_c6_pix_charge',
-                client_id: client_id,
-                client_secret: client_secret,
-                pix_key: pix_key,
-                environment: environment,
-                pixforwoo_nonce: nonceResponse.data.nonce
-            }, function (response) {
-                $resultDiv.empty();
-                if (response.success && response.data.status === 'success') {
-                    var img = $('<img />', {
+        // Faz a requisição AJAX principal com o nonce seguro
+        $.post(ajaxurl, {
+            action: 'pixforwoo_test_c6_pix_charge',
+            client_id: client_id,
+            client_secret: client_secret,
+            pix_key: pix_key,
+            environment: environment,
+            pixforwoo_nonce: nonce
+        }, function (response) {
+            $resultDiv.empty();
+            if (response.success && response.data.status === 'success') {
+                var img = $('<img />', {
                         src: response.data.qrcode_url,
                         alt: 'Pix QRCode',
                         class: 'pix-test-integration-qrcode'
@@ -51,8 +52,5 @@ jQuery(document).ready(function ($) {
             }).fail(function () {
                 $resultDiv.html('<span class="pix-test-integration-error">AJAX request failed.</span>');
             });
-        }).fail(function () {
-            $resultDiv.html('<span class="pix-test-integration-error">Failed to get nonce.</span>');
-        });
     });
 });

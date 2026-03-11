@@ -2,9 +2,9 @@
 Contributors: linknacional
 Tags: woocommerce, pagamento, pix, c6, brasil
 Requires at least: 5.0
-Tested up to: 6.8
-Stable tag: 1.5.0
-Requires PHP: 7.4
+Tested up to: 6.9
+Stable tag: 1.6.0
+Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://paraquemdoar.org/doar/
@@ -187,6 +187,11 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.6.0 - 2026/03/11
+* Adjustment to the C6 certificate upload system.
+* Template adjustments for C6, Rede, Cielo, and PagHiper.
+* Security improvements to request routes.
+
 # 1.5.0 - 2026/03/09
 * New cron system for C6 PIX payment.
 

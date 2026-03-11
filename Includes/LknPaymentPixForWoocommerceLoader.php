@@ -1,6 +1,8 @@
 <?php
 namespace Lkn\PaymentPixForWoocommerce\Includes;
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 /**
  * Register all actions and filters for the plugin
  *

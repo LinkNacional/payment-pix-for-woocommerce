@@ -155,14 +155,14 @@
         findElements() {
             this.elements = {
                 block: document.getElementById('pixforwoo-paghiper-block'),
-                timer: $('#pixforwoo-qrcode-timer'),
-                checkButton: $('.pixforwoo-qrcode-payment-check-btn'),
-                checkText: $('.pixforwoo-qrcode-check-text'),
-                copyButton: $('.pixforwoo-qrcode-copy-btn'),
-                copyInput: $('.pixforwoo-qrcode-copy-input'),
-                orderId: $('#pixforwoo-qrcode-donation-id'),
-                qrImage: $('.pixforwoo-qrcode-img'),
-                copyContainer: $('.pixforwoo-qrcode-copy-container')
+                timer: $('#pixforwoo-paghiper-qrcode-timer'),
+                checkButton: $('.pixforwoo-paghiper-qrcode-payment-check-btn'),
+                checkText: $('.pixforwoo-paghiper-qrcode-check-text'),
+                copyButton: $('.pixforwoo-paghiper-qrcode-copy-btn'),
+                copyInput: $('.pixforwoo-paghiper-qrcode-copy-input'),
+                orderId: $('#pixforwoo-paghiper-qrcode-donation-id'),
+                qrImage: $('.pixforwoo-paghiper-qrcode-img'),
+                copyContainer: $('.pixforwoo-paghiper-qrcode-copy-container')
             };
 
             return this.elements.block !== null;
@@ -236,7 +236,7 @@
         }
 
         handlePaymentExpired() {
-            const expirationDate = $('#pixforwoo-qrcode-expiration-date').val();
+            const expirationDate = $('#pixforwoo-paghiper-qrcode-expiration-date').val();
             
             this.elements.checkButton.text(phpVariables.expiredPaymentDate + ' ' + expirationDate)
                 .prop('disabled', true)

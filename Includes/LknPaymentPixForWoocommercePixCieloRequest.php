@@ -43,7 +43,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         if (!isset($options['merchant_id']) || !isset($options['merchant_key']) || empty(trim($options['merchant_id'])) || empty(trim($options['merchant_key']))) {
             return array(
                 'success' => false,
-                'response' => __('MerchantId or MerchantKey not set.', 'gateway-de-pagamento-pix-para-woocommerce')
+                'response' => __('MerchantId or MerchantKey not set.', 'lkn-payment-pix-for-woocommerce')
             );
         }
 
@@ -235,7 +235,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         }
     }
 
-    private function payment_request($paymentId)
+    public function payment_request($paymentId)
     {
         $options = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
         $env = isset($options['env']) ? $options['env'] : 'production';
