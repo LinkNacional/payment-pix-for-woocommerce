@@ -363,17 +363,17 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
             $api_url = get_rest_url(null, 'pixforwoo/verify_cielo_pix_status');
             
             wp_localize_script('lkn-pix-for-woocommerce-cielo-script', 'phpVarsPixCielo', array(
-                'nextVerify'        => __('Next verification in (Number of attempts:', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'successPayment'    => __('Payment confirmed!', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'pixButton'         => __('I have already paid the PIX', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'copy'              => __('COPY', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'copied'            => __('COPIED!', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'shareTitle'        => __('Share PIX code', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'shareError'        => __('Your browser does not support sharing.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'expiredPayment'    => __('PIX expired, please generate a new order.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'expiredPaymentDate' => __('Pix expired at:', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'nextVerify'        => __('Next verification in (Number of attempts:', 'lkn-payment-pix-for-woocommerce'),
+                'successPayment'    => __('Payment confirmed!', 'lkn-payment-pix-for-woocommerce'),
+                'pixButton'         => __('I have already paid the PIX', 'lkn-payment-pix-for-woocommerce'),
+                'copy'              => __('COPY', 'lkn-payment-pix-for-woocommerce'),
+                'copied'            => __('COPIED!', 'lkn-payment-pix-for-woocommerce'),
+                'shareTitle'        => __('Share PIX code', 'lkn-payment-pix-for-woocommerce'),
+                'shareError'        => __('Your browser does not support sharing.', 'lkn-payment-pix-for-woocommerce'),
+                'expiredPayment'    => __('PIX expired, please generate a new order.', 'lkn-payment-pix-for-woocommerce'),
+                'expiredPaymentDate' => __('Pix expired at:', 'lkn-payment-pix-for-woocommerce'),
                 'apiUrl'            => $api_url,
-                'copiedText'        => __('Copied!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'copiedText'        => __('Copied!', 'lkn-payment-pix-for-woocommerce'),
                 'currentTheme'      => wp_get_theme()->get('Name') ?? ''
             ));
         }
