@@ -2,7 +2,7 @@
 Contributors: linknacional
 Tags: woocommerce, pagamento, pix, c6, brasil
 Requires at least: 5.0
-Tested up to: 6.8
+Tested up to: 6.9
 Stable tag: 1.5.0
 Requires PHP: 7.4
 License: GPLv2 or later

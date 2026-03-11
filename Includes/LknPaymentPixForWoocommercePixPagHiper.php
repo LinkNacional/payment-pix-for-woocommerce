@@ -18,8 +18,8 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
         $this->id = 'lkn_pix_for_woocommerce_paghiper';
         $this->title = 'Pix PagHiper';
         $this->has_fields = true;
-        $this->method_title       = esc_attr__('Pay with the Pix PagHiper', 'gateway-de-pagamento-pix-para-woocommerce');
-        $this->method_description = esc_attr__('Enable automatic payment confirmation through a PagHiper account', 'gateway-de-pagamento-pix-para-woocommerce');
+        $this->method_title       = esc_attr__('Pay with the Pix PagHiper', 'lkn-payment-pix-for-woocommerce');
+        $this->method_description = esc_attr__('Enable automatic payment confirmation through a PagHiper account', 'lkn-payment-pix-for-woocommerce');
 
 
         // Define os campos de configuração do método de pagamento
@@ -53,7 +53,8 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                     'pix_code_emv' => $order->get_meta('_pix_qrcode_emv'),
                     'currency_txt' => wc_price($order->get_total()),
                     'due_date_msg' => $order->get_meta('_pix_expiration_date') ? 
-                        sprintf(__('Valid until: %s', 'gateway-de-pagamento-pix-para-woocommerce'), 
+                        // translators: %s is the formatted expiration date and time
+                        sprintf(__('Valid until: %s', 'lkn-payment-pix-for-woocommerce'), 
                                 date_i18n(get_option('date_format') . ' ' . get_option('time_format'), 
                                          strtotime($order->get_meta('_pix_expiration_date')))) : '',
                     'donation_id' => $order->get_id(),
@@ -66,13 +67,13 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
 
             wp_enqueue_script('lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixPagHiper.js', array(), '1.0.0', 'all');
             wp_localize_script('lkn-woo-payment-pix-js', 'phpVariables', array(
-                'copiedText' => __('Copied!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'copiedText' => __('Copied!', 'lkn-payment-pix-for-woocommerce'),
                 'apiUrl' => home_url('/wp-json/pixPagHiper/checkStatus'),
-                'nextVerify' => __('Next verification in (Number of attempts:', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'successPayment' => __('Payment successful!', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'expiredPayment' => __('Payment expired', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'expiredPaymentDate' => __('Expired on:', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'pixButton' => __('I have already paid the PIX', 'gateway-de-pagamento-pix-para-woocommerce')
+                'nextVerify' => __('Next verification in (Number of attempts:', 'lkn-payment-pix-for-woocommerce'),
+                'successPayment' => __('Payment successful!', 'lkn-payment-pix-for-woocommerce'),
+                'expiredPayment' => __('Payment expired', 'lkn-payment-pix-for-woocommerce'),
+                'expiredPaymentDate' => __('Expired on:', 'lkn-payment-pix-for-woocommerce'),
+                'pixButton' => __('I have already paid the PIX', 'lkn-payment-pix-for-woocommerce')
             ));
 
             wp_enqueue_script('lkn-woo-payment-pix-share-modal-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixShareModal.js', array(), '1.0.0', 'all');
@@ -87,46 +88,46 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
     {
         $this->form_fields = array(
             'enabled'       => array(
-                'title'   => esc_attr__('Enable/Disable', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'   => esc_attr__('Enable/Disable', 'lkn-payment-pix-for-woocommerce'),
                 'type'    => 'checkbox',
-                'label'   => __('Enables payment with Pix', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'label'   => __('Enables payment with Pix', 'lkn-payment-pix-for-woocommerce'),
                 'default' => 'no'
             ),
             'title'         => array(
-                'title'       => esc_attr__('Title', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => esc_attr__('Title', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'text',
-                'description' => __('This field controls the title which the user sees during checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'default'     => __('Pay with the Pix PagHiper', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => __('This field controls the title which the user sees during checkout.', 'lkn-payment-pix-for-woocommerce'),
+                'default'     => __('Pay with the Pix PagHiper', 'lkn-payment-pix-for-woocommerce'),
                 'desc_tip'    => true,
             ),
             'title_general' => array(
-                'title' => esc_attr__('General settings', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('General settings', 'lkn-payment-pix-for-woocommerce'),
                 'type'  => 'title',
             ),
             'api_key' => array(
-                'title' => esc_attr__('PagHiper API Key', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('PagHiper API Key', 'lkn-payment-pix-for-woocommerce'),
                 'type' => 'password',
                 'custom_attributes' => array(
                     'required' => 'required'
                 ),
-                'description' => esc_attr__('Enter your PagHiper API key.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Enter your PagHiper API key.', 'lkn-payment-pix-for-woocommerce'),
                 'desc_tip' => true,
                 'default' => '',
             ),
             'api_token' => array(
-                'title' => esc_attr__('PagHiper API Token', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('PagHiper API Token', 'lkn-payment-pix-for-woocommerce'),
                 'type' => 'password',
                 'custom_attributes' => array(
                     'required' => 'required'
                 ),
-                'description' => esc_attr__('Enter your PagHiper API token.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Enter your PagHiper API token.', 'lkn-payment-pix-for-woocommerce'),
                 'desc_tip' => true,
                 'default' => '',
             ),
             'pix_key_type' => array(
-                'title'       => esc_attr__('Pix validity in days', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => esc_attr__('Pix validity in days', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'number',
-                'description' => esc_attr__('Enter the validity of the pix in days. By default, the validity lasts until the end of the day.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Enter the validity of the pix in days. By default, the validity lasts until the end of the day.', 'lkn-payment-pix-for-woocommerce'),
                 'default'        => 0,
                 'desc_tip'    => true,
                 'custom_attributes' => array(
@@ -135,9 +136,9 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 ),
             ),
             'pix_min_value' => array(
-                'title'       => esc_attr__('Minimum value to generate Pix', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => esc_attr__('Minimum value to generate Pix', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'number',
-                'description' => esc_attr__('Enter the minimum purchase value to generate the pix', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Enter the minimum purchase value to generate the pix', 'lkn-payment-pix-for-woocommerce'),
                 'default'        => 3,
                 'desc_tip'    => true,
                 'custom_attributes' => array(
@@ -148,17 +149,17 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 ),
             ),
             'hidde_paid_pix' => array(
-                'title' => esc_attr__('Hide Pix after payment', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'label' => esc_attr__('Hide Pix QRCode for logged in customers with processing or completed order', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('Hide Pix after payment', 'lkn-payment-pix-for-woocommerce'),
+                'label' => esc_attr__('Hide Pix QRCode for logged in customers with processing or completed order', 'lkn-payment-pix-for-woocommerce'),
                 'type' => 'checkbox',
                 'desc_tip'    => true,
-                'description' => esc_attr__('Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'description' => esc_attr__('Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'lkn-payment-pix-for-woocommerce'),
                 'default' =>  'no',
             ),
             'debug' => array(
-                'title' => esc_attr__('Debug', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('Debug', 'lkn-payment-pix-for-woocommerce'),
                 'type' => 'checkbox',
-                'label' => esc_attr__('Enable debug logs.', 'gateway-de-pagamento-pix-para-woocommerce') . ' ' . wp_kses_post('<a href="' . esc_url(admin_url('admin.php?page=wc-status&tab=logs')) . '" target="_blank">'. __('See logs', 'gateway-de-pagamento-pix-para-woocommerce') .'</a>'),
+                'label' => esc_attr__('Enable debug logs.', 'lkn-payment-pix-for-woocommerce') . ' ' . wp_kses_post('<a href="' . esc_url(admin_url('admin.php?page=wc-status&tab=logs')) . '" target="_blank">'. __('See logs', 'lkn-payment-pix-for-woocommerce') .'</a>'),
                 'default' =>  'no',
             )
 
@@ -204,10 +205,10 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 $cpf = isset($_POST['pix_for_woocommerce_cpf']) ? sanitize_text_field(wp_unslash($_POST['pix_for_woocommerce_cpf'])) : '';
 
                 if ($cpf === '' || !$this->validateCpfCnpj($cpf)) {
-                    throw new Exception(__('Please enter a valid CPF or CNPJ.', 'gateway-de-pagamento-pix-para-woocommerce'));
+                    throw new Exception(__('Please enter a valid CPF or CNPJ.', 'lkn-payment-pix-for-woocommerce'));
                 }
                 if ($this->get_option('api_key') == '') {
-                    throw new Exception(__('API key is not configured. Please set the api key in the plugin settings.', 'gateway-de-pagamento-pix-para-woocommerce'));
+                    throw new Exception(__('API key is not configured. Please set the api key in the plugin settings.', 'lkn-payment-pix-for-woocommerce'));
                 }
                 
                 // Calcular data de expiração
@@ -408,7 +409,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
         wp_enqueue_script('LknPaymentPixForWoocommerceFixInfiniteLoading-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceFixInfiniteLoading.js', array(), '1.0.0', true);
         wp_enqueue_script('LknPaymentPixForWoocommercePixPagHiper-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixPagHiper.js', array(), '1.0.0', true);
         wp_localize_script('LknPaymentPixForWoocommercePixPagHiper', 'phpVariables', array(
-            'copiedText' => __('Copied!', 'gateway-de-pagamento-pix-para-woocommerce'),
+            'copiedText' => __('Copied!', 'lkn-payment-pix-for-woocommerce'),
         ));
     }
 }

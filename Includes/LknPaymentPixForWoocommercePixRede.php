@@ -2,6 +2,8 @@
 
 namespace Lkn\PaymentPixForWoocommerce\Includes;
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use Exception;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixRedeRequest;
 use WC_Logger;
@@ -20,8 +22,8 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
         $this->id = 'lkn_rede_pix_for_woocommerce';
         $this->title = 'Rede Pix';
         $this->has_fields = true;
-        $this->method_title       = esc_attr__('Pay with Rede Pix', 'gateway-de-pagamento-pix-para-woocommerce');
-        $this->method_description = esc_attr__('Enables and configures payments with  Rede Pix', 'gateway-de-pagamento-pix-para-woocommerce');
+        $this->method_title       = esc_attr__('Pay with Rede Pix', 'lkn-payment-pix-for-woocommerce');
+        $this->method_description = esc_attr__('Enables and configures payments with  Rede Pix', 'lkn-payment-pix-for-woocommerce');
 
         self::$request = new LknPaymentPixForWoocommercePixRedeRequest();
 
@@ -42,6 +44,16 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
     {
         $plugin_path = 'invoice-payment-for-woocommerce/wc-invoice-payment.php';
         $invoice_plugin_installed = file_exists(WP_PLUGIN_DIR . '/' . $plugin_path);
+
+        // SECURITY: Generate nonces securely for admin scripts  
+        wp_localize_script(
+            'payment-pix-for-woo-admin-gateway-save-fields',
+            'pixRedeAdminNonces',
+            array(
+                'save_settings' => wp_create_nonce('lkn_pix_for_woocommerce_rede_pix_settings_nonce'),
+                'ajax_url' => admin_url('admin-ajax.php')
+            )
+        );
 
         wc_get_template(
             'pixForWoocommercePaymentAdminFields.php', // nome do template
@@ -76,79 +88,79 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
     {
         $this->form_fields = array(
             'general' => array(
-                'title' => esc_attr__('General', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('General', 'lkn-payment-pix-for-woocommerce'),
                 'type' => 'title',
             ),
             'enabled' => array(
-                'title'   => esc_attr__('Enable/Disable', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => __('Ative esta opção para permitir que os clientes paguem com Pix.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Ativar pagamento com Rede Pix', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Ative ou desative o Pix na sua loja. Para mais opções, use o <a target="_blank" href="https://br.wordpress.org/plugins/woo-rede/">Plugin Rede</a>', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'   => esc_attr__('Enable/Disable', 'lkn-payment-pix-for-woocommerce'),
+                'description' => __('Ative esta opção para permitir que os clientes paguem com Pix.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Ativar pagamento com Rede Pix', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Ative ou desative o Pix na sua loja. Para mais opções, use o <a target="_blank" href="https://br.wordpress.org/plugins/woo-rede/">Plugin Rede</a>', 'lkn-payment-pix-for-woocommerce'),
                 'type'        =>   'checkbox',
-                'label'       => __('Permite pagamento com Pix', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Ative ou desative o pagamento via Pix na sua loja.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'label'       => __('Permite pagamento com Pix', 'lkn-payment-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Ative ou desative o pagamento via Pix na sua loja.', 'lkn-payment-pix-for-woocommerce'),
                 'default'     => 'no',
-                'desc_tip'    => __('Select this option to enable Pix payment method.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'desc_tip'    => __('Select this option to enable Pix payment method.', 'lkn-payment-pix-for-woocommerce'),
             ),
             'title' => array(
-                'title'       => __('Title', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => __('Este campo controla o título que o usuário vê durante o checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Título no Checkout', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Exibido aos clientes durante o checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => __('Title', 'lkn-payment-pix-for-woocommerce'),
+                'description' => __('Este campo controla o título que o usuário vê durante o checkout.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Título no Checkout', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Exibido aos clientes durante o checkout.', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'text',
-                'default'     => __('Pix Rede', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Defina o título para o pagamento com Pix no checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'default'     => __('Pix Rede', 'lkn-payment-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Defina o título para o pagamento com Pix no checkout.', 'lkn-payment-pix-for-woocommerce'),
             ),
             'description' => array(
-                'title'       => __('Descrição', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => __('Insira a descrição que será exibida ao usuário durante o checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Descrição no Checkout', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Exibido aos clientes durante o checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => __('Descrição', 'lkn-payment-pix-for-woocommerce'),
+                'description' => __('Insira a descrição que será exibida ao usuário durante o checkout.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Descrição no Checkout', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Exibido aos clientes durante o checkout.', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'textarea',
-                'default'     => __('Pague sua compra com Pix usando a Rede.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Descrição exibida aos clientes durante o checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'default'     => __('Pague sua compra com Pix usando a Rede.', 'lkn-payment-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Descrição exibida aos clientes durante o checkout.', 'lkn-payment-pix-for-woocommerce'),
             ),
             'env' => array(
-                'title'       => __('Ambiente', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => __('Selecione o ambiente para a integração do Pix.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Ambiente', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Selecione entre o ambiente de teste ou de produção.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => __('Ambiente', 'lkn-payment-pix-for-woocommerce'),
+                'description' => __('Selecione o ambiente para a integração do Pix.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Ambiente', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Selecione entre o ambiente de teste ou de produção.', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'select',
                 'options'     => array(
-                    'test' => esc_attr__('Tests', 'gateway-de-pagamento-pix-para-woocommerce'),
-                    'production' => esc_attr__('Production', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    'test' => esc_attr__('Tests', 'lkn-payment-pix-for-woocommerce'),
+                    'production' => esc_attr__('Production', 'lkn-payment-pix-for-woocommerce'),
                 ),
                 'default'     => 'production',
-                'input_description' => esc_attr__('Selecione o ambiente para as requisições da API do Pix.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Selecione o ambiente para as requisições da API do Pix.', 'lkn-payment-pix-for-woocommerce'),
             ),
             'pv' => array(
-                'title'       => __('Credenciais', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => __('Insira suas credenciais.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Pv', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Insira seu Pv da Rede API.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => __('Credenciais', 'lkn-payment-pix-for-woocommerce'),
+                'description' => __('Insira suas credenciais.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Pv', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Insira seu Pv da Rede API.', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'password',
-                'input_description' => esc_attr__('Credencial da rede.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Credencial da rede.', 'lkn-payment-pix-for-woocommerce'),
                 'custom_attributes' => array(
                     'required' => 'required'
                 ),
             ),
             'token' => array(
-                'title'       => __('Credenciais', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => __('Insira suas credenciais.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Token', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Insira seu Token da Rede API.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => __('Credenciais', 'lkn-payment-pix-for-woocommerce'),
+                'description' => __('Insira suas credenciais.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Token', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Insira seu Token da Rede API.', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'password',
-                'input_description' => esc_attr__('Credencial da rede.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Credencial da rede.', 'lkn-payment-pix-for-woocommerce'),
                 'join' => 'pv',
                 'custom_attributes' => array(
                     'required' => 'required'
                 ),
             ),
             'payment_complete_status' => array(
-                'title'       => esc_attr__('Status do Pagamento Concluído', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => esc_attr__('Escolha o status que será atribuído automaticamente após a confirmação do pagamento.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Status do Pagamento Concluído', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Define automaticamente o status do pedido após pagamento.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => esc_attr__('Status do Pagamento Concluído', 'lkn-payment-pix-for-woocommerce'),
+                'description' => esc_attr__('Escolha o status que será atribuído automaticamente após a confirmação do pagamento.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Status do Pagamento Concluído', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Define automaticamente o status do pedido após pagamento.', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'select',
                 'options'     => array(
                     'processing' => _x('Processing', 'Order status', 'woocommerce'),
@@ -156,57 +168,57 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                     'completed'  => _x('Completed', 'Order status', 'woocommerce'),
                 ),
                 'default'     => 'processing',
-                'input_description' => esc_attr__('Define o status que o WooCommerce deve atribuir ao pedido após um pagamento bem-sucedido usando este gateway.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Define o status que o WooCommerce deve atribuir ao pedido após um pagamento bem-sucedido usando este gateway.', 'lkn-payment-pix-for-woocommerce'),
             ),
             'show_button' => array(
-                'title' => esc_attr__('Ativar botão do Pix no checkout', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => esc_attr__('Ative esta opção para exibir o botão de pagamento com Pix na página de checkout para os clientes.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Botão Gerar PIX', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Exibir botão de pagamento com Pix para os clientes.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('Ativar botão do Pix no checkout', 'lkn-payment-pix-for-woocommerce'),
+                'description' => esc_attr__('Ative esta opção para exibir o botão de pagamento com Pix na página de checkout para os clientes.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Botão Gerar PIX', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Exibir botão de pagamento com Pix para os clientes.', 'lkn-payment-pix-for-woocommerce'),
                 'type' => 'checkbox',
                 'default' => 'no',
-                'label' => __('Exibir botão de pagamento com Pix durante o checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Exibe o botão "Finalizar e Gerar PIX" no checkout.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'label' => __('Exibir botão de pagamento com Pix durante o checkout.', 'lkn-payment-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Exibe o botão "Finalizar e Gerar PIX" no checkout.', 'lkn-payment-pix-for-woocommerce'),
             ),
             'developer' => array(
-                'title' => esc_attr__('Developer', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title' => esc_attr__('Developer', 'lkn-payment-pix-for-woocommerce'),
                 'type' => 'title',
             ),
             'debug' => array(
-                'title'       => __('Depuração', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => esc_attr__('Ative esta opção para registrar eventos de pagamento Pix para solução de problemas.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Modo de Depuração', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Ativar logs de depuração para solução de problemas.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => __('Depuração', 'lkn-payment-pix-for-woocommerce'),
+                'description' => esc_attr__('Ative esta opção para registrar eventos de pagamento Pix para solução de problemas.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Modo de Depuração', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Ativar logs de depuração para solução de problemas.', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'checkbox',
                 'label'       => sprintf(
                     '%1$s. <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a>',
-                    __('Habilitar registros de depuração', 'gateway-de-pagamento-pix-para-woocommerce'),
+                    __('Habilitar registros de depuração', 'lkn-payment-pix-for-woocommerce'),
                     admin_url('admin.php?page=wc-status&tab=logs'),
-                    __('Ver logs', 'gateway-de-pagamento-pix-para-woocommerce')
+                    __('Ver logs', 'lkn-payment-pix-for-woocommerce')
                 ),
                 'default'     => 'no',
-                'input_description' => esc_attr__('Ativa o registro de logs para ajudar na solução de problemas.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Ativa o registro de logs para ajudar na solução de problemas.', 'lkn-payment-pix-for-woocommerce'),
             ),
             'show_order_logs' => array(
-                'title'       => __('Exibir Logs do Pedido', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => esc_attr__('Ative para ajudar no monitoramento e na resolução de problemas com transações.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Ativar Logs do pedido', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Exibe registros de log associados ao pedido para análise.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => __('Exibir Logs do Pedido', 'lkn-payment-pix-for-woocommerce'),
+                'description' => esc_attr__('Ative para ajudar no monitoramento e na resolução de problemas com transações.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Ativar Logs do pedido', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Exibe registros de log associados ao pedido para análise.', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'checkbox',
-                'label'       => __('Ativar a visualização de logs de transação na página do pedido.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'label'       => __('Ativar a visualização de logs de transação na página do pedido.', 'lkn-payment-pix-for-woocommerce'),
                 'default'     => 'no',
-                'input_description' => esc_attr__('Permite que o administrador visualize os logs de transação diretamente na página do pedido.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'input_description' => esc_attr__('Permite que o administrador visualize os logs de transação diretamente na página do pedido.', 'lkn-payment-pix-for-woocommerce'),
 
             ),
             'clear_order_records' => array(
-                'title'       => __('Limpar Logs do Pedido', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'description' => esc_attr__('Use com cautela, pois esta ação é irreversível.', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_title'       => __('Limpar Logs do Pedido', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'block_sub_title' => __('Ao clicar, vai limpar todos os logs de pedidos Rede Pix', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'title'       => __('Limpar Logs do Pedido', 'lkn-payment-pix-for-woocommerce'),
+                'description' => esc_attr__('Use com cautela, pois esta ação é irreversível.', 'lkn-payment-pix-for-woocommerce'),
+                'block_title'       => __('Limpar Logs do Pedido', 'lkn-payment-pix-for-woocommerce'),
+                'block_sub_title' => __('Ao clicar, vai limpar todos os logs de pedidos Rede Pix', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'button',
                 'id'          => 'validateLicense',
-                'label' => __('Limpar Logs do Pedido', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'input_description' => esc_attr__('Limpa todos os logs armazenados nas páginas de pedido para liberar espaço ou redefinir dados.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'label' => __('Limpar Logs do Pedido', 'lkn-payment-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Limpa todos os logs armazenados nas páginas de pedido para liberar espaço ou redefinir dados.', 'lkn-payment-pix-for-woocommerce'),
             )
         );
     }
@@ -233,7 +245,7 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
 
                 $pix = LknPaymentPixForWoocommercePixRedeRequest::getPixRede($order->get_total(), $this, $reference, $order);
                 if ("25" == $pix['returnCode'] || "89" == $pix['returnCode']) {
-                    throw new Exception(__('PV or Token is invalid!', 'gateway-de-pagamento-pix-para-woocommerce'));
+                    throw new Exception(__('PV or Token is invalid!', 'lkn-payment-pix-for-woocommerce'));
                 }
                 if ("00" != $pix['returnCode']) {
                     if ('yes' == $this->debug) {
@@ -243,7 +255,7 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                             ),
                         ));
                     }
-                    throw new Exception(__('An error occurred while processing the payment.', 'gateway-de-pagamento-pix-para-woocommerce'));
+                    throw new Exception(__('An error occurred while processing the payment.', 'lkn-payment-pix-for-woocommerce'));
                 }
 
                 $pixReference = $pix['reference'];
@@ -302,20 +314,39 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
             $paymentId = $order->get_meta('_lkn_rede_pix_integration_transaction_tid');
             $bas64Image = $order->get_meta('_lkn_rede_pix_integration_transaction_pix_qrcode_base64');
             $pixString = $order->get_meta('_lkn_rede_pix_integration_transaction_pix_code');
-            wc_get_template('pixForWoocommercePaymentQRCodePixCielo.php', array(
+            
+            // Usar o template correto da Rede
+            wc_get_template('pixForWoocommercePaymentQRCodePixRede.php', array(
                 'paymentId' => $paymentId,
                 'pixString' => $pixString,
                 'base64Image' => $bas64Image,
                 'currencyTxt' => wc_price($order->get_total()),
-                'donationId' => $order->get_id()
+                'donationId' => $order->get_id(),
+                'dueDateMsg' => '' // Pode adicionar data de criação se necessário
             ), 'woocommerce/pix/', plugin_dir_path(__FILE__) . 'templates/');
 
-            wp_enqueue_style('lkn-pix-for-woocommerce-cielo-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixCielo.css', array(), '1.0.0', 'all');
+            // Usar CSS específico da Rede
+            wp_enqueue_style('lkn-pix-for-woocommerce-rede-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixRede.css', array(), '1.0.0', 'all');
 
-            wp_enqueue_script('lkn-pix-for-woocommerce-cielo-script', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixCielo.js', array(), '1.0.0', false);
-            wp_localize_script('lkn-pix-for-woocommerce-cielo-script', 'phpVariables', array(
-                'copiedText' => __('Copied!', 'gateway-de-pagamento-pix-para-woocommerce'),
-                'currentTheme' => wp_get_theme()->get('Name') ?? ''
+            // Usar o JavaScript específico da Rede
+            wp_enqueue_script('lkn-pix-for-woocommerce-rede-script', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixRede.js', array('jquery'), '1.0.0', false);
+            
+            // Criar URL da API para verificação
+            $api_url = get_rest_url(null, 'pixforwoo/verify_rede_pix_status');
+            
+            wp_localize_script('lkn-pix-for-woocommerce-rede-script', 'phpVarsPixRede', array(
+                'nextVerify'        => __('Next verification in (Number of attempts:', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'successPayment'    => __('Payment confirmed!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'pixButton'         => __('I have already paid the PIX', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'copy'              => __('COPY', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'copied'            => __('COPIED!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'shareTitle'        => __('Share PIX code', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'shareError'        => __('Your browser does not support sharing.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'expiredPayment'    => __('PIX expired, please generate a new order.', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'expiredPaymentDate' => __('Pix expired at:', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'apiUrl'            => $api_url,
+                'copiedText'        => __('Copied!', 'gateway-de-pagamento-pix-para-woocommerce'),
+                'currentTheme'      => wp_get_theme()->get('Name') ?? ''
             ));
         }
     }
@@ -346,6 +377,8 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
     {
         check_ajax_referer('lkn_pix_for_woocommerce_rede_pix_settings_nonce');
 
+        // The $_POST['settings'] value is sanitized right after decoding below.
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         $settings = isset($_POST['settings']) ? json_decode(wp_unslash($_POST['settings']), true) : [];
 
         foreach ($settings as $key => $value) {

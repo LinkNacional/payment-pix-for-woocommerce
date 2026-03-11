@@ -51,7 +51,7 @@ final class LknPaymentPixForWoocommercePixPagHiperBlocks extends AbstractPayment
 
         return [
             'title' => $this->gateway->title,
-            'description' => __('Pay for your purchase with pix using Pix PagHiper', 'gateway-de-pagamento-pix-para-woocommerce'),
+            'description' => __('Pay for your purchase with pix using Pix PagHiper', 'lkn-payment-pix-for-woocommerce'),
         ];
     }
 

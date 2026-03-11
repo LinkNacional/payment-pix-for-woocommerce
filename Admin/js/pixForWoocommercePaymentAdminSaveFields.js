@@ -82,34 +82,33 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
     // Adiciona settings ao FormData como JSON
     formData.append('settings', JSON.stringify(settings));
 
-    // Primeiro, obtenha o nonce via AJAX
+    // SECURITY: Use pre-generated secure nonce based on gateway type
+    var nonce = null;
+    if (actionSuffix === 'c6' && typeof pixC6AdminNonces !== 'undefined' && pixC6AdminNonces.save_settings) {
+        nonce = pixC6AdminNonces.save_settings;
+    } else if (actionSuffix === 'rede_pix' && typeof pixRedeAdminNonces !== 'undefined' && pixRedeAdminNonces.save_settings) {
+        nonce = pixRedeAdminNonces.save_settings;
+    } else if (actionSuffix === 'cielo_pix' && typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.save_settings) {
+        nonce = pixCieloAdminNonces.save_settings;
+    }
+    
+    if (!nonce) {
+        alert('Erro de segurança: nonce não encontrado!');
+        return;
+    }
+
+    formData.append('_ajax_nonce', nonce);
+    formData.append('action', 'lkn_pix_for_woocommerce_' + actionSuffix + '_save_settings');
+
+    // Salva os dados e arquivos usando o nonce seguro
     jQuery.ajax({
         url: ajaxurl,
         type: 'POST',
-        data: {
-            action: 'lkn_pix_for_woocommerce_generate_nonce',
-            action_name: 'lkn_pix_for_woocommerce_' + actionSuffix + '_settings_nonce'
-        },
-        success: function (nonceResponse) {
-            if (!nonceResponse.success || !nonceResponse.data.nonce) {
-                alert('Erro ao obter nonce!');
-                return;
-            }
-
-            formData.append('_ajax_nonce', nonceResponse.data.nonce);
-            formData.append('action', 'lkn_pix_for_woocommerce_' + actionSuffix + '_save_settings');
-
-            // Agora salva os dados e arquivos usando o nonce recebido
-            jQuery.ajax({
-                url: ajaxurl,
-                type: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                success: function (response) {
-                    alert(response.data.message);
-                }
-            });
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (response) {
+            alert(response.data.message);
         }
     });
 });

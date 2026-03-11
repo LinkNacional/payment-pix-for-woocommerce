@@ -140,7 +140,7 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
                 
                 if ($status === 'paid' || $status === 'completed') {
                     // Atualizar status do pedido
-                    $order->update_status('processing', __('Payment confirmed via PagHiper API', 'gateway-de-pagamento-pix-para-woocommerce'));
+                    $order->update_status('processing', __('Payment confirmed via PagHiper API', 'lkn-payment-pix-for-woocommerce'));
                     $order->save();
                     return new WP_REST_Response(array('status' => 'completed'), 200);
                 } elseif ($status === 'canceled' || $status === 'expired') {

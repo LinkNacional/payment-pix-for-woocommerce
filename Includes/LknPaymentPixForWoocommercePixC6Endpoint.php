@@ -2,6 +2,8 @@
 
 namespace Lkn\PaymentPixForWoocommerce\Includes;
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use WC_Order;
 use WP_Error;
 use WC_Logger;
@@ -95,7 +97,23 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         return file_exists($filepath) && is_readable($filepath);
     }
 
-    public static function get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url) {
+    public static function get_c6_auth_token($client_id, $client_secret, $base_url) {
+        // SECURITY: Get certificates from encoded storage in database
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+        $crt_content = !empty($settings['certificate_crt_content']) ? $settings['certificate_crt_content'] : '';
+        $key_content = !empty($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
+        
+        if (empty($crt_content) || empty($key_content)) {
+            return array('error' => __('Certificates not configured in database.', 'lkn-payment-pix-for-woocommerce'));
+        }
+        
+        $crt_path = self::create_temp_certificate_file($crt_content, 'crt');
+        $key_path = self::create_temp_certificate_file($key_content, 'key');
+        
+        if (empty($crt_path) || empty($key_path)) {
+            return array('error' => __('Failed to create temporary certificate files.', 'lkn-payment-pix-for-woocommerce'));
+        }
+
         $auth_basic = base64_encode($client_id . ':' . $client_secret);
         $auth_url = $base_url . '/v1/auth/';
         $parsed_url = wp_parse_url($base_url);
@@ -135,12 +153,12 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         remove_all_actions('http_api_curl');
 
         if (is_wp_error($response)) {
-            return array('error' => __('Authentication error: ', 'gateway-de-pagamento-pix-para-woocommerce') . $response->get_error_message());
+            return array('error' => __('Authentication error: ', 'lkn-payment-pix-for-woocommerce') . $response->get_error_message());
         }
 
         $auth_data = json_decode(wp_remote_retrieve_body($response), true);
         if (empty($auth_data['access_token'])) {
-            return array('error' => __('No token received from C6 API.', 'gateway-de-pagamento-pix-para-woocommerce'));
+            return array('error' => __('No token received from C6 API.', 'lkn-payment-pix-for-woocommerce'));
         }
 
         return array(
@@ -180,7 +198,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $now = time() + $offset;
         if ( !empty($expiration_timestamp) && $now > intval($expiration_timestamp) ) {
             $order->update_status('cancelled');
-            $order->add_order_note(__('Order automatically cancelled due to PIX expiration.', 'gateway-de-pagamento-pix-para-woocommerce'));
+            $order->add_order_note(__('Order automatically cancelled due to PIX expiration.', 'lkn-payment-pix-for-woocommerce'));
             $order->save();
             return array('status' => 'expired');
         }
@@ -193,17 +211,22 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
         $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
-        $crt_path = !empty($settings['certificate_crt_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_crt_path'] : '';
-        $key_path = !empty($settings['certificate_key_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_key_path'] : '';
+        
+        // SECURITY: Get certificates from encoded storage in database
+        $crt_content = !empty($settings['certificate_crt_content']) ? $settings['certificate_crt_content'] : '';
+        $key_content = !empty($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
+        
+        $crt_path = !empty($crt_content) ? self::create_temp_certificate_file($crt_content, 'crt') : '';
+        $key_path = !empty($key_content) ? self::create_temp_certificate_file($key_content, 'key') : '';
 
         if (empty($client_id) || empty($client_secret)) {
             return array('error' => 'Client ID or Client Secret not configured.', 'code' => 500);
         }
-        if (empty($crt_path) || !file_exists($crt_path)) {
-            return array('error' => 'Certificate .crt file not found: ' . $crt_path, 'code' => 500);
+        if (empty($crt_content)) {
+            return array('error' => 'Certificate .crt not configured.', 'code' => 500);
         }
-        if (empty($key_path) || !file_exists($key_path)) {
-            return array('error' => 'Certificate .key file not found: ' . $key_path, 'code' => 500);
+        if (empty($key_content)) {
+            return array('error' => 'Certificate .key not configured.', 'code' => 500);
         }
 
         $pixTxID = $order->get_meta('_pix_txid');
@@ -218,7 +241,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $now = time() + $offset;
 
         if (empty($access_token) || empty($token_expiration) || ($now > $token_expiration)) {
-            $auth_result = self::get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url);
+            $auth_result = self::get_c6_auth_token($client_id, $client_secret, $base_url);
 
             if (!empty($auth_result['error'])) {
                 return array('error' => $auth_result['error'], 'code' => 500);
@@ -282,7 +305,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 $order->add_order_note(
                     sprintf(
                         // translators: %s is the payment value formatted by wc_price().
-                        __('Payment completed via PIX (C6 Bank). Value: %s', 'gateway-de-pagamento-pix-para-woocommerce'),
+                        __('Payment completed via PIX (C6 Bank). Value: %s', 'lkn-payment-pix-for-woocommerce'),
                         wc_price($order->get_total())
                     )
                 );
@@ -391,8 +414,14 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     public static function generate_c6_pix_qrcode_stub($client_id, $client_secret, $pix_key, $environment = 'sandbox')
     {
         $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
-        $crt_path = !empty($settings['certificate_crt_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_crt_path'] : '';
-        $key_path = !empty($settings['certificate_key_path']) ? PAYMENT_PIX_FOR_WOOCOMMERCE_DIR . $settings['certificate_key_path'] : '';
+        
+        // SECURITY: Get certificates from encoded storage in database
+        $crt_content = !empty($settings['certificate_crt_content']) ? $settings['certificate_crt_content'] : '';
+        $key_content = !empty($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
+        
+        $crt_path = !empty($crt_content) ? self::create_temp_certificate_file($crt_content, 'crt') : '';
+        $key_path = !empty($key_content) ? self::create_temp_certificate_file($key_content, 'key') : '';
+        
         $amount     = 10;
         $cpf_cnpj_type = 'cpf';
         $cpf_cnpj_value = '83845155060';
@@ -404,7 +433,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             : 'https://baas-api-sandbox.c6bank.info';
 
         // Autenticação
-        $auth_result = self::get_c6_auth_token($crt_path, $key_path, $client_id, $client_secret, $base_url);
+        $auth_result = self::get_c6_auth_token($client_id, $client_secret, $base_url);
         if (!empty($auth_result['error'])) {
             return [
                 'status' => 'error',
@@ -490,5 +519,48 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             'message' => 'PIX successfully created.',
             'qrcode_url' => $qrCodeUrl
         ];
+    }
+
+    /**
+     * SECURITY: Create temporary certificate file from encoded data (static method)
+     * Creates secure temporary files for API usage
+     */
+    private static function create_temp_certificate_file($encoded_content, $type) 
+    {
+        $decoded_content = base64_decode($encoded_content);
+        if ($decoded_content === false) {
+            return '';
+        }
+
+        // Create temporary file with secure permissions
+        $temp_file = wp_tempnam('c6_cert_' . $type . '_');
+        if (!$temp_file) {
+            return '';
+        }
+
+        // Write content to temp file
+        if (file_put_contents($temp_file, $decoded_content) === false) {
+            wp_delete_file($temp_file);
+            return '';
+        }
+
+        // Set secure permissions using WP_Filesystem
+        global $wp_filesystem;
+        if (empty($wp_filesystem)) {
+            require_once ABSPATH . '/wp-admin/includes/file.php';
+            WP_Filesystem();
+        }
+        if ($wp_filesystem) {
+            $wp_filesystem->chmod($temp_file, 0600);
+        }
+
+        // Register for cleanup on shutdown
+        register_shutdown_function(function() use ($temp_file) {
+            if (file_exists($temp_file)) {
+                wp_delete_file($temp_file);
+            }
+        });
+
+        return $temp_file;
     }
 }
