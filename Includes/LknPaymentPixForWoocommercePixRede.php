@@ -190,6 +190,7 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                 'block_title'       => __('Modo de Depuração', 'lkn-payment-pix-for-woocommerce'),
                 'block_sub_title' => __('Ativar logs de depuração para solução de problemas.', 'lkn-payment-pix-for-woocommerce'),
                 'type'        => 'checkbox',
+                /* translators: %1$s: debug logs text, %2$s: logs URL, %3$s: view logs text */
                 'label'       => sprintf(
                     '%1$s. <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a>',
                     __('Habilitar registros de depuração', 'lkn-payment-pix-for-woocommerce'),
@@ -388,11 +389,11 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
         }
 
         if (!is_array($settings)) {
-            wp_send_json_error(['message' => 'Invalid settings data']);
+            wp_send_json_error(['message' => __('Invalid settings data', 'lkn-payment-pix-for-woocommerce')]);
         }
 
         update_option('woocommerce_lkn_rede_pix_for_woocommerce_settings', $settings);
-        wp_send_json_success(['message' => 'Settings saved successfully!']);
+        wp_send_json_success(['message' => __('Settings saved successfully!', 'lkn-payment-pix-for-woocommerce')]);
     }
 
     public function process_admin_options()

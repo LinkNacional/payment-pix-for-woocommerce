@@ -3,7 +3,7 @@
 <br />
 <div class="form-row form-row">
     <label
-        id="labels-with-icons"
+        class="lknPaymentPixForWoocommerceCieloInputLabel labels-with-icons"
         for="pixForWoocommerceCieloPixBillingCpf"
         style="display: flex; align-items: center;">
         <?php echo esc_attr('CPF / CNPJ'); ?><span

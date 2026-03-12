@@ -218,3 +218,21 @@
 .lknPaymentPixForWoocommerceShareButtonLink:hover .lknPaymentPixForWoocommerceTelegramIcon {
     filter: invert(1);
 }
+
+.labels-with-icons {
+    display: flex !important;
+    gap: 5px; 
+}
+
+.labels-with-icons svg {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    justify-content: center;
+}
+
+.input-text {
+    padding: .5em .8em !important;
+    font-size: 1rem !important;
+}
+

@@ -1,3 +1,6 @@
+# 1.6.1 - 12/03/2026
+* Ajuste nas mensagens de erro ao salvar os dados na página de configuração do gateway.
+
 # 1.6.0 - 11/03/2026
 * Ajuste no sistema de upload de certificado do C6.
 * Ajuste nas templates do C6, Rede, Cielo e PagHiper.
