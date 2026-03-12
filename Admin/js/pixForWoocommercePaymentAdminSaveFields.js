@@ -106,10 +106,22 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
         type: 'POST',
         data: formData,
         processData: false,
-        contentType: false,
-        success: function (response) {
-            alert(response.data.message);
+        contentType: false
+    })
+    .success(function(response) {
+        // WordPress retornou success: true
+        if (response.success) {
+            alert(response.data.message || 'Configurações salvas com sucesso!');
+        } else {
+            alert('Erro: ' + (response.data.message || 'Ocorreu um erro ao salvar as configurações.'));
         }
+    })
+    .error(function(xhr) {
+        const response = xhr.responseJSON;
+        const message = response?.data?.message || 'Ocorreu um erro inesperado.';
+        
+        console.error('Erro AJAX:', xhr.status, message);
+        alert('Erro: ' + message);
     });
 });
 

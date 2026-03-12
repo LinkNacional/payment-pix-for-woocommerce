@@ -715,7 +715,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
     {
         // SECURITY: Verify user capabilities before processing
         if (!current_user_can('manage_woocommerce')) {
-            wp_send_json_error(['message' => 'Insufficient permissions.'], 403);
+            wp_send_json_error(['message' => __('Insufficient permissions.', 'lkn-payment-pix-for-woocommerce')], 403);
         }
 
         check_ajax_referer('lkn_pix_for_woocommerce_c6_settings_nonce');
@@ -734,7 +734,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         }
 
         if (!is_array($settings)) {
-            wp_send_json_error(['message' => 'Invalid settings data']);
+            wp_send_json_error(['message' => __('Invalid settings data', 'lkn-payment-pix-for-woocommerce')]);
         }
 
         if (isset($settings['pix_expiration_minutes'])) {
@@ -755,10 +755,10 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     $settings['certificate_crt_content'] = base64_encode($file_content);
                     $settings['certificate_crt_filename'] = $crt_filename;
                 } else {
-                    wp_send_json_error(['message' => 'Failed to read .crt certificate file.']);
+                    wp_send_json_error(['message' => __('Failed to read .crt certificate file.', 'lkn-payment-pix-for-woocommerce')]);
                 }
             } else {
-                wp_send_json_error(['message' => 'Failed to upload .crt certificate file.']);
+                wp_send_json_error(['message' => __('Failed to upload .crt certificate file.', 'lkn-payment-pix-for-woocommerce')]);
             }
         }
 
@@ -773,10 +773,10 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     $settings['certificate_key_content'] = base64_encode($file_content);
                     $settings['certificate_key_filename'] = $key_filename;
                 } else {
-                    wp_send_json_error(['message' => 'Failed to read .key certificate file.']);
+                    wp_send_json_error(['message' => __('Failed to read .key certificate file.', 'lkn-payment-pix-for-woocommerce')]);
                 }
             } else {
-                wp_send_json_error(['message' => 'Failed to upload .key certificate file.']);
+                wp_send_json_error(['message' => __('Failed to upload .key certificate file.', 'lkn-payment-pix-for-woocommerce')]);
             }
         }
 
@@ -794,7 +794,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
         update_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', $settings);
 
-        wp_send_json_success(['message' => 'Settings saved successfully!']);
+        wp_send_json_success(['message' => __('Settings saved successfully!', 'lkn-payment-pix-for-woocommerce')]);
     }
 
     /**
@@ -846,7 +846,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         if (!current_user_can('manage_woocommerce')) {
             wp_send_json_error([
                 'status' => 'error',
-                'message' => 'Insufficient permissions.'
+                'message' => __('Insufficient permissions.', 'lkn-payment-pix-for-woocommerce')
             ]);
             wp_die();
         }
@@ -858,7 +858,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         ) {
             wp_send_json_error([
                 'status' => 'error',
-                'message' => 'Invalid nonce. Please reload the page and try again.'
+                'message' => __('Invalid nonce. Please reload the page and try again.', 'lkn-payment-pix-for-woocommerce')
             ]);
             wp_die();
         }
@@ -873,7 +873,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         if (empty($client_id) || empty($client_secret) || empty($pix_key)) {
             wp_send_json_error([
                 'status' => 'error',
-                'message' => 'Missing required parameters: client_id, client_secret or pix_key.'
+                'message' => __('Missing required parameters: client_id, client_secret or pix_key.', 'lkn-payment-pix-for-woocommerce')
             ]);
         }
 
@@ -952,7 +952,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         // Check file size limit (2MB max)
         $max_size = 2 * 1024 * 1024; // 2MB in bytes
         if ($file['size'] > $max_size) {
-            wp_send_json_error(['message' => "Certificate file is too large. Maximum size is 2MB."], 400);
+            wp_send_json_error(['message' => __('Certificate file is too large. Maximum size is 2MB.', 'lkn-payment-pix-for-woocommerce')], 400);
         }
 
         // Validate file extension (file data already sanitized)
@@ -961,14 +961,15 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         
         if (!in_array($file_extension, $allowed_extensions)) {
             wp_send_json_error([
-                'message' => "Invalid file extension. Only .crt and .key files are allowed."
+                'message' => __('Invalid file extension. Only .crt and .key files are allowed.', 'lkn-payment-pix-for-woocommerce')
             ], 400);
         }
 
         // Validate expected type matches extension
         if ($expected_type !== $file_extension) {
             wp_send_json_error([
-                'message' => "File type mismatch. Expected .$expected_type file."
+                /* translators: %s: expected file extension (crt or key) */
+                'message' => sprintf(__('File type mismatch. Expected .%s file.', 'lkn-payment-pix-for-woocommerce'), $expected_type)
             ], 400);
         }
 
@@ -984,26 +985,26 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 
                 if (!in_array($mime_type, $allowed_mime_types)) {
                     wp_send_json_error([
-                        'message' => "Invalid file type. Only certificate files (.crt/.key) are allowed."
+                        'message' => __('Invalid file type. Only certificate files (.crt/.key) are allowed.', 'lkn-payment-pix-for-woocommerce')
                     ], 400);
                 }
             } else {
                 wp_send_json_error([
-                    'message' => "Unable to validate file type. Please ensure you're uploading a valid certificate file."
+                    'message' => __('Unable to validate file type. Please ensure you are uploading a valid certificate file.', 'lkn-payment-pix-for-woocommerce')
                 ], 400);
             }
         }
 
         // Validate filename doesn't contain path traversal attempts
         if (strpos($filename, '..') !== false || strpos($filename, '/') !== false || strpos($filename, '\\') !== false) {
-            wp_send_json_error(['message' => "Invalid filename."], 400);
+            wp_send_json_error(['message' => __('Invalid filename.', 'lkn-payment-pix-for-woocommerce')], 400);
         }
 
         // Additional security: Check for PHP code in the file content
         $file_content = file_get_contents($file['tmp_name']);
         if ($file_content && preg_match('/<\?php|<\?=/i', $file_content)) {
             wp_send_json_error([
-                'message' => "Invalid certificate file content detected."
+                'message' => __('Invalid certificate file content detected.', 'lkn-payment-pix-for-woocommerce')
             ], 400);
         }
     }

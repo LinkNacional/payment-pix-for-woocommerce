@@ -350,6 +350,7 @@ class LknPaymentPixForWoocommerce
      */
     public static function lknPaymentPixForWoocommercePluginRowMeta($plugin_meta, $plugin_file)
     {
+        /* translators: %1$s: settings URL, %2$s: settings text */
         $new_meta_links['setting'] = sprintf(
             '<a href="%1$s">%2$s</a>',
             admin_url('admin.php?page=wc-settings&tab=checkout'),
