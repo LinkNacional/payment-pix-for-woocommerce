@@ -8,8 +8,8 @@
 **Contribuidores:** [linknacional](https://github.com/LinkNacional)
 **Site:** [linknacional.com.br](https://www.linknacional.com.br/)  
 **Tags:** woocommerce, pagamento, pix, c6, paghiper  
-**Testado até:** 6.8  
-**Versão estável:** 1.6.0
+**Testado até:** 6.9 
+**Versão estável:** 1.6.1
 **Licença:** GPLv2 ou posterior  
 **Traduções:** Português (Brasil) / Inglês
 
