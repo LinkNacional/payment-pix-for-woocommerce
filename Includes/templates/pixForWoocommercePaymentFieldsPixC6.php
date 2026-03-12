@@ -9,9 +9,8 @@ if (! defined('ABSPATH')) {
     </p>
     <div class="form-row form-row lknPaymentPixForWoocommerceC6InputContainer">
         <label
-            id="labels-with-icons"
             for="lknPaymentPixForWoocommerceC6Input"
-            class="lknPaymentPixForWoocommerceC6InputLabel"
+            class="lknPaymentPixForWoocommerceC6InputLabel labels-with-icons"
         >
             <?php echo esc_attr('CPF / CNPJ'); ?><span
                 class="required"
