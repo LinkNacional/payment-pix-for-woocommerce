@@ -187,6 +187,9 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.6.1 - 2026/03/12
+* Adjustment to error messages when saving data on the gateway configuration page.
+
 # 1.6.0 - 2026/03/11
 * Adjustment to the C6 certificate upload system.
 * Template adjustments for C6, Rede, Cielo, and PagHiper.
