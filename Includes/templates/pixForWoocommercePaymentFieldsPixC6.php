@@ -3,7 +3,7 @@ if (! defined('ABSPATH')) {
     exit();
 }
 ?>
-<div>
+<div class="payment_method_lkn_pix_for_woocommerce_c6_container">
     <p class="lknPaymentPixForWoocommerceC6Title">
         <?php esc_html_e('Pay for your purchase with pix using Pix C6', 'lkn-payment-pix-for-woocommerce'); ?>
     </p>
