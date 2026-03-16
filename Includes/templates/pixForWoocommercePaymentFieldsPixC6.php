@@ -5,7 +5,7 @@ if (! defined('ABSPATH')) {
 ?>
 <div class="payment_method_lkn_pix_for_woocommerce_c6_container">
     <p class="lknPaymentPixForWoocommerceC6Title">
-        <?php esc_html_e('Pay for your purchase with pix using Pix C6', 'lkn-payment-pix-for-woocommerce'); ?>
+        <?php esc_html_e('Pay for your purchase with pix using Pix C6', 'payment-gateway-pix-for-woocommerce'); ?>
     </p>
     <div class="form-row form-row lknPaymentPixForWoocommerceC6InputContainer">
         <label
@@ -71,7 +71,7 @@ if (! defined('ABSPATH')) {
                     src="<?php echo esc_url(PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Includes/assets/icons/pix.svg'); ?>"
                     alt="Pix Icon"
                 />
-                <?php echo esc_html__('Complete and Generate PIX', 'lkn-payment-pix-for-woocommerce'); ?>
+                <?php echo esc_html__('Complete and Generate PIX', 'payment-gateway-pix-for-woocommerce'); ?>
             </button>
         <?php endif; ?>
     </div>
