@@ -899,7 +899,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
      */
     private function validate_certificate_uploads() 
     {
-        $allowed_extensions = ['crt', 'key'];
+        $allowed_extensions = ['crt', 'key', 'txt'];
         $allowed_mime_types = [
             'application/x-x509-ca-cert',
             'application/x-pem-file',
@@ -961,16 +961,28 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         
         if (!in_array($file_extension, $allowed_extensions)) {
             wp_send_json_error([
-                'message' => __('Invalid file extension. Only .crt and .key files are allowed.', 'lkn-payment-pix-for-woocommerce')
+                'message' => __('Invalid file extension. Only .crt, .key, and .txt files are allowed.', 'lkn-payment-pix-for-woocommerce')
             ], 400);
         }
 
-        // Validate expected type matches extension
-        if ($expected_type !== $file_extension) {
-            wp_send_json_error([
-                /* translators: %s: expected file extension (crt or key) */
-                'message' => sprintf(__('File type mismatch. Expected .%s file.', 'lkn-payment-pix-for-woocommerce'), $expected_type)
-            ], 400);
+        // Validate expected type matches extension - allow .txt for both crt and key
+        $valid_extension = false;
+        if ($expected_type === 'crt' && in_array($file_extension, ['crt', 'txt'])) {
+            $valid_extension = true;
+        } elseif ($expected_type === 'key' && in_array($file_extension, ['key', 'txt'])) {
+            $valid_extension = true;
+        }
+        
+        if (!$valid_extension) {
+            if ($expected_type === 'crt') {
+                wp_send_json_error([
+                    'message' => __('File type mismatch. Expected .crt or .txt file for certificate.', 'lkn-payment-pix-for-woocommerce')
+                ], 400);
+            } else {
+                wp_send_json_error([
+                    'message' => __('File type mismatch. Expected .key or .txt file for private key.', 'lkn-payment-pix-for-woocommerce')
+                ], 400);
+            }
         }
 
         // Validate MIME type using WordPress function
