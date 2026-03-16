@@ -15,25 +15,25 @@ if (!defined('ABSPATH')) {
         <div class="pixforwoo-link-links">
             <div>
                 <a target="_blank" href="<?php echo esc_url('https://wordpress.org/plugins/woo-better-shipping-calculator-for-brazil/'); ?>">
-                    <b>•</b><?php echo esc_attr__('Documentation', 'lkn-payment-pix-for-woocommerce'); ?>
+                    <b>•</b><?php echo esc_attr__('Documentation', 'payment-gateway-pix-for-woocommerce'); ?>
                 </a>
                 <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com.br/wordpress/'); ?>">
-                    <b>•</b><?php echo esc_attr__('Hosting', 'lkn-payment-pix-for-woocommerce'); ?>
+                    <b>•</b><?php echo esc_attr__('Hosting', 'payment-gateway-pix-for-woocommerce'); ?>
                 </a>
             </div>
             <div>
                 <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com.br/wordpress/plugins/'); ?>">
-                    <b>•</b><?php echo esc_attr__('WP Plugin', 'lkn-payment-pix-for-woocommerce'); ?>
+                    <b>•</b><?php echo esc_attr__('WP Plugin', 'payment-gateway-pix-for-woocommerce'); ?>
                 </a>
                 <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com.br/wordpress/suporte/'); ?>">
-                    <b>•</b><?php echo esc_attr__('WP Support', 'lkn-payment-pix-for-woocommerce'); ?>
+                    <b>•</b><?php echo esc_attr__('WP Support', 'payment-gateway-pix-for-woocommerce'); ?>
                 </a>
             </div>
         </div>
         <div class="pixforwoo-support-links">
             <div class="pixforwoo-stars-div">
                 <a target="_blank" href="<?php echo esc_url('https://br.wordpress.org/plugins/woo-better-shipping-calculator-for-brazil/#reviews'); ?>">
-                    <p><?php echo esc_attr__('Avaliar o plugin', 'lkn-payment-pix-for-woocommerce'); ?></p>
+                    <p><?php echo esc_attr__('Avaliar o plugin', 'payment-gateway-pix-for-woocommerce'); ?></p>
                     <div class="pixforwoo-stars">
                         <span class="dashicons dashicons-star-filled pixforwoo-stars-icon"></span>
                         <span class="dashicons dashicons-star-filled pixforwoo-stars-icon"></span>

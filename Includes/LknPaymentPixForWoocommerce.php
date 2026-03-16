@@ -309,7 +309,7 @@ class LknPaymentPixForWoocommerce
     {
         $schedules['lkn_five_minutes'] = array(
             'interval' => 300, // 5 minutos em segundos
-            'display'  => __('Every 5 Minutes', 'lkn-payment-pix-for-woocommerce')
+            'display'  => __('Every 5 Minutes', 'payment-gateway-pix-for-woocommerce')
         );
         return $schedules;
     }
@@ -354,7 +354,7 @@ class LknPaymentPixForWoocommerce
         $new_meta_links['setting'] = sprintf(
             '<a href="%1$s">%2$s</a>',
             admin_url('admin.php?page=wc-settings&tab=checkout'),
-            __('Settings', 'lkn-payment-pix-for-woocommerce')
+            __('Settings', 'payment-gateway-pix-for-woocommerce')
         );
 
         return array_merge($plugin_meta, $new_meta_links);

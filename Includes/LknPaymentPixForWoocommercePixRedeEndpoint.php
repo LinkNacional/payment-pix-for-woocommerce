@@ -79,7 +79,7 @@ class LknPaymentPixForWoocommercePixRedeEndpoint
                     // Atualiza o status do pedido se ainda estiver pendente
                     if ($order->get_status() === 'pending') {
                         $order->update_status('processing');
-                        $order->add_order_note(__('PIX payment confirmed via automatic verification.', 'lkn-payment-pix-for-woocommerce'));
+                        $order->add_order_note(__('PIX payment confirmed via automatic verification.', 'payment-gateway-pix-for-woocommerce'));
                     }
                     
                     return new WP_REST_Response([

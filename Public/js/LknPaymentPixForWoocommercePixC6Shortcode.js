@@ -31,14 +31,24 @@
     }
   }
 
-  // Observer para detectar quando o input aparece
-  var observer = new MutationObserver(function () {
-    attachCpfCnpjEvents();
-  });
+  function attachPixButtonEvents() {
+    var $button = $('#pix-shortcode-generate-button');
+    console.log($button)
 
-  observer.observe(document.body, { childList: true, subtree: true });
+    if (!$button.length) return;
 
-  $(document).ready(function () {
+    if (!$button.hasClass('pix-button-events-attached')) {
+      $button.addClass('pix-button-events-attached');
+
+      $button.on('click', function (e) {
+        e.preventDefault();
+        $('form.checkout').submit();
+      });
+    }
+  }
+
+  $(document.body).on('updated_checkout', function () {
     attachCpfCnpjEvents();
+    attachPixButtonEvents();
   });
 })(jQuery);

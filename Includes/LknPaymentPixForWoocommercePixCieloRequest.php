@@ -43,7 +43,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         if (!isset($options['merchant_id']) || !isset($options['merchant_key']) || empty(trim($options['merchant_id'])) || empty(trim($options['merchant_key']))) {
             return array(
                 'success' => false,
-                'response' => __('MerchantId or MerchantKey not set.', 'lkn-payment-pix-for-woocommerce')
+                'response' => __('MerchantId or MerchantKey not set.', 'payment-gateway-pix-for-woocommerce')
             );
         }
 
@@ -70,7 +70,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         if (isset($response['Payment']['ReturnCode']) && $response['Payment']['ReturnCode'] === '422') {
             return array(
                 'success' => false,
-                'response' => __('Error on merchantResponse integration.', 'lkn-payment-pix-for-woocommerce')
+                'response' => __('Error on merchantResponse integration.', 'payment-gateway-pix-for-woocommerce')
             );
         }
 
@@ -81,7 +81,7 @@ final class LknPaymentPixForWoocommercePixCieloRequest
         ) {
             return array(
                 'success' => false,
-                'response' => __('Invalid credential(s).', 'lkn-payment-pix-for-woocommerce')
+                'response' => __('Invalid credential(s).', 'payment-gateway-pix-for-woocommerce')
             );
         }
         if ($instance->get_option('debug') === 'yes') {

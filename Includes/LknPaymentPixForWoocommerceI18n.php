@@ -39,7 +39,7 @@ class LknPaymentPixForWoocommerceI18n
         // WordPress loads translations automatically since version 4.6.
 
         // load_plugin_textdomain(
-        //     'lkn-payment-pix-for-woocommerce',
+        //     'payment-gateway-pix-for-woocommerce',
         //     false,
         //     dirname(dirname(plugin_basename(__FILE__))) . '/languages/'
         // );

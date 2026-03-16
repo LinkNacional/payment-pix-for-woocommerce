@@ -104,14 +104,14 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $key_content = !empty($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
         
         if (empty($crt_content) || empty($key_content)) {
-            return array('error' => __('Certificates not configured in database.', 'lkn-payment-pix-for-woocommerce'));
+            return array('error' => __('Certificates not configured in database.', 'payment-gateway-pix-for-woocommerce'));
         }
         
         $crt_path = self::create_temp_certificate_file($crt_content, 'crt');
         $key_path = self::create_temp_certificate_file($key_content, 'key');
         
         if (empty($crt_path) || empty($key_path)) {
-            return array('error' => __('Failed to create temporary certificate files.', 'lkn-payment-pix-for-woocommerce'));
+            return array('error' => __('Failed to create temporary certificate files.', 'payment-gateway-pix-for-woocommerce'));
         }
 
         $auth_basic = base64_encode($client_id . ':' . $client_secret);
@@ -153,12 +153,12 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         remove_all_actions('http_api_curl');
 
         if (is_wp_error($response)) {
-            return array('error' => __('Authentication error: ', 'lkn-payment-pix-for-woocommerce') . $response->get_error_message());
+            return array('error' => __('Authentication error: ', 'payment-gateway-pix-for-woocommerce') . $response->get_error_message());
         }
 
         $auth_data = json_decode(wp_remote_retrieve_body($response), true);
         if (empty($auth_data['access_token'])) {
-            return array('error' => __('No token received from C6 API.', 'lkn-payment-pix-for-woocommerce'));
+            return array('error' => __('No token received from C6 API.', 'payment-gateway-pix-for-woocommerce'));
         }
 
         return array(
@@ -198,7 +198,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $now = time() + $offset;
         if ( !empty($expiration_timestamp) && $now > intval($expiration_timestamp) ) {
             $order->update_status('cancelled');
-            $order->add_order_note(__('Order automatically cancelled due to PIX expiration.', 'lkn-payment-pix-for-woocommerce'));
+            $order->add_order_note(__('Order automatically cancelled due to PIX expiration.', 'payment-gateway-pix-for-woocommerce'));
             $order->save();
             return array('status' => 'expired');
         }
@@ -305,7 +305,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 $order->add_order_note(
                     sprintf(
                         // translators: %s is the payment value formatted by wc_price().
-                        __('Payment completed via PIX (C6 Bank). Value: %s', 'lkn-payment-pix-for-woocommerce'),
+                        __('Payment completed via PIX (C6 Bank). Value: %s', 'payment-gateway-pix-for-woocommerce'),
                         wc_price($order->get_total())
                     )
                 );

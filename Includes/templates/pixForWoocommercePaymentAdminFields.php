@@ -245,7 +245,7 @@ foreach ($form_fields as $key => $field) {
                                                 ?>
                                                 <div class="admin-gateway-file-current">
                                                     <span>
-                                                        <?php esc_html_e('Last file uploaded:', 'lkn-payment-pix-for-woocommerce'); ?>
+                                                        <?php esc_html_e('Last file uploaded:', 'payment-gateway-pix-for-woocommerce'); ?>
                                                         <strong><?php echo esc_html($file_name); ?></strong>
                                                     </span>
                                                 </div>
@@ -437,7 +437,7 @@ foreach ($form_fields as $key => $field) {
                                                         ?>
                                                         <div class="admin-gateway-file-current">
                                                             <span>
-                                                                <?php esc_html_e('Last file uploaded:', 'lkn-payment-pix-for-woocommerce'); ?>
+                                                                <?php esc_html_e('Last file uploaded:', 'payment-gateway-pix-for-woocommerce'); ?>
                                                                 <strong><?php echo esc_html($file_name); ?></strong>
                                                             </span>
                                                         </div>
@@ -460,7 +460,7 @@ foreach ($form_fields as $key => $field) {
                 <?php endforeach; ?>
                 <div class="admin-gateway-submit-wrapper">
                     <button type="submit" class="button button-primary">
-                        <?php esc_html_e('Save changes', 'lkn-payment-pix-for-woocommerce'); ?>
+                        <?php esc_html_e('Save changes', 'payment-gateway-pix-for-woocommerce'); ?>
                     </button>
                 </div>
             </form>
