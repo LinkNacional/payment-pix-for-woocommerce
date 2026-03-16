@@ -1,3 +1,6 @@
+# 1.6.2 - 16/03/2026
+* Ajuste na validação dos arquivos CRT + KEY.
+
 # 1.6.1 - 12/03/2026
 * Ajuste nas mensagens de erro ao salvar os dados na página de configuração do gateway.
 
