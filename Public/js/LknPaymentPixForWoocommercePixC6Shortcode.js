@@ -33,7 +33,6 @@
 
   function attachPixButtonEvents() {
     var $button = $('#pix-shortcode-generate-button');
-    console.log($button)
 
     if (!$button.length) return;
 
