@@ -985,28 +985,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             }
         }
 
-        // Validate MIME type using WordPress function
-        $file_info = wp_check_filetype_and_ext($file['tmp_name'], $filename, $allowed_mime_types);
-        
-        if (!$file_info['type'] || !in_array($file_info['type'], $allowed_mime_types)) {
-            // Additional check using finfo for more accurate MIME detection
-            if (function_exists('finfo_file')) {
-                $finfo = finfo_open(FILEINFO_MIME_TYPE);
-                $mime_type = finfo_file($finfo, $file['tmp_name']);
-                finfo_close($finfo);
-                
-                if (!in_array($mime_type, $allowed_mime_types)) {
-                    wp_send_json_error([
-                        'message' => __('Invalid file type. Only certificate files (.crt/.key) are allowed.', 'payment-gateway-pix-for-woocommerce')
-                    ], 400);
-                }
-            } else {
-                wp_send_json_error([
-                    'message' => __('Unable to validate file type. Please ensure you are uploading a valid certificate file.', 'payment-gateway-pix-for-woocommerce')
-                ], 400);
-            }
-        }
-
         // Validate filename doesn't contain path traversal attempts
         if (strpos($filename, '..') !== false || strpos($filename, '/') !== false || strpos($filename, '\\') !== false) {
             wp_send_json_error(['message' => __('Invalid filename.', 'payment-gateway-pix-for-woocommerce')], 400);
