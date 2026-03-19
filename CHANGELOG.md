@@ -1,3 +1,6 @@
+# 1.6.3 - 19/03/2026
+* Remoção da validação MIME para os arquivos de certificado.
+
 # 1.6.2 - 16/03/2026
 * Ajuste na validação dos arquivos CRT + KEY.
 
