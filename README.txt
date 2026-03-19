@@ -187,6 +187,9 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.6.3 - 2026/03/19
+* Removed MIME validation for certificate files.
+
 # 1.6.2 - 2026/03/12
 * Adjustment in CRT + KEY file validation.
 
