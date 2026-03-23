@@ -77,6 +77,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     public static function check_c6_pix_payment_status($order_id)
     {
         $order = wc_get_order($order_id);
+
         if (!$order) {
             self::unschedule_c6_pix_check($order_id);
             return;
@@ -181,6 +182,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     public static function verify_c6_pix_status($request)
     {
         $orderId = $request->get_param('orderId');
+
         if (!$orderId) {
             return new WP_REST_Response(array('error' => 'Missing orderId'), 400);
         }
@@ -209,7 +211,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $now = time() + $offset;
         if ( !empty($expiration_timestamp) && $now > intval($expiration_timestamp) ) {
             $order->update_status('cancelled');
-            $order->add_order_note(__('Order automatically cancelled due to PIX expiration.', 'payment-gateway-pix-for-woocommerce'));
+            $order->add_order_note('[lkn_pix_for_woocommerce_c6] ' . __('Order automatically cancelled due to PIX expiration.', 'payment-gateway-pix-for-woocommerce'));
             $order->save();
             return array('status' => 'expired');
         }
@@ -314,7 +316,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             if ($current_status === 'pending') {
                 $order->update_status('processing');
                 $order->add_order_note(
-                    sprintf(
+                    '[lkn_pix_for_woocommerce_c6] ' . sprintf(
                         // translators: %s is the payment value formatted by wc_price().
                         __('Payment completed via PIX (C6 Bank). Value: %s', 'payment-gateway-pix-for-woocommerce'),
                         wc_price($order->get_total())
@@ -583,7 +585,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         // SECURITY: Log webhook payload for debugging
         $payload = $request->get_json_params();
         $headers = $request->get_headers();
-        
+
         // Log the webhook for debugging
         if (class_exists('WC_Logger')) {
             $logger = new WC_Logger();
@@ -630,7 +632,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             if ($order->get_status() === 'pending') {
                 $order->update_status('processing');
                 $order->add_order_note(
-                    sprintf(
+                    '[lkn_pix_for_woocommerce_c6] ' . sprintf(
                         // translators: %s is the payment value formatted by wc_price().
                         __('Payment completed via PIX C6 Webhook. Value: %s. TxID: %s', 'payment-gateway-pix-for-woocommerce'),
                         wc_price($order->get_total()),
@@ -651,7 +653,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         // Other statuses (expired, cancelled, etc.)
         $order->add_order_note(
-            sprintf(
+            '[lkn_pix_for_woocommerce_c6] ' . sprintf(
                 __('PIX C6 Webhook: Status updated to %s. TxID: %s', 'payment-gateway-pix-for-woocommerce'),
                 $pix_status,
                 $txid

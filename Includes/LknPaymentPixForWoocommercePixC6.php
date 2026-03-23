@@ -16,7 +16,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
     public function __construct()
     {
         $this->id = 'lkn_pix_for_woocommerce_c6';
-        $this->title = 'Pix C6';
+        $this->title = $this->get_option('title', 'Pix C6');
         $this->has_fields = true;
         $this->method_title       = esc_attr__('Pay with Pix C6', 'payment-gateway-pix-for-woocommerce');
         $this->method_description = esc_attr__('Enable automatic payment confirmation through a C6 account', 'payment-gateway-pix-for-woocommerce');
@@ -24,9 +24,11 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $this->init_form_fields();
         $this->init_settings();
 
-        $this->title = $this->get_option('title');
         $this->log = $this->get_logger();
         $this->debug = $this->get_option('debug');
+        
+        // Hook para substituir ID do gateway pelo título nas notas
+        add_filter('woocommerce_new_order_note_data', array($this, 'add_gateway_name_to_notes'), 10, 2);
     }
 
     public function showPix($orderWCID)
@@ -59,7 +61,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             ) {
                 // Muda status para pending
                 $order->update_status('pending');
-                $order->add_order_note(__('Order returned to pending and new Pix generated after expiration.', 'payment-gateway-pix-for-woocommerce'));
+                $order->add_order_note('[' . $this->id . '] ' . __('Order returned to pending and new Pix generated after expiration.', 'payment-gateway-pix-for-woocommerce'));
 
                 // Dados necessários para gerar novo Pix
                 $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
@@ -84,7 +86,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     $base_url
                 );
                 if (!empty($auth_result['error'])) {
-                    $order->add_order_note(__('Error generating new Pix: ', 'payment-gateway-pix-for-woocommerce') . $auth_result['error']);
+                    $order->add_order_note('[' . $this->id . '] ' . __('Error generating new Pix: ', 'payment-gateway-pix-for-woocommerce') . $auth_result['error']);
                     $order->save();
                     return;
                 }
@@ -114,7 +116,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 );
 
                 if (!empty($pix_result['error'])) {
-                    $order->add_order_note(__('Error generating new Pix: ', 'payment-gateway-pix-for-woocommerce') . $pix_result['error']);
+                    $order->add_order_note('[' . $this->id . '] ' . __('Error generating new Pix: ', 'payment-gateway-pix-for-woocommerce') . $pix_result['error']);
                     $order->save();
                     return;
                 }
@@ -516,6 +518,23 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             $order->update_meta_data('_generate_pix_after_expiration', isset($settings['generate_pix_after_expiration']) ? $settings['generate_pix_after_expiration'] : 'no');
             $order->update_meta_data('_pix_txid', $pixTxID);
             $order->save();
+
+            // Força o status do pedido como pendente
+            $order->update_status('pending', __('Aguardando pagamento do PIX', 'payment-gateway-pix-for-woocommerce'));
+
+            // Adiciona nota informando que o PIX foi criado com sucesso
+            $order->add_order_note(
+                sprintf(
+                    /* translators: %1$s: gateway ID, %2$s: success message, %3$s: transaction label, %4$s: transaction ID, %5$s: amount label, %6$s: formatted price */
+                    '[%s] %s - %s: %s - %s: %s',
+                    $this->id,
+                    __('PIX criado com sucesso', 'payment-gateway-pix-for-woocommerce'),
+                    __('TXID', 'payment-gateway-pix-for-woocommerce'),
+                    $pixTxID,
+                    __('Valor', 'payment-gateway-pix-for-woocommerce'),
+                    wc_price($order->get_total())
+                )
+            );
 
             // Inicia o cron de verificação de status do PIX C6
             LknPaymentPixForWoocommercePixC6Endpoint::schedule_c6_pix_check($orderId);
@@ -1190,5 +1209,35 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'message' => __('Invalid certificate file content detected.', 'payment-gateway-pix-for-woocommerce')
             ], 400);
         }
+    }
+
+    /**
+     * Substitui o ID do gateway pelo título nas notas dos pedidos
+     * @param array $note_data Dados da nota
+     * @param array $args Argumentos adicionais
+     * @return array Dados da nota modificados
+     */
+    public function add_gateway_name_to_notes($note_data, $args)
+    {
+        // Verificar se é uma nota de mudança de status e se o pedido usa este gateway
+        if (isset($args['order_id'])) {
+            $order = wc_get_order($args['order_id']);
+
+            if ($order && $order->get_payment_method() === $this->id) {
+                // PRIMEIRO: Verificar se o texto contém [$this->id] - só processa se existir
+                $pattern = '/\[' . preg_quote($this->id, '/') . '\]\s*/';
+                if (preg_match($pattern, $note_data['comment_content'])) {
+                    // Remover o padrão [$this->id] e espaço após ele
+                    $note_data['comment_content'] = preg_replace($pattern, '', $note_data['comment_content']);
+                    
+                    // Verificar se o prefixo já existe para evitar duplicação
+                    if (strpos($note_data['comment_content'], 'PIX C6' . ' — ') === false) {
+                        // Adicionar prefixo com nome do gateway
+                        $note_data['comment_content'] = 'PIX C6' . ' — ' . $note_data['comment_content'];
+                    }
+                }
+            }
+        }
+        return $note_data;
     }
 }

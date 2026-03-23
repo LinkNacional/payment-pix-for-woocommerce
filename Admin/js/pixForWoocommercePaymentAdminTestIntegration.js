@@ -3,8 +3,6 @@ jQuery(document).ready(function ($) {
     // WEBHOOK: Initialize webhook status indicator system
     initializeWebhookStatusSystem();
 
-    console.log(pixC6AdminNonces.webhook_status)
-
     // Test Integration functionality
     $('#test_integration').on('click', function (e) {
         e.preventDefault();
