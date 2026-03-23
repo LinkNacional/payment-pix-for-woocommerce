@@ -344,6 +344,34 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_sub_title' => esc_attr__('Test your Pix integration after saving.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Test your Pix integration after saving.', 'payment-gateway-pix-for-woocommerce'),
             ),
+            'webhook_settings' => array(
+                'title' => esc_attr__('Webhook Configuration', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
+                'description' => esc_attr__('Configure webhook to receive automatic payment confirmations from C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'webhook_url' => array(
+                'title' => esc_attr__('Webhook URL', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'text',
+                'description' => esc_attr__('This is the URL that C6 Bank will use to send payment notifications. Use the register button below to configure it automatically.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => LknPaymentPixForWoocommercePixC6Endpoint::get_webhook_url(),
+                'custom_attributes' => array(
+                    'readonly' => 'readonly'
+                ),
+                'block_title' => esc_attr__('Webhook URL', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('URL for C6 Bank notifications.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('This URL receives automatic payment confirmations from C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'register_webhook' => array(
+                'title' => esc_attr__('Register Webhook', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'button',
+                'label' => esc_attr__('Register Webhook with C6 Bank', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Click to automatically register the webhook URL with C6 Bank API. Make sure your credentials are saved and valid before using this feature.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip' => true,
+                'block_title' => esc_attr__('Register Webhook', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Automatically register webhook with C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Register webhook automatically with C6 Bank API.', 'payment-gateway-pix-for-woocommerce'),
+                'join' => 'webhook_url'
+            ),
         );
     }
 
@@ -692,7 +720,9 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             array(
                 'save_settings' => wp_create_nonce('lkn_pix_for_woocommerce_c6_settings_nonce'),
                 'test_integration' => wp_create_nonce('pixforwoo_test_c6_pix_charge'),
-                'ajax_url' => admin_url('admin-ajax.php')
+                'register_webhook' => wp_create_nonce('pixforwoo_register_c6_webhook'),
+                'ajax_url' => admin_url('admin-ajax.php'),
+                'webhook_status' => $this->get_webhook_registration_status()
             )
         );
 
@@ -891,6 +921,169 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         } else {
             wp_send_json_error($result);
         }
+    }
+
+    /**
+     * WEBHOOK: Register webhook with C6 Bank API via AJAX
+     */
+    public function pixforwoo_register_c6_webhook()
+    {
+        // SECURITY: Verify user capabilities for webhook registration
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => __('Insufficient permissions.', 'payment-gateway-pix-for-woocommerce')
+            ]);
+            wp_die();
+        }
+
+        $nonce = isset($_POST['pixforwoo_nonce']) ? sanitize_text_field(wp_unslash($_POST['pixforwoo_nonce'])) : '';
+        if (
+            empty($nonce) ||
+            !wp_verify_nonce($nonce, 'pixforwoo_register_c6_webhook')
+        ) {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => __('Invalid nonce. Please reload the page and try again.', 'payment-gateway-pix-for-woocommerce')
+            ]);
+            wp_die();
+        }
+
+        // Get current settings
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+
+        $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+        $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
+        $pix_key = isset($settings['pix_key']) ? $settings['pix_key'] : '';
+        $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
+
+        // SECURITY: Get certificates from encoded storage in database
+        $crt_content = !empty($settings['certificate_crt_content']) ? $settings['certificate_crt_content'] : '';
+        $key_content = !empty($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
+        
+        // Validate required fields
+        if (empty($client_id) || empty($client_secret) || empty($pix_key)) {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => __('Missing required credentials. Please save your Client ID, Client Secret, and Pix Key first.', 'payment-gateway-pix-for-woocommerce')
+            ]);
+            wp_die();
+        }
+
+        if (empty($crt_content) || empty($key_content)) {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => __('Missing certificates. Please upload your .crt and .key certificate files first.', 'payment-gateway-pix-for-woocommerce')
+            ]);
+            wp_die();
+        }
+
+        // Create temporary certificate files
+        $crt_path = $this->create_temp_certificate_file($crt_content, 'crt');
+        $key_path = $this->create_temp_certificate_file($key_content, 'key');
+
+        if (empty($crt_path) || empty($key_path)) {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => __('Failed to create temporary certificate files.', 'payment-gateway-pix-for-woocommerce')
+            ]);
+            wp_die();
+        }
+
+        // Environment setup
+        $base_url = ($environment === 'sandbox')
+            ? 'https://baas-api-sandbox.c6bank.info'
+            : 'https://baas-api.c6bank.info';
+
+        // Get auth token
+        $auth_result = LknPaymentPixForWoocommercePixC6Endpoint::get_c6_auth_token(
+            $client_id,
+            $client_secret,
+            $base_url
+        );
+
+        if (!empty($auth_result['error'])) {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => __('Authentication failed: ', 'payment-gateway-pix-for-woocommerce') . $auth_result['error']
+            ]);
+            wp_die();
+        }
+
+        $access_token = $auth_result['access_token'];
+        $webhook_url = LknPaymentPixForWoocommercePixC6Endpoint::get_webhook_url();
+
+        // Register webhook
+        $webhook_result = LknPaymentPixForWoocommercePixC6Endpoint::register_c6_webhook(
+            $access_token,
+            $crt_path,
+            $key_path,
+            $base_url,
+            $pix_key,
+            $webhook_url
+        );
+
+        if ($webhook_result['success']) {
+            // Save webhook registration status in separate option
+            update_option('lkn_c6_webhook_status', [
+                'registered' => 'yes',
+                'webhook_url' => $webhook_url,
+                'registered_at' => date('Y-m-d H:i:s')
+            ]);
+
+            wp_send_json_success([
+                'status' => 'success',
+                'message' => $webhook_result['message'],
+                'webhook_url' => $webhook_url
+            ]);
+        } else {
+            wp_send_json_error([
+                'status' => 'error',  
+                'message' => $webhook_result['error']
+            ]);
+        }
+
+        wp_die();
+    }
+
+    /**
+     * WEBPACK: AJAX endpoint to get current webhook registration status
+     */
+    public function pixforwoo_get_c6_webhook_status()
+    {
+        // SECURITY: Verify user capabilities before processing
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error(['message' => __('Insufficient permissions.', 'payment-gateway-pix-for-woocommerce')], 403);
+        }
+
+        check_ajax_referer('lkn_pix_for_woocommerce_c6_settings_nonce');
+
+        wp_send_json_success([
+            'webhook_status' => $this->get_webhook_registration_status()
+        ]);
+    }
+
+    /**
+     * WEBHOOK: Get webhook registration status from saved settings
+     * @return array
+     */
+    private function get_webhook_registration_status()
+    {
+        $webhook_status = get_option('lkn_c6_webhook_status', []);
+        
+        if (!empty($webhook_status['registered']) && $webhook_status['registered'] === 'yes') {
+            return [
+                'registered' => true,
+                'registered_at' => $webhook_status['registered_at'] ?? '',
+                'webhook_url' => $webhook_status['webhook_url'] ?? ''
+            ];
+        }
+        
+        return [
+            'registered' => false,
+            'registered_at' => '',
+            'webhook_url' => ''
+        ];
     }
 
     /**
