@@ -49,9 +49,9 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $order->update_meta_data('_c6_pix_cron_started', time());
         $order->save();
 
-        // Agenda a primeira verificação em 5 minutos
+        // Agenda a primeira verificação em 1 minuto
         if (!wp_next_scheduled('lkn_check_c6_pix_payment_hook', array($order_id))) {
-            wp_schedule_event(time() + 300, 'lkn_five_minutes', 'lkn_check_c6_pix_payment_hook', array($order_id));
+            wp_schedule_event(time() + 60, 'lkn_one_minute', 'lkn_check_c6_pix_payment_hook', array($order_id));
         }
 
         return true;
@@ -83,9 +83,13 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return;
         }
 
-        // Verifica se já passou 24h (86400 segundos)
+        // Verifica se já passou o tempo limite configurado
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+        $expiration_minutes = isset($settings['pix_expiration_minutes']) ? intval($settings['pix_expiration_minutes']) : 1440; // Default 24h
+        $expiration_seconds = $expiration_minutes * 60;
+        
         $cron_started = $order->get_meta('_c6_pix_cron_started');
-        if ($cron_started && (time() - intval($cron_started)) > 86400) {
+        if ($cron_started && (time() - intval($cron_started)) > $expiration_seconds) {
             self::unschedule_c6_pix_check($order_id);
             return;
         }

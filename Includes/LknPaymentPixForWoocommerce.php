@@ -311,9 +311,9 @@ class LknPaymentPixForWoocommerce
      */
     public function add_cron_intervals($schedules)
     {
-        $schedules['lkn_five_minutes'] = array(
-            'interval' => 300, // 5 minutos em segundos
-            'display'  => __('Every 5 Minutes', 'payment-gateway-pix-for-woocommerce')
+        $schedules['lkn_one_minute'] = array(
+            'interval' => 60, // 1 minuto em segundos
+            'display'  => __('Every 1 Minute', 'payment-gateway-pix-for-woocommerce')
         );
         return $schedules;
     }
