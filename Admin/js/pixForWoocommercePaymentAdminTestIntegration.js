@@ -75,6 +75,8 @@ jQuery(document).ready(function ($) {
             .text('Processing...')
             .removeClass('button-primary button-secondary')
             .addClass('button-secondary');
+
+        executeWebhookRegistration();
         
         // Set 4-second delay before allowing normal execution
         setTimeout(function() {
@@ -86,7 +88,6 @@ jQuery(document).ready(function ($) {
                 .addClass(originalClass);
             
             // Now execute the original webhook registration functionality
-            executeWebhookRegistration();
         }, 4000);
         
         function executeWebhookRegistration() {
