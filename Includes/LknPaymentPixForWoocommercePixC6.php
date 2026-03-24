@@ -2,6 +2,8 @@
 
 namespace Lkn\PaymentPixForWoocommerce\Includes;
 
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 use Exception;
 use WC_Logger;
 use WC_Order;
