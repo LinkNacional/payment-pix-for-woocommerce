@@ -63,57 +63,85 @@ jQuery(document).ready(function ($) {
     $('#register_webhook').on('click', function (e) {
         e.preventDefault();
 
-        // Update indicator to loading state
-        updateWebhookStatusIndicator('loading');
-
-        // Cria ou seleciona a div de resultado
-        var $resultDiv = $('#pix-webhook-register-result');
-        if (!$resultDiv.length) {
-            $resultDiv = $('<div id="pix-webhook-register-result"></div>');
-            $('#register_webhook').after($resultDiv);
-        }
-        $resultDiv.html('<span>Registering webhook...</span>');
-
-        // SECURITY: Use pre-generated secure nonce
-        var nonce = null;
-        if (typeof pixC6AdminNonces !== 'undefined' && pixC6AdminNonces.register_webhook) {
-            nonce = pixC6AdminNonces.register_webhook;
-        }
+        // Store button state for restoration after delay
+        var $button = $(this);
+        var originalText = $button.text();
+        var originalDisabled = $button.prop('disabled');
+        var originalClass = $button.hasClass('button-primary') ? 'button-primary' : 'button-secondary';
         
-        if (!nonce) {
-            $resultDiv.html('<span class="pix-webhook-register-error">Security error: nonce not found.</span>');
-            updateWebhookStatusIndicator('inactive');
-            return;
-        }
+        // Immediately disable button and show processing state
+        $button
+            .prop('disabled', true)
+            .text('Processing...')
+            .removeClass('button-primary button-secondary')
+            .addClass('button-secondary');
+        
+        // Set 4-second delay before allowing normal execution
+        setTimeout(function() {
+            // Restore button to original state after delay
+            $button
+                .prop('disabled', originalDisabled)
+                .text(originalText)
+                .removeClass('button-primary button-secondary')
+                .addClass(originalClass);
+            
+            // Now execute the original webhook registration functionality
+            executeWebhookRegistration();
+        }, 4000);
+        
+        function executeWebhookRegistration() {
+            // Update indicator to loading state
+            updateWebhookStatusIndicator('loading');
 
-        // Make AJAX request to register webhook
-        $.post(ajaxurl, {
-            action: 'pixforwoo_register_c6_webhook',
-            pixforwoo_nonce: nonce
-        }, function (response) {
-            $resultDiv.empty();
-            if (response.success && response.data.status === 'success') {
-                $resultDiv.append('<span class="pix-webhook-register-success">' + response.data.message + '</span>');
-                // Update indicator to active state
-                updateWebhookStatusIndicator('active');
-                // Update button to registered state
-                updateWebhookButton('registered');
-            } else {
-                var errorMsg = response.data && response.data.message 
-                    ? response.data.message 
-                    : 'Unknown error occurred while registering webhook.';
-                $resultDiv.append('<span class="pix-webhook-register-error">' + errorMsg + '</span>');
-                // Update indicator to inactive state
+            // Cria ou seleciona a div de resultado
+            var $resultDiv = $('#pix-webhook-register-result');
+            if (!$resultDiv.length) {
+                $resultDiv = $('<div id="pix-webhook-register-result"></div>');
+                $('#register_webhook').after($resultDiv);
+            }
+            $resultDiv.html('<span>Registering webhook...</span>');
+
+            // SECURITY: Use pre-generated secure nonce
+            var nonce = null;
+            if (typeof pixC6AdminNonces !== 'undefined' && pixC6AdminNonces.register_webhook) {
+                nonce = pixC6AdminNonces.register_webhook;
+            }
+            
+            if (!nonce) {
+                $resultDiv.html('<span class="pix-webhook-register-error">Security error: nonce not found.</span>');
+                updateWebhookStatusIndicator('inactive');
+                return;
+            }
+
+            // Make AJAX request to register webhook
+            $.post(ajaxurl, {
+                action: 'pixforwoo_register_c6_webhook',
+                pixforwoo_nonce: nonce
+            }, function (response) {
+                $resultDiv.empty();
+                if (response.success && response.data.status === 'success') {
+                    $resultDiv.append('<span class="pix-webhook-register-success">' + response.data.message + '</span>');
+                    // Update indicator to active state
+                    updateWebhookStatusIndicator('active');
+                    // Update button to registered state
+                    updateWebhookButton('registered');
+                } else {
+                    var errorMsg = response.data && response.data.message 
+                        ? response.data.message 
+                        : 'Unknown error occurred while registering webhook.';
+                    $resultDiv.append('<span class="pix-webhook-register-error">' + errorMsg + '</span>');
+                    // Update indicator to inactive state
+                    updateWebhookStatusIndicator('inactive');
+                    // Keep button in unregistered state
+                    updateWebhookButton('unregistered');
+                }
+            }).fail(function (xhr, textStatus, errorThrown) {
+                $resultDiv.html('<span class="pix-webhook-register-error">AJAX request failed: ' + textStatus + '</span>');
                 updateWebhookStatusIndicator('inactive');
                 // Keep button in unregistered state
                 updateWebhookButton('unregistered');
-            }
-        }).fail(function (xhr, textStatus, errorThrown) {
-            $resultDiv.html('<span class="pix-webhook-register-error">AJAX request failed: ' + textStatus + '</span>');
-            updateWebhookStatusIndicator('inactive');
-            // Keep button in unregistered state
-            updateWebhookButton('unregistered');
-        });
+            });
+        }
     });
 
     /**
