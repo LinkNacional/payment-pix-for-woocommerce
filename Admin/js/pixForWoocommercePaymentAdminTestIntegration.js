@@ -96,6 +96,8 @@ jQuery(document).ready(function ($) {
                 $resultDiv.append('<span class="pix-webhook-register-success">' + response.data.message + '</span>');
                 // Update indicator to active state
                 updateWebhookStatusIndicator('active');
+                // Update button to registered state
+                updateWebhookButton('registered');
             } else {
                 var errorMsg = response.data && response.data.message 
                     ? response.data.message 
@@ -103,10 +105,14 @@ jQuery(document).ready(function ($) {
                 $resultDiv.append('<span class="pix-webhook-register-error">' + errorMsg + '</span>');
                 // Update indicator to inactive state
                 updateWebhookStatusIndicator('inactive');
+                // Keep button in unregistered state
+                updateWebhookButton('unregistered');
             }
         }).fail(function (xhr, textStatus, errorThrown) {
             $resultDiv.html('<span class="pix-webhook-register-error">AJAX request failed: ' + textStatus + '</span>');
             updateWebhookStatusIndicator('inactive');
+            // Keep button in unregistered state
+            updateWebhookButton('unregistered');
         });
     });
 
@@ -133,13 +139,41 @@ jQuery(document).ready(function ($) {
                 
                 if (webhookStatus.registered === true) {
                     updateWebhookStatusIndicator('active');
+                    updateWebhookButton('registered');
                 } else {
                     updateWebhookStatusIndicator('inactive');
+                    updateWebhookButton('unregistered');
                 }
             }
         }).fail(function() {
             // If AJAX fails, keep current status
         });
+    }
+
+    /**
+     * WEBHOOK: Update webhook button state based on registration status
+     * @param {string} status - 'registered' or 'unregistered'
+     */
+    function updateWebhookButton(status) {
+        var $button = $('#register_webhook');
+        
+        if (!$button.length) return;
+        
+        if (status === 'registered') {
+            $button
+                .prop('disabled', true)
+                .removeClass('button-primary')
+                .addClass('button-secondary')
+                .text('Webhook Already Registered')
+                .attr('title', 'Webhook is already registered. Unregister first to register again.');
+        } else {
+            $button
+                .prop('disabled', false)
+                .removeClass('button-secondary')
+                .addClass('button-primary')
+                .text('Register Webhook with C6 Bank')
+                .removeAttr('title');
+        }
     }
     
     // Make function available globally for external calls
@@ -242,12 +276,15 @@ jQuery(document).ready(function ($) {
             
             if (webhookStatus.registered === true) {
                 updateWebhookStatusIndicator('active');
+                updateWebhookButton('registered');
             } else {
                 updateWebhookStatusIndicator('inactive');
+                updateWebhookButton('unregistered');
             }
         } else {
             // Default to inactive state if no status available
             updateWebhookStatusIndicator('inactive');
+            updateWebhookButton('unregistered');
         }
     }
 

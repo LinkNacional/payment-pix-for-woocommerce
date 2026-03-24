@@ -349,31 +349,32 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'input_description' => esc_attr__('Test your Pix integration after saving.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'webhook_settings' => array(
-                'title' => esc_attr__('Webhook Configuration', 'payment-gateway-pix-for-woocommerce'),
+                'title' => esc_attr__('Webhook', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'title',
-                'description' => esc_attr__('Configure webhook to receive automatic payment confirmations from C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Set up your webhook to automatically update WooCommerce order statuses when Pix payments are confirmed by C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'webhook_url' => array(
                 'title' => esc_attr__('Webhook URL', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'text',
-                'description' => esc_attr__('This is the URL that C6 Bank will use to send payment notifications. Use the register button below to configure it automatically.', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('C6 Bank will send instant payment notifications to this endpoint. You do not need to edit this manually.', 'payment-gateway-pix-for-woocommerce'),
                 'default' => LknPaymentPixForWoocommercePixC6Endpoint::get_webhook_url(),
                 'custom_attributes' => array(
                     'readonly' => 'readonly'
                 ),
                 'block_title' => esc_attr__('Webhook URL', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => esc_attr__('URL for C6 Bank notifications.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('This URL receives automatic payment confirmations from C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Your store\'s notification endpoint.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Read-only URL. Use the button below to register it automatically.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'register_webhook' => array(
                 'title' => esc_attr__('Register Webhook', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'button',
-                'label' => esc_attr__('Register Webhook with C6 Bank', 'payment-gateway-pix-for-woocommerce'),
-                'description' => esc_attr__('Click to automatically register the webhook URL with C6 Bank API. Make sure your credentials are saved and valid before using this feature.', 'payment-gateway-pix-for-woocommerce'),
+                'label' => $this->get_webhook_button_label(),
+                'description' => esc_attr__('Important: Please save your API credentials before registering. Click to automatically link this webhook with C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
                 'block_title' => esc_attr__('Register Webhook', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => esc_attr__('Automatically register webhook with C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Register webhook automatically with C6 Bank API.', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Sync webhook with C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Registers the URL above with the C6 API to enable automatic order updates.', 'payment-gateway-pix-for-woocommerce'),
+                'custom_attributes' => $this->get_webhook_button_attributes(),
                 'join' => 'webhook_url'
             ),
         );
@@ -1105,6 +1106,41 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             'registered_at' => '',
             'webhook_url' => ''
         ];
+    }
+
+    /**
+     * WEBHOOK: Get button label based on registration status
+     * @return string
+     */
+    private function get_webhook_button_label()
+    {
+        $status = $this->get_webhook_registration_status();
+        
+        if ($status['registered']) {
+            return esc_attr__('Webhook Already Registered', 'payment-gateway-pix-for-woocommerce');
+        }
+        
+        return esc_attr__('Register Webhook with C6 Bank', 'payment-gateway-pix-for-woocommerce');
+    }
+
+    /**
+     * WEBHOOK: Get button attributes based on registration status
+     * @return array
+     */
+    private function get_webhook_button_attributes()
+    {
+        $status = $this->get_webhook_registration_status();
+        $attributes = [];
+        
+        if ($status['registered']) {
+            $attributes['disabled'] = 'disabled';
+            $attributes['class'] = 'button button-secondary';
+            $attributes['title'] = esc_attr__('Webhook is already registered. Unregister first to register again.', 'payment-gateway-pix-for-woocommerce');
+        } else {
+            $attributes['class'] = 'button button-primary';
+        }
+        
+        return $attributes;
     }
 
     /**
