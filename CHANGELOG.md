@@ -1,3 +1,7 @@
+# 1.7.0 - 23/03/2026
+* Novo sistema de webhook para C6.
+* Ajuste nas notas do pedido no C6.
+
 # 1.6.3 - 19/03/2026
 * Remoção da validação MIME para os arquivos de certificado.
 

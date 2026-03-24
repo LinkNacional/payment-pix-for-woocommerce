@@ -188,6 +188,10 @@ class LknPaymentPixForWoocommerce
         // SECURITY: Removed insecure generate_nonce functionality - each gateway generates its own nonces
         $this->loader->add_action('wp_ajax_pixforwoo_test_c6_pix_charge', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_test_c6_pix_charge');
         // SECURITY: Removed wp_ajax_nopriv_pixforwoo_test_c6_pix_charge - test integration requires authentication
+        $this->loader->add_action('wp_ajax_pixforwoo_register_c6_webhook', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_register_c6_webhook');
+        // SECURITY: Webhook registration requires authentication - no nopriv hook
+        $this->loader->add_action('wp_ajax_pixforwoo_get_c6_webhook_status', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_get_c6_webhook_status');
+        // SECURITY: Get webhook status requires authentication - no nopriv hook
 
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixCieloClass->id, $this->LknPaymentPixForWoocommercePixCieloClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixCieloClass, "showPix");
@@ -307,9 +311,9 @@ class LknPaymentPixForWoocommerce
      */
     public function add_cron_intervals($schedules)
     {
-        $schedules['lkn_five_minutes'] = array(
-            'interval' => 300, // 5 minutos em segundos
-            'display'  => __('Every 5 Minutes', 'payment-gateway-pix-for-woocommerce')
+        $schedules['lkn_one_minute'] = array(
+            'interval' => 60, // 1 minuto em segundos
+            'display'  => __('Every 1 Minute', 'payment-gateway-pix-for-woocommerce')
         );
         return $schedules;
     }
