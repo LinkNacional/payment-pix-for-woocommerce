@@ -362,8 +362,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     'readonly' => 'readonly'
                 ),
                 'block_title' => esc_attr__('Webhook URL', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => esc_attr__('Your store\'s notification endpoint.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Read-only URL. Use the button below to register it automatically.', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('URL for C6 Bank notifications is used for payment confirmation', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('This URL receives automatic payment confirmations from C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'register_webhook' => array(
                 'title' => esc_attr__('Register Webhook', 'payment-gateway-pix-for-woocommerce'),
