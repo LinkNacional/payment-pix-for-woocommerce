@@ -1047,7 +1047,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             update_option('lkn_c6_webhook_status', [
                 'registered' => 'yes',
                 'webhook_url' => $webhook_url,
-                'registered_at' => date('Y-m-d H:i:s')
+                'registered_at' => gmdate('Y-m-d H:i:s')
             ]);
 
             wp_send_json_success([

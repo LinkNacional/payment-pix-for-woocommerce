@@ -593,7 +593,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 'message' => 'C6 Webhook received',
                 'payload' => $payload,
                 'headers' => $headers,
-                'timestamp' => date('Y-m-d H:i:s')
+                'timestamp' => gmdate('Y-m-d H:i:s')
             ));
         }
 
@@ -633,8 +633,8 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 $order->update_status('processing');
                 $order->add_order_note(
                     '[lkn_pix_for_woocommerce_c6] ' . sprintf(
-                        // translators: %s is the payment value formatted by wc_price().
-                        __('Payment completed via PIX C6 Webhook. Value: %s. TxID: %s', 'payment-gateway-pix-for-woocommerce'),
+                        // translators: %1$s is the payment value formatted by wc_price(), %2$s is the transaction ID.
+                        __('Payment completed via PIX C6 Webhook. Value: %1$s. TxID: %2$s', 'payment-gateway-pix-for-woocommerce'),
                         wc_price($order->get_total()),
                         $txid
                     )
@@ -654,7 +654,8 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         // Other statuses (expired, cancelled, etc.)
         $order->add_order_note(
             '[lkn_pix_for_woocommerce_c6] ' . sprintf(
-                __('PIX C6 Webhook: Status updated to %s. TxID: %s', 'payment-gateway-pix-for-woocommerce'),
+                // translators: %1$s is the PIX status, %2$s is the transaction ID.
+                __('PIX C6 Webhook: Status updated to %1$s. TxID: %2$s', 'payment-gateway-pix-for-woocommerce'),
                 $pix_status,
                 $txid
             )
@@ -741,7 +742,8 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return array(
                 'success' => false,
                 'error' => sprintf(
-                    __('Failed to register webhook (HTTP %d): %s', 'payment-gateway-pix-for-woocommerce'),
+                    // translators: %1$d is the HTTP response code, %2$s is the response body.
+                    __('Failed to register webhook (HTTP %1$d): %2$s', 'payment-gateway-pix-for-woocommerce'),
                     $response_code,
                     $response_body
                 )
