@@ -80,6 +80,11 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     public $logger;
 
     /**
+     * URL do webhook para receber notificações
+     */
+    public $webhook_url;
+
+    /**
      * Construtor da classe
      */
     public function __construct()

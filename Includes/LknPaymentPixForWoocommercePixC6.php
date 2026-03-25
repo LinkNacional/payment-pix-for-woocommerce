@@ -33,7 +33,27 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         add_filter('woocommerce_new_order_note_data', array($this, 'add_gateway_name_to_notes'), 10, 2);
     }
 
-    public function showPix($orderWCID)
+    public function showPixBefore($orderWCID)
+    {
+        $pix_position = $this->get_option('pix_display_position', 'before');
+        
+        // Só mostra PIX neste hook se configurado para 'before'
+        if ($pix_position === 'before') {
+            $this->displayPix($orderWCID);
+        }
+    }
+
+    public function showPixAfter($orderWCID)
+    {
+        $pix_position = $this->get_option('pix_display_position', 'before');
+        
+        // Só mostra PIX neste hook se configurado para 'after'
+        if ($pix_position === 'after') {
+            $this->displayPix($orderWCID);
+        }
+    }
+
+    private function displayPix($orderWCID)
     {
         $order = wc_get_order($orderWCID);
 
@@ -323,6 +343,20 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_title' => esc_attr__('Hide Pix QRCode', 'payment-gateway-pix-for-woocommerce'),
                 'block_sub_title' => esc_attr__('Hide Pix QRCode for completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Hide Pix QRCode for customers with completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'pix_display_position' => array(
+                'title' => esc_attr__('PIX Display Position', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'select',
+                'description' => esc_attr__('Choose where to display the PIX QR Code on order details page.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip' => true,
+                'default' => 'before',
+                'options' => array(
+                    'before' => esc_attr__('Before Order Table', 'payment-gateway-pix-for-woocommerce'),
+                    'after' => esc_attr__('After Order Table', 'payment-gateway-pix-for-woocommerce'),
+                ),
+                'block_title' => esc_attr__('PIX Position', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Control where PIX appears on order page.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Select position for PIX display on customer order details.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'developer' => array(
                 'title' => esc_attr__('Developer', 'payment-gateway-pix-for-woocommerce'),
