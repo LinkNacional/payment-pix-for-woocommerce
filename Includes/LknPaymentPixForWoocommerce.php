@@ -182,16 +182,11 @@ class LknPaymentPixForWoocommerce
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixPagHiperClass->id, $this->LknPaymentPixForWoocommercePixPagHiperClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixPagHiperClass, "showPix");
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixC6Class->id, $this->LknPaymentPixForWoocommercePixC6Class, "process_admin_options");
-        $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixC6Class, "showPix");
+        $this->loader->add_action('woocommerce_order_details_before_order_table', $this->LknPaymentPixForWoocommercePixC6Class, "showPix");
         $this->loader->add_action('wp_ajax_lkn_pix_for_woocommerce_c6_save_settings', $this->LknPaymentPixForWoocommercePixC6Class, 'lkn_pix_for_woocommerce_c6_save_settings');
-        // SECURITY: Removed wp_ajax_nopriv_ hooks to prevent unauthenticated access
-        // SECURITY: Removed insecure generate_nonce functionality - each gateway generates its own nonces
         $this->loader->add_action('wp_ajax_pixforwoo_test_c6_pix_charge', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_test_c6_pix_charge');
-        // SECURITY: Removed wp_ajax_nopriv_pixforwoo_test_c6_pix_charge - test integration requires authentication
         $this->loader->add_action('wp_ajax_pixforwoo_register_c6_webhook', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_register_c6_webhook');
-        // SECURITY: Webhook registration requires authentication - no nopriv hook
         $this->loader->add_action('wp_ajax_pixforwoo_get_c6_webhook_status', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_get_c6_webhook_status');
-        // SECURITY: Get webhook status requires authentication - no nopriv hook
 
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixCieloClass->id, $this->LknPaymentPixForWoocommercePixCieloClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixCieloClass, "showPix");
