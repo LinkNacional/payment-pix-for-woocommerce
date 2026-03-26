@@ -307,7 +307,7 @@
                 }
             },
             error: function() {
-                console.log('Erro ao verificar status do pagamento');
+                console.error('Erro ao verificar status do pagamento');
             }
         });
     }

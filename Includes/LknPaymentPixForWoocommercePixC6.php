@@ -419,10 +419,34 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
         $generate_pix_button = isset($settings['generate_pix_button']) ? $settings['generate_pix_button'] : 'no';
 
+        // Check for Brazilian checkout field plugins
+        $wcbcf_settings = get_option('wcbcf_settings');
+        $woo_better_calc_person_type = get_option('woo_better_calc_person_type_select', 'none');
+        
+        $brazilian_fields_active = is_plugin_active('woocommerce-extra-checkout-fields-for-brazil/woocommerce-extra-checkout-fields-for-brazil.php');
+        $woo_better_active = is_plugin_active('woo-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php') || is_plugin_active('wc-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php');
+        
+        // Determine if we should use external CPF/CNPJ fields
+        $use_external_cpf_field = false;
+        $external_cpf_source = 'none';
+        
+        // Check Brazilian Fields plugin
+        if ($brazilian_fields_active && is_array($wcbcf_settings) && "1" === $wcbcf_settings['person_type']) {
+            $use_external_cpf_field = true;
+            $external_cpf_source = 'brazilian_fields';
+        }
+        // Check Woo Better Calculator plugin 
+        elseif ($woo_better_active && 'none' !== $woo_better_calc_person_type) {
+            $use_external_cpf_field = true;
+            $external_cpf_source = 'woo_better';
+        }
+
         wc_get_template(
             '/pixForWoocommercePaymentFieldsPixC6.php',
             array(
                 'generate_pix_button' => $generate_pix_button,
+                'use_external_cpf_field' => $use_external_cpf_field,
+                'external_cpf_source' => $external_cpf_source,
             ),
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
@@ -434,6 +458,27 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
             true
         );
+        
+        // Enqueue external fields handler if needed
+        if ($use_external_cpf_field) {
+            wp_enqueue_script(
+                'lkn-pix-for-woocommerce-c6-external-fields',
+                PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceC6ExternalFields.js',
+                array('jquery'),
+                PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+                true
+            );
+            
+            // Pass configuration to JavaScript
+            wp_localize_script(
+                'lkn-pix-for-woocommerce-c6-external-fields',
+                'pixC6ExternalFieldsConfig',
+                array(
+                    'use_external_cpf_field' => $use_external_cpf_field,
+                    'external_cpf_source' => $external_cpf_source,
+                )
+            );
+        }
         wp_enqueue_style('lknPaymentPixForWoocommercePixC6Css', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixC6.css', array(), '1.0.0', 'all');
         wp_enqueue_style('lknPaymentPixForWoocommercePixC6CssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
     }
@@ -451,8 +496,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
     public function process_payment($orderId)
     {
         $order = wc_get_order($orderId);
-
-        error_log(json_encode($_POST));
 
         try {
             // Get settings

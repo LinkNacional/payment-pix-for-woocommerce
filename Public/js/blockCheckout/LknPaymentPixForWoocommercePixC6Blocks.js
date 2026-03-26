@@ -1,6 +1,8 @@
 const settingsPixForWoocommerceC6 = window.wc.wcSettings.getSetting('lkn_pix_for_woocommerce_c6_data', {});
 const labelPixForWoocommerceC6 = window.wp.htmlEntities.decodeEntities(settingsPixForWoocommerceC6.title);
 const showPixButton = settingsPixForWoocommerceC6.generate_pix_button === 'yes';
+const useExternalCpfField = settingsPixForWoocommerceC6.use_external_cpf_field || false;
+const externalCpfSource = settingsPixForWoocommerceC6.external_cpf_source || 'none';
 
 const ContentPixForWoocommerceC6 = props => {
   const wcComponents = window.wc.blocksComponents;
@@ -8,7 +10,31 @@ const ContentPixForWoocommerceC6 = props => {
   const { eventRegistration, emitResponse } = props;
   const { onPaymentSetup } = eventRegistration;
 
-  // Remove a lógica de esconder/mostrar o botão padrão
+  // Function to get CPF/CNPJ from external plugins
+  const getExternalCpfValue = () => {
+    let cpfValue = '';
+    
+    if (externalCpfSource === 'brazilian_fields') {
+      // Try both CPF and CNPJ fields from Brazilian Fields plugin
+      const cpfField = document.querySelector('#billing_cpf');
+      const cnpjField = document.querySelector('#billing_cnpj');
+      
+      if (cpfField && cpfField.value) {
+        cpfValue = cpfField.value.replace(/\D/g, '');
+      } else if (cnpjField && cnpjField.value) {
+        cpfValue = cnpjField.value.replace(/\D/g, '');
+      }
+    } else if (externalCpfSource === 'woo_better') {
+      // Get value from Woo Better Calculator plugin
+      const documentField = document.querySelector('#billing_document');
+      
+      if (documentField && documentField.value) {
+        cpfValue = documentField.value.replace(/\D/g, '');
+      }
+    }
+    
+    return cpfValue;
+  };
 
   const handleCpfChange = value => {
     const numericValue = value.replace(/\D/g, '');
@@ -30,11 +56,14 @@ const ContentPixForWoocommerceC6 = props => {
 
   window.wp.element.useEffect(() => {
     const unsubscribe = onPaymentSetup(async () => {
+      // Get CPF/CNPJ value from external field or internal field
+      let cpfValue = useExternalCpfField ? getExternalCpfValue() : userCpf;
+      
       return {
         type: emitResponse.responseTypes.SUCCESS,
         meta: {
           paymentMethodData: {
-            pix_for_woocommerce_cpf_cnpj: userCpf
+            pix_for_woocommerce_cpf_cnpj: cpfValue
           }
         }
       };
@@ -62,13 +91,20 @@ const ContentPixForWoocommerceC6 = props => {
     "div",
     { className: "LknPixForWoocommerceC6PaymentFields" },
     window.wp.element.createElement("p", null, settingsPixForWoocommerceC6.description),
-    window.wp.element.createElement(wcComponents.TextInput, {
+    // Only render CPF/CNPJ field if not using external plugins
+    !useExternalCpfField && window.wp.element.createElement(wcComponents.TextInput, {
       id: "pix_for_woocommerce_cpf_cnpj",
       label: "CPF/CNPJ",
       value: userCpf,
       onChange: handleCpfChange,
       onBlur: handleCpfBlur
     }),
+    // Show notice if using external CPF field
+    useExternalCpfField && window.wp.element.createElement(
+      "p",
+      { className: "external-cpf-notice", style: { fontSize: "0.9em", color: "#666", fontStyle: "italic", textAlign: "center" } },
+      "CPF/CNPJ will be obtained from the document field above."
+    ),
     showPixButton && window.wp.element.createElement(
       "button",
       {
