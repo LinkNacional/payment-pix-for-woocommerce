@@ -94,8 +94,8 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return;
         }
 
-        // Se o pedido não está mais pendente, para o cron
-        if ($order->get_status() !== 'pending') {
+        // Se o pedido não está mais pendente ou aguardando, para o cron
+        if (!in_array($order->get_status(), array('pending', 'on-hold'))) {
             self::unschedule_c6_pix_check($order_id);
             return;
         }
@@ -214,9 +214,13 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
         $now = time() + $offset;
         if ( !empty($expiration_timestamp) && $now > intval($expiration_timestamp) ) {
-            $order->update_status('failed');
-            $order->add_order_note('[lkn_pix_for_woocommerce_c6] ' . __('Order automatically cancelled due to PIX expiration.', 'payment-gateway-pix-for-woocommerce'));
-            $order->save();
+            // Only update status if order is pending or on-hold
+            $current_status = $order->get_status();
+            if (in_array($current_status, array('pending', 'on-hold'))) {
+                $order->update_status('failed');
+                $order->add_order_note('[lkn_pix_for_woocommerce_c6] ' . __('Order automatically cancelled due to PIX expiration.', 'payment-gateway-pix-for-woocommerce'));
+                $order->save();
+            }
             return array('status' => 'expired');
         }
 
@@ -317,7 +321,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         if ($status === 'concluida') {
             $current_status = $order->get_status();
             
-            if ($current_status === 'pending') {
+            if (in_array($current_status, array('pending', 'on-hold'))) {
                 $order->update_status('processing');
                 $order->add_order_note(
                     '[lkn_pix_for_woocommerce_c6] ' . sprintf(
@@ -633,7 +637,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         // Process webhook based on status
         if (strtolower($pix_status) === 'concluida') {
             // Payment completed
-            if ($order->get_status() === 'pending') {
+            if (in_array($order->get_status(), array('pending', 'on-hold'))) {
                 $order->update_status('processing');
                 $order->add_order_note(
                     '[lkn_pix_for_woocommerce_c6] ' . sprintf(
