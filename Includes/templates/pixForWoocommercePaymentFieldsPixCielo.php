@@ -36,7 +36,7 @@
     </label>
     <input
         id="pixForWoocommerceCieloPixBillingCpf"
-        name="billing_cpf"
+        name="pix_cielo_for_woo_billing_cpf_cnpj"
         class="input-text"
         type="text"
         pattern="[0-9]*"
