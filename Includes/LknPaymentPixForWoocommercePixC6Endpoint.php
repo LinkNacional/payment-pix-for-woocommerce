@@ -214,7 +214,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
         $now = time() + $offset;
         if ( !empty($expiration_timestamp) && $now > intval($expiration_timestamp) ) {
-            $order->update_status('cancelled');
+            $order->update_status('failed');
             $order->add_order_note('[lkn_pix_for_woocommerce_c6] ' . __('Order automatically cancelled due to PIX expiration.', 'payment-gateway-pix-for-woocommerce'));
             $order->save();
             return array('status' => 'expired');
