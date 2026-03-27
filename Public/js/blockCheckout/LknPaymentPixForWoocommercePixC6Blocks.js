@@ -103,7 +103,7 @@ const ContentPixForWoocommerceC6 = props => {
     useExternalCpfField && window.wp.element.createElement(
       "p",
       { className: "external-cpf-notice", style: { fontSize: "0.9em", color: "#666", fontStyle: "italic", textAlign: "center" } },
-      "CPF/CNPJ will be obtained from the document field above."
+      "CPF/CNPJ will be obtained from the form above."
     ),
     showPixButton && window.wp.element.createElement(
       "button",

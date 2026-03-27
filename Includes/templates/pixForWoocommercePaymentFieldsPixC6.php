@@ -65,7 +65,7 @@ if (! defined('ABSPATH')) {
         <?php else : ?>
         <!-- External CPF/CNPJ field notice -->
         <p class="external-cpf-notice" style="padding: 10px 0; font-size: 0.9em; color: #666; font-style: italic; text-align: center;">
-            <?php esc_html_e('CPF/CNPJ will be obtained from the document field above.', 'payment-gateway-pix-for-woocommerce'); ?>
+            <?php esc_html_e('CPF/CNPJ will be obtained from the form above.', 'payment-gateway-pix-for-woocommerce'); ?>
         </p>
         <!-- Hidden input to store external CPF/CNPJ value -->
         <input type="hidden" id="external_pix_cpf_cnpj" name="pix_for_woocommerce_cpf_cnpj" value="" />
