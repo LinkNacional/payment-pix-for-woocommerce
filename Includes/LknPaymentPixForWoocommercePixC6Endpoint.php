@@ -83,30 +83,121 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return;
         }
 
-        // Verifica se já passou o tempo limite configurado
-        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
-        $expiration_minutes = isset($settings['pix_expiration_minutes']) ? intval($settings['pix_expiration_minutes']) : 1440; // Default 24h
-        $expiration_seconds = $expiration_minutes * 60;
-        
-        $cron_started = $order->get_meta('_c6_pix_cron_started');
-        if ($cron_started && (time() - intval($cron_started)) > $expiration_seconds) {
-            self::unschedule_c6_pix_check($order_id);
-            return;
-        }
-
         // Se o pedido não está mais pendente ou aguardando, para o cron
         if (!in_array($order->get_status(), array('pending', 'on-hold'))) {
             self::unschedule_c6_pix_check($order_id);
             return;
         }
 
-        // Verifica o status usando a mesma lógica do REST API
-        $result = self::verify_c6_pix_status_internal($order_id);
+        // STEP 1: Verificar se PIX expirou
+        if (self::is_pix_expired($order)) {
+            self::expire_order($order, 'PIX expiration time reached');
+            self::unschedule_c6_pix_check($order_id);
+            return;
+        }
 
-        // Se o status for concluída, para o cron
-        if (isset($result['status']) && $result['status'] === 'concluida') {
+        // STEP 2: Verificar na API C6 (sem parar cron em caso de erro)
+        $api_result = self::query_c6_pix_api($order_id);
+        
+        if ($api_result === 'concluida') {
+            // PIX foi pago - parar cron
             self::unschedule_c6_pix_check($order_id);
         }
+        // Se erro na API ou status "pending", continuar cron (próxima verificação)
+    }
+
+    /**
+     * SOLID: Single Responsibility - verifica APENAS se PIX expirou
+     */
+    private static function is_pix_expired($order)
+    {
+        $expiration_timestamp = $order->get_meta('_c6_pix_expiration');
+        
+        if (empty($expiration_timestamp)) {
+            // Fallback: usar tempo de início do cron
+            $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+            $expiration_minutes = isset($settings['pix_expiration_minutes']) ? intval($settings['pix_expiration_minutes']) : 1440; // 24h
+            $expiration_seconds = $expiration_minutes * 60;
+            
+            $cron_started = $order->get_meta('_c6_pix_cron_started');
+            if ($cron_started && (time() - intval($cron_started)) > $expiration_seconds) {
+                return true;
+            }
+            return false;
+        }
+
+        $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
+        $now = time() + $offset;
+        
+        return $now > intval($expiration_timestamp);
+    }
+
+    /**
+     * SOLID: Single Responsibility - expira APENAS o pedido
+     */
+    private static function expire_order($order, $reason = 'PIX expired')
+    {
+        $current_status = $order->get_status();
+        if (!in_array($current_status, array('pending', 'on-hold'))) {
+            return; // Pedido já processado
+        }
+
+        $order->update_status('failed');
+        $order->add_order_note(
+            '[lkn_pix_for_woocommerce_c6] ' . sprintf(
+                __('Order automatically cancelled: %s', 'payment-gateway-pix-for-woocommerce'),
+                $reason
+            )
+        );
+        $order->save();
+
+        // Log para debug
+        if (class_exists('WC_Logger')) {
+            $logger = new WC_Logger();
+            $logger->log('info', 'Order expired automatically', 'lkn_pix_for_woocommerce_c6', array(
+                'order_id' => $order->get_id(),
+                'reason' => $reason,
+                'previous_status' => $current_status
+            ));
+        }
+    }
+
+    /**
+     * SOLID: Single Responsibility - consulta APENAS a API C6
+     * Retorna: 'concluida', 'pending', ou null (erro - não para cron)
+     */
+    private static function query_c6_pix_api($order_id)
+    {
+        try {
+            $result = self::verify_c6_pix_status_internal($order_id);
+            
+            if (isset($result['status'])) {
+                return $result['status'];
+            }
+            
+            // Se tem erro, logar mas NÃO parar cron
+            if (isset($result['error'])) {
+                if (class_exists('WC_Logger')) {
+                    $logger = new WC_Logger();
+                    $logger->log('warning', 'C6 API error (cron continues)', 'lkn_pix_for_woocommerce_c6', array(
+                        'order_id' => $order_id,
+                        'error' => $result['error']
+                    ));
+                }
+            }
+            
+        } catch (Exception $e) {
+            // Exception - logar mas NÃO parar cron 
+            if (class_exists('WC_Logger')) {
+                $logger = new WC_Logger();
+                $logger->log('warning', 'C6 API exception (cron continues)', 'lkn_pix_for_woocommerce_c6', array(
+                    'order_id' => $order_id,
+                    'exception' => $e->getMessage()
+                ));
+            }
+        }
+        
+        return null; // Erro - continuar cron
     }
 
     private function check_cert_file($filepath) {
@@ -191,6 +282,18 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return new WP_REST_Response(array('error' => 'Missing orderId'), 400);
         }
 
+        $order = wc_get_order($orderId);
+        if (!$order) {
+            return new WP_REST_Response(array('error' => 'Order not found'), 404);
+        }
+
+        // STEP 1: Verificar se PIX expirou ANTES da requisição à API
+        if (self::is_pix_expired($order)) {
+            self::expire_order($order, 'PIX expiration detected on status check');
+            return new WP_REST_Response(array('status' => 'expired'), 200);
+        }
+
+        // STEP 2: Consultar API apenas se não expirou
         $result = self::verify_c6_pix_status_internal($orderId);
 
         if (isset($result['error'])) {
@@ -201,7 +304,9 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     }
 
     /**
-     * Função interna para verificar status do PIX (usada pelo REST API e pelo cron)
+     * SOLID: Single Responsibility - FAZ APENAS a requisição à API C6
+     * NÃO verifica expiração (responsabilidade separada)
+     * Usada pelo REST API e pelo cron
      */
     public static function verify_c6_pix_status_internal($order_id)
     {
@@ -210,20 +315,8 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return array('error' => 'Order not found', 'code' => 404);
         }
 
-        $expiration_timestamp = $order->get_meta('_c6_pix_expiration');
-        $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
-        $now = time() + $offset;
-        if ( !empty($expiration_timestamp) && $now > intval($expiration_timestamp) ) {
-            // Only update status if order is pending or on-hold
-            $current_status = $order->get_status();
-            if (in_array($current_status, array('pending', 'on-hold'))) {
-                $order->update_status('failed');
-                $order->add_order_note('[lkn_pix_for_woocommerce_c6] ' . __('Order automatically cancelled due to PIX expiration.', 'payment-gateway-pix-for-woocommerce'));
-                $order->save();
-            }
-            return array('status' => 'expired');
-        }
-
+        // PREPARAR dados para requisição
+        // PREPARAR dados para requisição
         $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
         $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
         $base_url = ($environment === 'sandbox')
@@ -240,14 +333,14 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $crt_path = !empty($crt_content) ? self::create_temp_certificate_file($crt_content, 'crt') : '';
         $key_path = !empty($key_content) ? self::create_temp_certificate_file($key_content, 'key') : '';
 
+        // VALIDAR credenciais
         if (empty($client_id) || empty($client_secret)) {
+            self::log_api_error('C6 credentials missing', array('order_id' => $order_id));
             return array('error' => 'Client ID or Client Secret not configured.', 'code' => 500);
         }
-        if (empty($crt_content)) {
-            return array('error' => 'Certificate .crt not configured.', 'code' => 500);
-        }
-        if (empty($key_content)) {
-            return array('error' => 'Certificate .key not configured.', 'code' => 500);
+        if (empty($crt_content) || empty($key_content)) {
+            self::log_api_error('C6 certificates missing', array('order_id' => $order_id));
+            return array('error' => 'Certificate not configured.', 'code' => 500);
         }
 
         $pixTxID = $order->get_meta('_pix_txid');
@@ -255,16 +348,20 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return array('status' => 'pending');
         }
 
-        // Token logic (8 min)
-        $access_token = $order->get_meta('_c6_auth_token');
-        $token_expiration = $order->get_meta('_c6_auth_expiration');
+        // OBTER token de autenticação 
         $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
         $now = time() + $offset;
+        $access_token = $order->get_meta('_c6_auth_token');
+        $token_expiration = $order->get_meta('_c6_auth_expiration');
 
         if (empty($access_token) || empty($token_expiration) || ($now > $token_expiration)) {
             $auth_result = self::get_c6_auth_token($client_id, $client_secret, $base_url);
 
             if (!empty($auth_result['error'])) {
+                self::log_api_error('C6 auth failed in status check', array(
+                    'order_id' => $order_id,
+                    'error' => $auth_result['error']
+                ));
                 return array('error' => $auth_result['error'], 'code' => 500);
             }
 
@@ -276,7 +373,15 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             $order->save();
         }
 
-        // Check Pix status by txid
+        // FAZER requisição à API C6
+        return self::make_c6_api_request($access_token, $crt_path, $key_path, $base_url, $pixTxID, $order_id);
+    }
+
+    /**
+     * SOLID: Single Responsibility - FAZ APENAS a requisição HTTP à API C6
+     */
+    private static function make_c6_api_request($access_token, $crt_path, $key_path, $base_url, $pixTxID, $order_id)
+    {
         $pix_status_url = $base_url . '/v2/pix/cob/' . urlencode($pixTxID);
 
         // Hook para adicionar certificados ao cURL
@@ -308,33 +413,100 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             'timeout' => 20,
         ]);
 
-        // Remove o hook para não afetar outras requisições
+        // Remove hook
         remove_all_actions('http_api_curl');
 
+        // PROCESSAR resposta
         if (is_wp_error($response)) {
+            self::log_api_error('C6 API error in status check', array(
+                'order_id' => $order_id,
+                'error' => $response->get_error_message(),
+                'txid' => $pixTxID
+            ));
             return array('error' => 'Pix status error: ' . $response->get_error_message(), 'code' => 500);
+        }
+
+        $response_code = wp_remote_retrieve_response_code($response);
+        if ($response_code !== 200) {
+            self::log_api_error('C6 API non-200 response', array(
+                'order_id' => $order_id,
+                'response_code' => $response_code,
+                'response_body' => wp_remote_retrieve_body($response),
+                'txid' => $pixTxID
+            ));
         }
 
         $pix_data = json_decode(wp_remote_retrieve_body($response), true);
         $status = !empty($pix_data['status']) ? strtolower($pix_data['status']) : 'pending';
 
+        // Log para debug
+        self::log_api_info('C6 PIX status checked', array(
+            'order_id' => $order_id,
+            'txid' => $pixTxID,
+            'api_status' => $status,
+            'response_code' => $response_code
+        ));
+
+        // PROCESSAR pagamento aprovado 
         if ($status === 'concluida') {
-            $current_status = $order->get_status();
-            
-            if (in_array($current_status, array('pending', 'on-hold'))) {
-                $order->update_status('processing');
-                $order->add_order_note(
-                    '[lkn_pix_for_woocommerce_c6] ' . sprintf(
-                        // translators: %s is the payment value formatted by wc_price().
-                        __('Payment completed via PIX (C6 Bank). Value: %s', 'payment-gateway-pix-for-woocommerce'),
-                        wc_price($order->get_total())
-                    )
-                );
-                $order->save();
-            }
+            self::complete_payment($order_id, $pixTxID);
         }
 
         return array('status' => $status);
+    }
+
+    /**
+     * SOLID: Single Responsibility - completa APENAS o pagamento
+     */
+    private static function complete_payment($order_id, $pixTxID)
+    {
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            return;
+        }
+
+        $current_status = $order->get_status();
+        
+        if (in_array($current_status, array('pending', 'on-hold'))) {
+            $order->update_status('processing');
+            $order->add_order_note(
+                '[lkn_pix_for_woocommerce_c6] ' . sprintf(
+                    // translators: %s is the payment value formatted by wc_price().
+                    __('Payment completed via PIX (C6 Bank). Value: %s', 'payment-gateway-pix-for-woocommerce'),
+                    wc_price($order->get_total())
+                )
+            );
+            $order->save();
+            
+            // Log completion
+            self::log_api_info('PIX payment completed via status check', array(
+                'order_id' => $order_id,
+                'txid' => $pixTxID,
+                'previous_status' => $current_status
+            ));
+        }
+    }
+
+    /**
+     * SOLID: Helper para logging de erros da API
+     */
+    private static function log_api_error($message, $context = array())
+    {
+        if (class_exists('WC_Logger')) {
+            $logger = new WC_Logger();
+            $logger->log('error', $message, 'lkn_pix_for_woocommerce_c6', $context);
+        }
+    }
+
+    /**
+     * SOLID: Helper para logging de info da API  
+     */
+    private static function log_api_info($message, $context = array())
+    {
+        if (class_exists('WC_Logger')) {
+            $logger = new WC_Logger();
+            $logger->log('info', $message, 'lkn_pix_for_woocommerce_c6', $context);
+        }
     }
 
     public static function create_pix_charge($access_token, $crt_path, $key_path, $base_url, $pix_key, $order, $extra_data = [])
