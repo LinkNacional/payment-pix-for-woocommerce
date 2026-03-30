@@ -439,14 +439,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $pix_data = json_decode(wp_remote_retrieve_body($response), true);
         $status = !empty($pix_data['status']) ? strtolower($pix_data['status']) : 'pending';
 
-        // Log para debug
-        self::log_api_info('C6 PIX status checked', array(
-            'order_id' => $order_id,
-            'txid' => $pixTxID,
-            'api_status' => $status,
-            'response_code' => $response_code
-        ));
-
         // PROCESSAR pagamento aprovado 
         if ($status === 'concluida') {
             self::complete_payment($order_id, $pixTxID);
@@ -800,11 +792,15 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         }
 
         $logger = new WC_Logger();
-        $logger->log('info', 'C6 Webhook received', 'lkn_pix_for_woocommerce_c6', array(
-            'payload' => $request->get_json_params(),
-            'headers' => $request->get_headers(),
-            'timestamp' => gmdate('Y-m-d H:i:s')
-        ));
+        $payload = $request->get_json_params();
+        $body_raw = $request->get_body();
+        
+        $logger->log('info', 'C6 Webhook received - DETAILED', 'lkn_pix_for_woocommerce_c6');
+        $logger->log('info', 'Raw Body: ' . wp_json_encode($body_raw), 'lkn_pix_for_woocommerce_c6');
+        $logger->log('info', 'JSON Payload: ' . wp_json_encode($payload), 'lkn_pix_for_woocommerce_c6');
+        $logger->log('info', 'Headers: ' . wp_json_encode($request->get_headers()), 'lkn_pix_for_woocommerce_c6');
+        $logger->log('info', 'Method: ' . $request->get_method(), 'lkn_pix_for_woocommerce_c6');
+        $logger->log('info', 'Content-Type: ' . $request->get_content_type(), 'lkn_pix_for_woocommerce_c6');
     }
 
     /**
@@ -813,10 +809,34 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     private function validate_webhook_payload($request)
     {
         $payload = $request->get_json_params();
+        
+        // Log detalhado para debug
+        if (class_exists('WC_Logger')) {
+            $logger = new WC_Logger();
+            $logger->log('info', 'Validating webhook payload', 'lkn_pix_for_woocommerce_c6');
+            $logger->log('info', 'Payload is_null: ' . (is_null($payload) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
+            $logger->log('info', 'Payload empty: ' . (empty($payload) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
+            
+            if (is_array($payload)) {
+                $logger->log('info', 'Payload keys: ' . wp_json_encode(array_keys($payload)), 'lkn_pix_for_woocommerce_c6');
+                $logger->log('info', 'Has status: ' . (isset($payload['status']) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
+                $logger->log('info', 'Has service: ' . (isset($payload['service']) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
+                $logger->log('info', 'Has information: ' . (isset($payload['information']) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
+            } else {
+                $logger->log('info', 'Payload is not array, type: ' . gettype($payload), 'lkn_pix_for_woocommerce_c6');
+            }
+        }
 
         // Basic structure validation
         if (empty($payload) || !isset($payload['status']) || !isset($payload['service']) || !isset($payload['information'])) {
-            $this->log_error('Invalid C6 webhook payload - missing required fields', array('payload' => $payload));
+            $this->log_error('Invalid C6 webhook payload - missing required fields', array(
+                'payload_dump' => wp_json_encode($payload),
+                'payload_type' => gettype($payload),
+                'is_empty' => empty($payload),
+                'has_status' => isset($payload['status']),
+                'has_service' => isset($payload['service']),
+                'has_information' => isset($payload['information'])
+            ));
             return new WP_REST_Response(array(
                 'status' => 'error',
                 'message' => 'Invalid webhook payload - missing required fields'
@@ -1093,7 +1113,12 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     {
         if (class_exists('WC_Logger')) {
             $logger = new WC_Logger();
-            $logger->log($level, $message, 'lkn_pix_for_woocommerce_c6', $context);
+            $logger->log($level, $message, 'lkn_pix_for_woocommerce_c6');
+            
+            // Log context separately for better visibility
+            if (!empty($context)) {
+                $logger->log($level, 'Context: ' . wp_json_encode($context), 'lkn_pix_for_woocommerce_c6');
+            }
         }
     }
 
@@ -1104,7 +1129,12 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     {
         if (class_exists('WC_Logger')) {
             $logger = new WC_Logger();
-            $logger->log('info', $message, 'lkn_pix_for_woocommerce_c6', $context);
+            $logger->log('info', $message, 'lkn_pix_for_woocommerce_c6');
+            
+            // Log context separately for better visibility
+            if (!empty($context)) {
+                $logger->log('info', 'Context: ' . wp_json_encode($context), 'lkn_pix_for_woocommerce_c6');
+            }
         }
     }
 
