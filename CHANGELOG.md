@@ -1,5 +1,4 @@
 # 1.8.0 - 26/03/2026
-* Novo gateway de pagamento Bradesco(beta).
 * Ajustes no gateway de pagamento da C6.
 
 # 1.7.0 - 23/03/2026

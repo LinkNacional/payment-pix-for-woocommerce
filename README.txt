@@ -188,7 +188,6 @@ If you need help or have questions, please post them in the [support forum](http
 
 == Changelog ==
 # 1.8.0 - 2026/03/26
-* New Bradesco payment gateway (beta).
 * Adjustments to the C6 payment gateway.
 
 # 1.7.0 - 2026/03/23
