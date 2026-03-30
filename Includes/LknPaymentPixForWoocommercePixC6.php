@@ -33,7 +33,27 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         add_filter('woocommerce_new_order_note_data', array($this, 'add_gateway_name_to_notes'), 10, 2);
     }
 
-    public function showPix($orderWCID)
+    public function showPixBefore($orderWCID)
+    {
+        $pix_position = $this->get_option('pix_display_position', 'before');
+        
+        // Só mostra PIX neste hook se configurado para 'before'
+        if ($pix_position === 'before') {
+            $this->displayPix($orderWCID);
+        }
+    }
+
+    public function showPixAfter($orderWCID)
+    {
+        $pix_position = $this->get_option('pix_display_position', 'before');
+        
+        // Só mostra PIX neste hook se configurado para 'after'
+        if ($pix_position === 'after') {
+            $this->displayPix($orderWCID);
+        }
+    }
+
+    private function displayPix($orderWCID)
     {
         $order = wc_get_order($orderWCID);
 
@@ -61,9 +81,9 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 !empty($expiration_timestamp) &&
                 $now > intval($expiration_timestamp)
             ) {
-                // Muda status para pending
-                $order->update_status('pending');
-                $order->add_order_note('[' . $this->id . '] ' . __('Order returned to pending and new Pix generated after expiration.', 'payment-gateway-pix-for-woocommerce'));
+                // Muda status para pendente
+                $order->update_status('pending', __('Awaiting payment - PIX regenerated after expiration.', 'payment-gateway-pix-for-woocommerce'));
+                $order->add_order_note('[' . $this->id . '] ' . __('Order returned to pending payment and new Pix generated after expiration.', 'payment-gateway-pix-for-woocommerce'));
 
                 // Dados necessários para gerar novo Pix
                 $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
@@ -324,6 +344,20 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_sub_title' => esc_attr__('Hide Pix QRCode for completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Hide Pix QRCode for customers with completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
             ),
+            'pix_display_position' => array(
+                'title' => esc_attr__('PIX Display Position', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'select',
+                'description' => esc_attr__('Choose where to display the PIX QR Code on order details page.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip' => true,
+                'default' => 'before',
+                'options' => array(
+                    'before' => esc_attr__('Before Order Table', 'payment-gateway-pix-for-woocommerce'),
+                    'after' => esc_attr__('After Order Table', 'payment-gateway-pix-for-woocommerce'),
+                ),
+                'block_title' => esc_attr__('PIX Position', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Control where PIX appears on order page.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Select position for PIX display on customer order details.', 'payment-gateway-pix-for-woocommerce'),
+            ),
             'developer' => array(
                 'title' => esc_attr__('Developer', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'title',
@@ -385,10 +419,34 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
         $generate_pix_button = isset($settings['generate_pix_button']) ? $settings['generate_pix_button'] : 'no';
 
+        // Check for Brazilian checkout field plugins
+        $wcbcf_settings = get_option('wcbcf_settings');
+        $woo_better_calc_person_type = get_option('woo_better_calc_person_type_select', 'none');
+        
+        $brazilian_fields_active = is_plugin_active('woocommerce-extra-checkout-fields-for-brazil/woocommerce-extra-checkout-fields-for-brazil.php');
+        $woo_better_active = is_plugin_active('woo-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php') || is_plugin_active('wc-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php');
+        
+        // Determine if we should use external CPF/CNPJ fields
+        $use_external_cpf_field = false;
+        $external_cpf_source = 'none';
+        
+        // Check Brazilian Fields plugin
+        if ($brazilian_fields_active && is_array($wcbcf_settings) && "1" === $wcbcf_settings['person_type']) {
+            $use_external_cpf_field = true;
+            $external_cpf_source = 'brazilian_fields';
+        }
+        // Check Woo Better Calculator plugin 
+        elseif ($woo_better_active && 'none' !== $woo_better_calc_person_type) {
+            $use_external_cpf_field = true;
+            $external_cpf_source = 'woo_better';
+        }
+
         wc_get_template(
             '/pixForWoocommercePaymentFieldsPixC6.php',
             array(
                 'generate_pix_button' => $generate_pix_button,
+                'use_external_cpf_field' => $use_external_cpf_field,
+                'external_cpf_source' => $external_cpf_source,
             ),
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
@@ -400,6 +458,27 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
             true
         );
+        
+        // Enqueue external fields handler if needed
+        if ($use_external_cpf_field) {
+            wp_enqueue_script(
+                'lkn-pix-for-woocommerce-c6-external-fields',
+                PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceC6ExternalFields.js',
+                array('jquery'),
+                PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+                true
+            );
+            
+            // Pass configuration to JavaScript
+            wp_localize_script(
+                'lkn-pix-for-woocommerce-c6-external-fields',
+                'pixC6ExternalFieldsConfig',
+                array(
+                    'use_external_cpf_field' => $use_external_cpf_field,
+                    'external_cpf_source' => $external_cpf_source,
+                )
+            );
+        }
         wp_enqueue_style('lknPaymentPixForWoocommercePixC6Css', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixC6.css', array(), '1.0.0', 'all');
         wp_enqueue_style('lknPaymentPixForWoocommercePixC6CssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
     }
@@ -523,7 +602,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             $order->save();
 
             // Força o status do pedido como pendente
-            $order->update_status('pending', __('Aguardando pagamento do PIX', 'payment-gateway-pix-for-woocommerce'));
+            $order->update_status('pending', __('Awaiting PIX payment', 'payment-gateway-pix-for-woocommerce'));
 
             // Adiciona nota informando que o PIX foi criado com sucesso
             $order->add_order_note(

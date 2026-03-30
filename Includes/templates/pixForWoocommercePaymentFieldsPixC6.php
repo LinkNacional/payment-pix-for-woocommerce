@@ -8,6 +8,7 @@ if (! defined('ABSPATH')) {
         <?php esc_html_e('Pay for your purchase with pix using Pix C6', 'payment-gateway-pix-for-woocommerce'); ?>
     </p>
     <div class="form-row form-row lknPaymentPixForWoocommerceC6InputContainer">
+        <?php if (!isset($use_external_cpf_field) || !$use_external_cpf_field) : ?>
         <label
             for="lknPaymentPixForWoocommerceC6Input"
             class="lknPaymentPixForWoocommerceC6InputLabel labels-with-icons"
@@ -36,7 +37,7 @@ if (! defined('ABSPATH')) {
                     <g>
                         <path
                             class="svg"
-                            d="M107.999,73c8.638,0,16.011-3.056,22.12-9.166c6.111-6.11,9.166-13.483,9.166-22.12c0-8.636-3.055-16.009-9.166-22.12c-6.11-6.11-13.484-9.165-22.12-9.165c-8.636,0-16.01,3.055-22.12,9.165c-6.111,6.111-9.166,13.484-9.166,22.12c0,8.637,3.055,16.01,9.166,22.12C91.99,69.944,99.363,73,107.999,73z"
+                            d="M107.999,73c8.638,0,16.011-3.056,22.12-9.166c6.111-6.11,9.166-13.483,9.166-22.12c0-8.636-3.055-16.009-9.166-22.120c-6.11-6.11-13.484-9.165-22.12-9.165c-8.636,0-16.01,3.055-22.12,9.165c-6.111,6.111-9.166,13.484-9.166,22.12c0,8.637,3.055,16.01,9.166,22.12C91.99,69.944,99.363,73,107.999,73z"
                             style="fill: rgb(21, 140, 186);"
                         ></path>
                         <path
@@ -61,6 +62,14 @@ if (! defined('ABSPATH')) {
             oninput="this.value = this.value.replace(/[^0-9]/g, '')"
             required
         />
+        <?php else : ?>
+        <!-- External CPF/CNPJ field notice -->
+        <p class="external-cpf-notice" style="padding: 10px 0; font-size: 0.9em; color: #666; font-style: italic; text-align: center;">
+            <?php esc_html_e('CPF/CNPJ will be obtained from the form above.', 'payment-gateway-pix-for-woocommerce'); ?>
+        </p>
+        <!-- Hidden input to store external CPF/CNPJ value -->
+        <input type="hidden" id="external_pix_cpf_cnpj" name="pix_for_woocommerce_cpf_cnpj" value="" />
+        <?php endif; ?>
         <?php if (isset($generate_pix_button) && $generate_pix_button === 'yes') : ?>
             <button
                 type="button"

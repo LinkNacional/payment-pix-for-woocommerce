@@ -3,6 +3,11 @@ jQuery(document).ready(function ($) {
     // WEBHOOK: Initialize webhook status indicator system
     initializeWebhookStatusSystem();
 
+    // Load Bradesco admin functionality if present
+    if (typeof initBradescoAdminFunctions === 'function') {
+        initBradescoAdminFunctions();
+    }
+
     // Test Integration functionality
     $('#test_integration').on('click', function (e) {
         e.preventDefault();

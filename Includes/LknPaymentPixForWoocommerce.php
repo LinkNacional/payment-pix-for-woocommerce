@@ -6,8 +6,29 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 use Lkn\PaymentPixForWoocommerce\Admin\LknPaymentPixForWoocommerceAdmin;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePix;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixPagHiper;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixPagHiperEndpoint;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixPagHiperBlocks;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixC6;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixC6Endpoint;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixC6Blocks;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixCielo;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixCieloEndpoint;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixCieloBlocks;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixCieloRequest;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixRede;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixRedeEndpoint;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixRedeBlocks;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixRedeRequest;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixEndpoint;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixBlocks;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommerceLoader;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommerceI18n;
 use Lkn\PaymentPixForWoocommerce\PublicView\LknPaymentPixForWoocommercePublic;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommerceHelper;
+// use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixBradesco;
+// use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixBradescoEndpoint;
+// use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixBradescoBlocks;
 use WC_Order;
 
 /**
@@ -98,6 +119,8 @@ class LknPaymentPixForWoocommerce
     public $LknPaymentPixForWoocommercePixCieloClass;
     public $LknPaymentPixForWoocommercePixCieloEndpointClass;
     public $LknPaymentPixForWoocommercePixRedeClass;
+    // public $LknPaymentPixForWoocommercePixBradescoClass;
+    // public $LknPaymentPixForWoocommercePixBradescoEndpointClass;
     public $LknPaymentPixForWoocommerceHelper;
     public $LknPaymentPixForWoocommercePixEndpointClass;
     public $LknPaymentPixForWoocommercePixRedeEndpointClass;
@@ -116,6 +139,8 @@ class LknPaymentPixForWoocommerce
             $this->LknPaymentPixForWoocommercePixEndpointClass = new LknPaymentPixForWoocommercePixEndpoint();
             $this->LknPaymentPixForWoocommercePixRedeClass = new LknPaymentPixForWoocommercePixRede();
             $this->LknPaymentPixForWoocommercePixRedeEndpointClass = new LknPaymentPixForWoocommercePixRedeEndpoint();
+            // $this->LknPaymentPixForWoocommercePixBradescoClass = new LknPaymentPixForWoocommercePixBradesco();
+            // $this->LknPaymentPixForWoocommercePixBradescoEndpointClass = new LknPaymentPixForWoocommercePixBradescoEndpoint();
             $this->define_admin_hooks();
             $this->define_public_hooks();
         }
@@ -182,16 +207,12 @@ class LknPaymentPixForWoocommerce
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixPagHiperClass->id, $this->LknPaymentPixForWoocommercePixPagHiperClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixPagHiperClass, "showPix");
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixC6Class->id, $this->LknPaymentPixForWoocommercePixC6Class, "process_admin_options");
-        $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixC6Class, "showPix");
+        $this->loader->add_action('woocommerce_order_details_before_order_table', $this->LknPaymentPixForWoocommercePixC6Class, "showPixBefore");
+        $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixC6Class, "showPixAfter");
         $this->loader->add_action('wp_ajax_lkn_pix_for_woocommerce_c6_save_settings', $this->LknPaymentPixForWoocommercePixC6Class, 'lkn_pix_for_woocommerce_c6_save_settings');
-        // SECURITY: Removed wp_ajax_nopriv_ hooks to prevent unauthenticated access
-        // SECURITY: Removed insecure generate_nonce functionality - each gateway generates its own nonces
         $this->loader->add_action('wp_ajax_pixforwoo_test_c6_pix_charge', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_test_c6_pix_charge');
-        // SECURITY: Removed wp_ajax_nopriv_pixforwoo_test_c6_pix_charge - test integration requires authentication
         $this->loader->add_action('wp_ajax_pixforwoo_register_c6_webhook', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_register_c6_webhook');
-        // SECURITY: Webhook registration requires authentication - no nopriv hook
         $this->loader->add_action('wp_ajax_pixforwoo_get_c6_webhook_status', $this->LknPaymentPixForWoocommercePixC6Class, 'pixforwoo_get_c6_webhook_status');
-        // SECURITY: Get webhook status requires authentication - no nopriv hook
 
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixCieloClass->id, $this->LknPaymentPixForWoocommercePixCieloClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixCieloClass, "showPix");
@@ -202,6 +223,11 @@ class LknPaymentPixForWoocommerce
 
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixRedeClass->id, $this->LknPaymentPixForWoocommercePixRedeClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixRedeClass, "showPix");
+        
+        // $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixBradescoClass->id, $this->LknPaymentPixForWoocommercePixBradescoClass, "process_admin_options");
+        // $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixBradescoClass, "showPix");
+        // $this->loader->add_action('wp_ajax_pixforwoo_test_bradesco_integration', $this->LknPaymentPixForWoocommercePixBradescoClass, 'test_integration_callback');
+        // $this->loader->add_action('wp_ajax_pixforwoo_register_bradesco_webhook', $this->LknPaymentPixForWoocommercePixBradescoClass, 'register_webhook_callback');
 
         //Cron rede de verificação de pagamento Rede PIX
         $this->loader->add_action('lkn_schedule_check_rede_pix_payment_hook', LknPaymentPixForWoocommercePixRedeRequest::class, 'checkPixRedeStatus', 10, 2);
@@ -209,6 +235,9 @@ class LknPaymentPixForWoocommerce
 
         //Cron de verificação de pagamento C6 PIX
         $this->loader->add_action('lkn_check_c6_pix_payment_hook', LknPaymentPixForWoocommercePixC6Endpoint::class, 'check_c6_pix_payment_status', 10, 1);
+        
+        //Cron de verificação de pagamento Bradesco PIX
+        // $this->loader->add_action('check_pix_bradesco_status', LknPaymentPixForWoocommercePixBradescoEndpoint::class, 'check_pix_status', 10, 1);
     }
 
     /**
@@ -234,6 +263,9 @@ class LknPaymentPixForWoocommerce
         if (isset($this->LknPaymentPixForWoocommercePixRedeClass)) {
             $gateways[] = $this->LknPaymentPixForWoocommercePixRedeClass;
         }
+        // if (isset($this->LknPaymentPixForWoocommercePixBradescoClass)) {
+        //     $gateways[] = $this->LknPaymentPixForWoocommercePixBradescoClass;
+        // }
         return $gateways;
     }
 
@@ -261,6 +293,9 @@ class LknPaymentPixForWoocommerce
         if (isset($this->LknPaymentPixForWoocommercePixC6Class)) {
             $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixC6Class, 'checkoutScripts');
         }
+        // if (isset($this->LknPaymentPixForWoocommercePixBradescoClass)) {
+        //     $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixBradescoClass, 'payment_scripts');
+        // }
         $this->loader->add_filter('plugin_action_links_' . PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME, $this, 'lknPaymentPixForWoocommercePluginRowMeta', 10, 2);
         
         if (isset($this->LknPaymentPixForWoocommercePixPagHiperEndpointClass)) {
@@ -281,6 +316,10 @@ class LknPaymentPixForWoocommerce
         
         if (isset($this->LknPaymentPixForWoocommercePixEndpointClass)) {
             $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixEndpointClass, 'registerRoutes');
+        }
+        
+        if (isset($this->LknPaymentPixForWoocommercePixBradescoEndpointClass)) {
+            $this->loader->add_action('rest_api_init', $this->LknPaymentPixForWoocommercePixBradescoEndpointClass, 'register_rest_routes');
         }
         
         $this->loader->add_filter('cron_schedules', $this, 'add_cron_intervals');
@@ -340,6 +379,7 @@ class LknPaymentPixForWoocommerce
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixC6Blocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixCieloBlocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixRedeBlocks());
+        // $payment_method_registry->register(new LknPaymentPixForWoocommercePixBradescoBlocks());
     }
 
     /**

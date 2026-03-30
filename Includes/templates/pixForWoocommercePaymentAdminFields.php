@@ -491,20 +491,20 @@ foreach ($form_fields as $key => $field) {
                 <div class="block-status-card block-status-card--success">
                     <div class="block-status-card-header">
                         <span class="dashicons dashicons-yes"></span>
-                        <h4 class="block-status-card-title">NEW: C6 Payment Gateway</h4>
+                        <h4 class="block-status-card-title"><?php esc_html_e('NEW: Bradesco PIX Gateway', 'payment-gateway-pix-for-woocommerce'); ?></h4>
                     </div>
                     <p class="block-status-card-description">
-                        Now you can integrate Pix payments directly with C6 Bank in WooCommerce.
+                        <?php esc_html_e('Now you can integrate PIX payments directly with Bradesco Bank in WooCommerce.', 'payment-gateway-pix-for-woocommerce'); ?>
                     </p>
                 </div>
 
                 <div class="block-status-card block-status-card--success">
                     <div class="block-status-card-header">
                         <span class="dashicons dashicons-layout"></span>
-                        <h4 class="block-status-card-title">NEW: Robust and Custom Template</h4>
+                        <h4 class="block-status-card-title"><?php esc_html_e('NEW: Robust and Custom Template', 'payment-gateway-pix-for-woocommerce'); ?></h4>
                     </div>
                     <p class="block-status-card-description">
-                        Try the new admin interface, more modern and intuitive for managing your payments.
+                        <?php esc_html_e('Try the new admin interface, more modern and intuitive for managing your payments.', 'payment-gateway-pix-for-woocommerce'); ?>
                     </p>
                 </div>
 
@@ -512,20 +512,20 @@ foreach ($form_fields as $key => $field) {
                     <div class="block-promotional-card-bg"></div>
                     <div class="block-promotional-card-content">
                         <h3 class="block-promotional-card-title">
-                            Plugin: Invoice Payment Link for WooCommerce
+                            <?php esc_html_e('Plugin: Invoice Payment Link for WooCommerce', 'payment-gateway-pix-for-woocommerce'); ?>
                         </h3>
                         <p class="block-promotional-card-description">
-                            The Invoice Payment Plugin is the complete solution for your business. With it, you can generate payment links, split purchases across multiple cards, set up recurring charges, apply discounts and fees, and create detailed quotes.
+                            <?php esc_html_e('The Invoice Payment Plugin is the complete solution for your business. With it, you can generate payment links, split purchases across multiple cards, set up recurring charges, apply discounts and fees, and create detailed quotes.', 'payment-gateway-pix-for-woocommerce'); ?>
                         </p>
                         <div class="block-promotional-card-buttons">
                             <a href="https://br.wordpress.org/plugins/invoice-payment-for-woocommerce/" target="_blank" class="block-promotional-card-btn block-promotional-card-btn-learn">
-                                Learn more
+                                <?php esc_html_e('Learn more', 'payment-gateway-pix-for-woocommerce'); ?>
                             </a>
                             <?php if (empty($invoice_plugin_installed) || !$invoice_plugin_installed): ?>
                                 <a href="<?php echo esc_url('/wp-admin/update.php?action=install-plugin&plugin=invoice-payment-for-woocommerce&_wpnonce=' . $install_nonce); ?>"
                                 target="_blank"
                                 class="block-promotional-card-btn block-promotional-card-btn-install">
-                                    Install
+                                    <?php esc_html_e('Install', 'payment-gateway-pix-for-woocommerce'); ?>
                                 </a>
                             <?php endif; ?>
                         </div>

@@ -156,6 +156,14 @@ class LknPaymentPixForWoocommerceAdmin {
 				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
 				true
 			);
+
+			// wp_enqueue_script(
+			// 	'payment-pix-for-woo-admin-gateway-bradesco-integration',
+			// 	plugin_dir_url(__FILE__) . 'js/pixForWoocommercePaymentAdminBradescoIntegration.js',
+			// 	array('jquery'),
+			// 	PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+			// 	true
+			// );
 		}
 	}
 }

@@ -277,13 +277,25 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
                 throw new Exception('Nome não informado');
             }
 
-            if (isset($_POST['billing_cpf']) && '' === $_POST['billing_cpf']) {
-                $_POST['billing_cpf'] = isset($_POST['billing_cnpj']) ? sanitize_text_field(wp_unslash($_POST['billing_cnpj'])) : '';
+            // Priority chain logic for CPF/CNPJ fields
+            $billing_document = '';
+            
+            if (!empty($_POST['pix_cielo_for_woo_billing_cpf_cnpj'])) {
+                // 1ª prioridade: Campo personalizado do PIX Cielo
+                $billing_document = sanitize_text_field(wp_unslash($_POST['pix_cielo_for_woo_billing_cpf_cnpj']));
+            } elseif (!empty($_POST['billing_cpf'])) {
+                // 2ª prioridade: Campo universal billing_cpf
+                $billing_document = sanitize_text_field(wp_unslash($_POST['billing_cpf']));
+            } elseif (!empty($_POST['billing_cnpj'])) {
+                // 3ª prioridade: Campo billing_cnpj (fallback)
+                $billing_document = sanitize_text_field(wp_unslash($_POST['billing_cnpj']));
             }
+            
+            $billing_document_clean = preg_replace('/[^0-9]/', '', $billing_document);
 
             $billingCpfCpnj = array(
-                'Identity' => isset($_POST['billing_cpf']) ? sanitize_text_field(wp_unslash($_POST['billing_cpf'])) : '',
-                'IdentityType' => isset($_POST['billing_cpf']) && strlen(sanitize_text_field(wp_unslash($_POST['billing_cpf']))) === 14 ? 'CPF' : 'CNPJ'
+                'Identity' => $billing_document_clean,
+                'IdentityType' => strlen($billing_document_clean) === 11 ? 'CPF' : 'CNPJ'
             );
 
             if ('' === $billingCpfCpnj['Identity'] || ! $this->validateCpfCnpj($billingCpfCpnj['Identity'])) {
