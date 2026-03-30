@@ -486,7 +486,12 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     {
         if (class_exists('WC_Logger')) {
             $logger = new WC_Logger();
-            $logger->log('error', $message, 'lkn_pix_for_woocommerce_c6', $context);
+            $logger->log('error', $message, 'lkn_pix_for_woocommerce_c6');
+            
+            // Log context separately for better visibility
+            if (!empty($context)) {
+                $logger->log('error', 'Context: ' . wp_json_encode($context), 'lkn_pix_for_woocommerce_c6');
+            }
         }
     }
 
@@ -497,7 +502,12 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     {
         if (class_exists('WC_Logger')) {
             $logger = new WC_Logger();
-            $logger->log('info', $message, 'lkn_pix_for_woocommerce_c6', $context);
+            $logger->log('info', $message, 'lkn_pix_for_woocommerce_c6');
+            
+            // Log context separately for better visibility
+            if (!empty($context)) {
+                $logger->log('info', 'Context: ' . wp_json_encode($context), 'lkn_pix_for_woocommerce_c6');
+            }
         }
     }
 
@@ -751,6 +761,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
     /**
      * WEBHOOK: Handle incoming C6 Pix webhook notifications
+     * C6 sends webhook in simplified format with txid already included
      */
     public function handle_c6_pix_webhook($request)
     {
@@ -763,17 +774,20 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return $validation_result;
         }
 
+        // Extract data from webhook (txid is already included!)
         $end_to_end_id = $validation_result['end_to_end_id'];
-        $pix_status = $validation_result['pix_status'];
+        $txid = $validation_result['txid'];
+        $transaction_data = array(
+            'txid' => $txid,
+            'valor' => $validation_result['valor'],
+            'horario' => $validation_result['horario'],
+            'chave' => $validation_result['chave']
+        );
 
-        // Query C6 API to get txid
-        $transaction_data = $this->query_pix_transaction($end_to_end_id);
-        if ($transaction_data instanceof WP_REST_Response) {
-            return $transaction_data;
-        }
+        $this->log_info('C6 Webhook data extracted', $transaction_data);
 
-        // Find WooCommerce order
-        $order = $this->find_order_by_txid($transaction_data['txid']);
+        // Find WooCommerce order by txid
+        $order = $this->find_order_by_txid($txid);
         if ($order instanceof WP_REST_Response) {
             return $order;
         }
@@ -805,93 +819,60 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
     /**
      * Validate webhook payload and extract required data
+     * C6 Bank sends webhook in format: {"pix":[{"endToEndId":"...", "valor":"...", "txid":"..."}]}
      */
     private function validate_webhook_payload($request)
     {
         $payload = $request->get_json_params();
         
-        // Log detalhado para debug
-        if (class_exists('WC_Logger')) {
-            $logger = new WC_Logger();
-            $logger->log('info', 'Validating webhook payload', 'lkn_pix_for_woocommerce_c6');
-            $logger->log('info', 'Payload is_null: ' . (is_null($payload) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
-            $logger->log('info', 'Payload empty: ' . (empty($payload) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
-            
-            if (is_array($payload)) {
-                $logger->log('info', 'Payload keys: ' . wp_json_encode(array_keys($payload)), 'lkn_pix_for_woocommerce_c6');
-                $logger->log('info', 'Has status: ' . (isset($payload['status']) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
-                $logger->log('info', 'Has service: ' . (isset($payload['service']) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
-                $logger->log('info', 'Has information: ' . (isset($payload['information']) ? 'true' : 'false'), 'lkn_pix_for_woocommerce_c6');
-            } else {
-                $logger->log('info', 'Payload is not array, type: ' . gettype($payload), 'lkn_pix_for_woocommerce_c6');
-            }
-        }
+        $this->log_info('C6 Webhook validation started', array(
+            'payload_keys' => is_array($payload) ? array_keys($payload) : 'not_array'
+        ));
 
-        // Basic structure validation
-        if (empty($payload) || !isset($payload['status']) || !isset($payload['service']) || !isset($payload['information'])) {
-            $this->log_error('Invalid C6 webhook payload - missing required fields', array(
+        // Validate C6 real webhook format: {"pix":[...]}
+        if (empty($payload) || !isset($payload['pix']) || !is_array($payload['pix']) || empty($payload['pix'])) {
+            $this->log_error('Invalid C6 webhook payload - missing pix array', array(
                 'payload_dump' => wp_json_encode($payload),
-                'payload_type' => gettype($payload),
-                'is_empty' => empty($payload),
-                'has_status' => isset($payload['status']),
-                'has_service' => isset($payload['service']),
-                'has_information' => isset($payload['information'])
+                'has_pix' => isset($payload['pix']),
+                'pix_is_array' => isset($payload['pix']) ? is_array($payload['pix']) : false,
+                'pix_empty' => isset($payload['pix']) ? empty($payload['pix']) : true
             ));
             return new WP_REST_Response(array(
                 'status' => 'error',
-                'message' => 'Invalid webhook payload - missing required fields'
+                'message' => 'Invalid webhook payload - missing pix array'
             ), 400);
         }
 
-        // Service validation
-        $service = sanitize_text_field($payload['service']);
-        if (strtoupper($service) !== 'PIX') {
-            return new WP_REST_Response(array(
-                'status' => 'error',
-                'message' => 'Webhook is not for PIX service'
-            ), 400);
-        }
-
-        // Status validation
-        $pix_status = sanitize_text_field($payload['status']);
-        $pix_status_lower = strtolower($pix_status);
-        if (!in_array($pix_status_lower, array('paid', 'concluida'))) {
-            return new WP_REST_Response(array(
-                'status' => 'success',
-                'message' => 'Status not paid or concluida, ignoring webhook'
-            ), 200);
-        }
-
-        // Information field validation
-        $information_raw = $payload['information'];
-        $information = json_decode($information_raw, true);
-        
-        if (json_last_error() !== JSON_ERROR_NONE || empty($information['pix']) || !is_array($information['pix'])) {
-            $this->log_error('Invalid information field in C6 webhook', array(
-                'information_raw' => $information_raw,
-                'json_error' => json_last_error_msg()
-            ));
-            return new WP_REST_Response(array(
-                'status' => 'error',
-                'message' => 'Invalid information field in webhook payload'
-            ), 400);
-        }
-
-        // Extract endToEndId
-        $pix_data = $information['pix'][0];
+        // Extract PIX data from first element
+        $pix_data = $payload['pix'][0];
         $end_to_end_id = isset($pix_data['endToEndId']) ? sanitize_text_field($pix_data['endToEndId']) : '';
+        $txid = isset($pix_data['txid']) ? sanitize_text_field($pix_data['txid']) : '';
+        $valor = isset($pix_data['valor']) ? sanitize_text_field($pix_data['valor']) : '';
         
-        if (empty($end_to_end_id)) {
-            $this->log_error('endToEndId missing in webhook information', array('pix_data' => $pix_data));
+        if (empty($end_to_end_id) || empty($txid)) {
+            $this->log_error('Missing required PIX data in webhook', array(
+                'pix_data' => $pix_data,
+                'has_endToEndId' => !empty($end_to_end_id),
+                'has_txid' => !empty($txid)
+            ));
             return new WP_REST_Response(array(
-                'status' => 'error',
-                'message' => 'endToEndId missing in webhook payload'
+                'status' => 'error', 
+                'message' => 'Missing endToEndId or txid in PIX data'
             ), 400);
         }
+
+        $this->log_info('C6 Webhook validation successful', array(
+            'endToEndId' => $end_to_end_id,
+            'txid' => $txid,
+            'valor' => $valor
+        ));
 
         return array(
             'end_to_end_id' => $end_to_end_id,
-            'pix_status' => $pix_status
+            'txid' => $txid,
+            'valor' => $valor,
+            'horario' => isset($pix_data['horario']) ? sanitize_text_field($pix_data['horario']) : '',
+            'chave' => isset($pix_data['chave']) ? sanitize_text_field($pix_data['chave']) : ''
         );
     }
 
