@@ -81,9 +81,9 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 !empty($expiration_timestamp) &&
                 $now > intval($expiration_timestamp)
             ) {
-                // Muda status para aguardando
-                $order->update_status('on-hold', __('Awaiting payment - PIX regenerated after expiration.', 'payment-gateway-pix-for-woocommerce'));
-                $order->add_order_note('[' . $this->id . '] ' . __('Order returned to awaiting payment and new Pix generated after expiration.', 'payment-gateway-pix-for-woocommerce'));
+                // Muda status para pendente
+                $order->update_status('pending', __('Awaiting payment - PIX regenerated after expiration.', 'payment-gateway-pix-for-woocommerce'));
+                $order->add_order_note('[' . $this->id . '] ' . __('Order returned to pending payment and new Pix generated after expiration.', 'payment-gateway-pix-for-woocommerce'));
 
                 // Dados necessários para gerar novo Pix
                 $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
@@ -601,8 +601,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             $order->update_meta_data('_pix_txid', $pixTxID);
             $order->save();
 
-            // Força o status do pedido como aguardando
-            $order->update_status('on-hold', __('Awaiting PIX payment', 'payment-gateway-pix-for-woocommerce'));
+            // Força o status do pedido como pendente
+            $order->update_status('pending', __('Awaiting PIX payment', 'payment-gateway-pix-for-woocommerce'));
 
             // Adiciona nota informando que o PIX foi criado com sucesso
             $order->add_order_note(

@@ -83,8 +83,8 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return;
         }
 
-        // Se o pedido não está mais pendente ou aguardando, para o cron
-        if (!in_array($order->get_status(), array('pending', 'on-hold'))) {
+        // Se o pedido não está mais pendente, para o cron
+        if ($order->get_status() !== 'pending') {
             self::unschedule_c6_pix_check($order_id);
             return;
         }
@@ -138,11 +138,11 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     private static function expire_order($order, $reason = 'PIX expired')
     {
         $current_status = $order->get_status();
-        if (!in_array($current_status, array('pending', 'on-hold'))) {
+        if ($current_status !== 'pending') {
             return; // Pedido já processado
         }
 
-        $order->update_status('failed');
+        $order->update_status('cancelled');
         $order->add_order_note(
             '[lkn_pix_for_woocommerce_c6] ' . sprintf(
                 __('Order automatically cancelled: %s', 'payment-gateway-pix-for-woocommerce'),
@@ -467,7 +467,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         $current_status = $order->get_status();
         
-        if (in_array($current_status, array('pending', 'on-hold'))) {
+        if ($current_status === 'pending') {
             $order->update_status('processing');
             $order->add_order_note(
                 '[lkn_pix_for_woocommerce_c6] ' . sprintf(
@@ -995,7 +995,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             'meta_value' => $txid,
             'meta_compare' => '=',
             'limit' => 1,
-            'status' => array('pending', 'on-hold')
+            'status' => array('pending')
         ));
 
         if (empty($orders)) {
@@ -1044,7 +1044,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $order->update_meta_data('_c6_webhook_valor_api', $transaction_data['valor']);
         $order->update_meta_data('_c6_webhook_horario_api', $transaction_data['horario']);
 
-        if (in_array($order->get_status(), array('pending', 'on-hold'))) {
+        if ($order->get_status() === 'pending') {
             // Store transaction ID for refunds
             if (!empty($end_to_end_id)) {
                 $order->set_transaction_id($end_to_end_id);
