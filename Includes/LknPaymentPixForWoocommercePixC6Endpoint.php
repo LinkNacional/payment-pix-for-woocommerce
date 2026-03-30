@@ -150,16 +150,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             )
         );
         $order->save();
-
-        // Log para debug
-        if (class_exists('WC_Logger')) {
-            $logger = new WC_Logger();
-            $logger->log('info', 'Order expired automatically', 'lkn_pix_for_woocommerce_c6', array(
-                'order_id' => $order->get_id(),
-                'reason' => $reason,
-                'previous_status' => $current_status
-            ));
-        }
     }
 
     /**
@@ -175,26 +165,13 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 return $result['status'];
             }
             
-            // Se tem erro, logar mas NÃO parar cron
+            // Se tem erro, continuar cron silenciosamente
             if (isset($result['error'])) {
-                if (class_exists('WC_Logger')) {
-                    $logger = new WC_Logger();
-                    $logger->log('warning', 'C6 API error (cron continues)', 'lkn_pix_for_woocommerce_c6', array(
-                        'order_id' => $order_id,
-                        'error' => $result['error']
-                    ));
-                }
+                // Sem log - cron silencioso
             }
             
         } catch (Exception $e) {
-            // Exception - logar mas NÃO parar cron 
-            if (class_exists('WC_Logger')) {
-                $logger = new WC_Logger();
-                $logger->log('warning', 'C6 API exception (cron continues)', 'lkn_pix_for_woocommerce_c6', array(
-                    'order_id' => $order_id,
-                    'exception' => $e->getMessage()
-                ));
-            }
+            // Exception - continuar cron silenciosamente
         }
         
         return null; // Erro - continuar cron
@@ -335,11 +312,9 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         // VALIDAR credenciais
         if (empty($client_id) || empty($client_secret)) {
-            self::log_api_error('C6 credentials missing', array('order_id' => $order_id));
             return array('error' => 'Client ID or Client Secret not configured.', 'code' => 500);
         }
         if (empty($crt_content) || empty($key_content)) {
-            self::log_api_error('C6 certificates missing', array('order_id' => $order_id));
             return array('error' => 'Certificate not configured.', 'code' => 500);
         }
 
@@ -358,10 +333,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             $auth_result = self::get_c6_auth_token($client_id, $client_secret, $base_url);
 
             if (!empty($auth_result['error'])) {
-                self::log_api_error('C6 auth failed in status check', array(
-                    'order_id' => $order_id,
-                    'error' => $auth_result['error']
-                ));
                 return array('error' => $auth_result['error'], 'code' => 500);
             }
 
@@ -418,22 +389,12 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         // PROCESSAR resposta
         if (is_wp_error($response)) {
-            self::log_api_error('C6 API error in status check', array(
-                'order_id' => $order_id,
-                'error' => $response->get_error_message(),
-                'txid' => $pixTxID
-            ));
             return array('error' => 'Pix status error: ' . $response->get_error_message(), 'code' => 500);
         }
 
         $response_code = wp_remote_retrieve_response_code($response);
         if ($response_code !== 200) {
-            self::log_api_error('C6 API non-200 response', array(
-                'order_id' => $order_id,
-                'response_code' => $response_code,
-                'response_body' => wp_remote_retrieve_body($response),
-                'txid' => $pixTxID
-            ));
+            // Sem log - cron silencioso
         }
 
         $pix_data = json_decode(wp_remote_retrieve_body($response), true);
@@ -469,47 +430,10 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 )
             );
             $order->save();
-            
-            // Log completion
-            self::log_api_info('PIX payment completed via status check', array(
-                'order_id' => $order_id,
-                'txid' => $pixTxID,
-                'previous_status' => $current_status
-            ));
         }
     }
 
-    /**
-     * SOLID: Helper para logging de erros da API
-     */
-    private static function log_api_error($message, $context = array())
-    {
-        if (class_exists('WC_Logger')) {
-            $logger = new WC_Logger();
-            $logger->log('error', $message, 'lkn_pix_for_woocommerce_c6');
-            
-            // Log context separately for better visibility
-            if (!empty($context)) {
-                $logger->log('error', 'Context: ' . wp_json_encode($context), 'lkn_pix_for_woocommerce_c6');
-            }
-        }
-    }
 
-    /**
-     * SOLID: Helper para logging de info da API  
-     */
-    private static function log_api_info($message, $context = array())
-    {
-        if (class_exists('WC_Logger')) {
-            $logger = new WC_Logger();
-            $logger->log('info', $message, 'lkn_pix_for_woocommerce_c6');
-            
-            // Log context separately for better visibility
-            if (!empty($context)) {
-                $logger->log('info', 'Context: ' . wp_json_encode($context), 'lkn_pix_for_woocommerce_c6');
-            }
-        }
-    }
 
     public static function create_pix_charge($access_token, $crt_path, $key_path, $base_url, $pix_key, $order, $extra_data = [])
     {
