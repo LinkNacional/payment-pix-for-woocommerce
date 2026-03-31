@@ -159,7 +159,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     private static function query_c6_pix_api($order_id)
     {
         try {
-            $result = self::verify_c6_pix_status_internal($order_id);
+            $result = self::verify_c6_pix_status_internal($order_id, 'cron');
             
             if (isset($result['status'])) {
                 return $result['status'];
@@ -271,7 +271,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         }
 
         // STEP 2: Consultar API apenas se não expirou
-        $result = self::verify_c6_pix_status_internal($orderId);
+        $result = self::verify_c6_pix_status_internal($orderId, 'layout');
 
         if (isset($result['error'])) {
             return new WP_REST_Response(array('error' => $result['error']), isset($result['code']) ? $result['code'] : 500);
@@ -285,7 +285,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
      * NÃO verifica expiração (responsabilidade separada)
      * Usada pelo REST API e pelo cron
      */
-    public static function verify_c6_pix_status_internal($order_id)
+    public static function verify_c6_pix_status_internal($order_id, $source = 'layout')
     {
         $order = wc_get_order($order_id);
         if (!$order) {
@@ -345,13 +345,13 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         }
 
         // FAZER requisição à API C6
-        return self::make_c6_api_request($access_token, $crt_path, $key_path, $base_url, $pixTxID, $order_id);
+        return self::make_c6_api_request($access_token, $crt_path, $key_path, $base_url, $pixTxID, $order_id, $source);
     }
 
     /**
      * SOLID: Single Responsibility - FAZ APENAS a requisição HTTP à API C6
      */
-    private static function make_c6_api_request($access_token, $crt_path, $key_path, $base_url, $pixTxID, $order_id)
+    private static function make_c6_api_request($access_token, $crt_path, $key_path, $base_url, $pixTxID, $order_id, $source = 'layout')
     {
         $pix_status_url = $base_url . '/v2/pix/cob/' . urlencode($pixTxID);
 
@@ -402,7 +402,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         // PROCESSAR pagamento aprovado 
         if ($status === 'concluida') {
-            self::complete_payment($order_id, $pixTxID);
+            self::complete_payment($order_id, $pixTxID, $source);
         }
 
         return array('status' => $status);
@@ -411,7 +411,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     /**
      * SOLID: Single Responsibility - completa APENAS o pagamento
      */
-    private static function complete_payment($order_id, $pixTxID)
+    private static function complete_payment($order_id, $pixTxID, $source = 'layout')
     {
         $order = wc_get_order($order_id);
         if (!$order) {
@@ -421,11 +421,19 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $current_status = $order->get_status();
         
         if ($current_status === 'pending') {
+            // Define a mensagem baseada na origem da confirmação
+            $messages = array(
+                'cron'   => __('Payment completed via PIX C6 Cron. Order Value: %s', 'payment-gateway-pix-for-woocommerce'),
+                'layout' => __('Payment completed via PIX C6 Layout. Order Value: %s', 'payment-gateway-pix-for-woocommerce'),
+            );
+            
+            $message_template = isset($messages[$source]) ? $messages[$source] : $messages['layout'];
+            
             $order->update_status('processing');
             $order->add_order_note(
                 '[lkn_pix_for_woocommerce_c6] ' . sprintf(
                     // translators: %s is the payment value formatted by wc_price().
-                    __('Payment completed via PIX (C6 Bank). Value: %s', 'payment-gateway-pix-for-woocommerce'),
+                    $message_template,
                     wc_price($order->get_total())
                 )
             );
@@ -708,8 +716,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             'chave' => $validation_result['chave']
         );
 
-        $this->log_info('C6 Webhook data extracted', $transaction_data);
-
         // Find WooCommerce order by txid
         $order = $this->find_order_by_txid($txid);
         if ($order instanceof WP_REST_Response) {
@@ -721,24 +727,27 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     }
 
     /**
-     * Log webhook received for debugging
+     * Log webhook received for debugging (only if debug enabled)
      */
     private function log_webhook_received($request)
     {
-        if (!class_exists('WC_Logger')) {
+        // Check if debug is enabled
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+        $is_debug_enabled = isset($settings['debug']) && $settings['debug'] === 'yes';
+        
+        if (!$is_debug_enabled || !class_exists('WC_Logger')) {
             return;
         }
 
         $logger = new WC_Logger();
-        $payload = $request->get_json_params();
         $body_raw = $request->get_body();
         
-        $logger->log('info', 'C6 Webhook received - DETAILED', 'lkn_pix_for_woocommerce_c6');
-        $logger->log('info', 'Raw Body: ' . wp_json_encode($body_raw), 'lkn_pix_for_woocommerce_c6');
-        $logger->log('info', 'JSON Payload: ' . wp_json_encode($payload), 'lkn_pix_for_woocommerce_c6');
-        $logger->log('info', 'Headers: ' . wp_json_encode($request->get_headers()), 'lkn_pix_for_woocommerce_c6');
-        $logger->log('info', 'Method: ' . $request->get_method(), 'lkn_pix_for_woocommerce_c6');
-        $logger->log('info', 'Content-Type: ' . $request->get_content_type(), 'lkn_pix_for_woocommerce_c6');
+        // Log with proper "contexto adicional" format
+        $logger->log('info', 'lkn_pix_for_woocommerce_c6', array(
+            'C6 Webhook received' => array(
+                'Body' => $body_raw
+            )
+        ));
     }
 
     /**
@@ -749,13 +758,9 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     {
         $payload = $request->get_json_params();
         
-        $this->log_info('C6 Webhook validation started', array(
-            'payload_keys' => is_array($payload) ? array_keys($payload) : 'not_array'
-        ));
-
         // Validate C6 real webhook format: {"pix":[...]}
         if (empty($payload) || !isset($payload['pix']) || !is_array($payload['pix']) || empty($payload['pix'])) {
-            $this->log_error('Invalid C6 webhook payload - missing pix array', array(
+            $this->log_debug_error('Invalid C6 webhook payload - missing pix array', array(
                 'payload_dump' => wp_json_encode($payload),
                 'has_pix' => isset($payload['pix']),
                 'pix_is_array' => isset($payload['pix']) ? is_array($payload['pix']) : false,
@@ -774,7 +779,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $valor = isset($pix_data['valor']) ? sanitize_text_field($pix_data['valor']) : '';
         
         if (empty($end_to_end_id) || empty($txid)) {
-            $this->log_error('Missing required PIX data in webhook', array(
+            $this->log_debug_error('Missing required PIX data in webhook', array(
                 'pix_data' => $pix_data,
                 'has_endToEndId' => !empty($end_to_end_id),
                 'has_txid' => !empty($txid)
@@ -785,11 +790,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             ), 400);
         }
 
-        $this->log_info('C6 Webhook validation successful', array(
-            'endToEndId' => $end_to_end_id,
-            'txid' => $txid,
-            'valor' => $valor
-        ));
+        $this->log_debug('C6 Webhook validation successful');
 
         return array(
             'end_to_end_id' => $end_to_end_id,
@@ -818,7 +819,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $key_content = !empty($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
         
         if (empty($client_id) || empty($client_secret) || empty($crt_content) || empty($key_content)) {
-            $this->log_error('C6 credentials not configured for webhook processing');
+            $this->log_debug_error('C6 credentials not configured for webhook processing');
             return new WP_REST_Response(array(
                 'status' => 'error',
                 'message' => 'C6 credentials not configured'
@@ -839,7 +840,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         // Get auth token
         $auth_result = self::get_c6_auth_token($client_id, $client_secret, $base_url);
         if (!empty($auth_result['error'])) {
-            $this->log_error('Failed to get C6 auth token for webhook', array('error' => $auth_result['error']));
+            $this->log_debug_error('Failed to get C6 auth token for webhook', array('error' => $auth_result['error']));
             return new WP_REST_Response(array(
                 'status' => 'error',
                 'message' => 'Authentication failed'
@@ -880,7 +881,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         remove_all_actions('http_api_curl');
 
         if (is_wp_error($response)) {
-            $this->log_error('Failed to query C6 API for endToEndId', array(
+            $this->log_debug_error('Failed to query C6 API for endToEndId', array(
                 'end_to_end_id' => $end_to_end_id,
                 'error' => $response->get_error_message()
             ));
@@ -893,7 +894,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $pix_query_data = json_decode(wp_remote_retrieve_body($response), true);
         
         if (empty($pix_query_data['txid'])) {
-            $this->log_error('txid not found in C6 API response', array(
+            $this->log_debug_error('txid not found in C6 API response', array(
                 'end_to_end_id' => $end_to_end_id,
                 'api_response' => $pix_query_data
             ));
@@ -924,9 +925,9 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         ));
 
         if (empty($orders)) {
-            $this->log_error('Order not found for C6 webhook', array(
+            $this->log_debug_error('Order not found for C6 webhook', array(
                 'txid' => $txid
-            ), 'warning');
+            ));
             return new WP_REST_Response(array(
                 'status' => 'error',
                 'message' => 'Order not found for txid: ' . $txid
@@ -946,11 +947,11 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             $available_methods[] = $order->get_payment_method();
         }
         
-        $this->log_error('Order found with txid but wrong payment method', array(
+        $this->log_debug_error('Order found with txid but wrong payment method', array(
             'txid' => $txid,
             'available_payment_methods' => $available_methods,
             'expected_payment_method' => 'lkn_pix_for_woocommerce_c6'
-        ), 'warning');
+        ));
 
         return new WP_REST_Response(array(
             'status' => 'error',
@@ -990,19 +991,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
             // Stop cron job
             self::unschedule_c6_pix_check($order->get_id());
-
-            $this->log_info('C6 PIX payment completed via webhook', array(
-                'order_id' => $order->get_id(),
-                'txid' => $transaction_data['txid'],
-                'end_to_end_id' => $end_to_end_id,
-                'valor_api' => $transaction_data['valor']
-            ));
-        } else {
-            $this->log_info('Order already processed, ignoring webhook', array(
-                'order_id' => $order->get_id(),
-                'order_status' => $order->get_status(),
-                'txid' => $transaction_data['txid']
-            ));
         }
 
         return new WP_REST_Response(array(
@@ -1012,34 +1000,50 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     }
 
     /**
-     * Log error message
+     * Log debug message (only if debug enabled)
      */
-    private function log_error($message, $context = array(), $level = 'error')
+    private function log_debug($message, $context = array())
     {
-        if (class_exists('WC_Logger')) {
-            $logger = new WC_Logger();
-            $logger->log($level, $message, 'lkn_pix_for_woocommerce_c6');
-            
-            // Log context separately for better visibility
-            if (!empty($context)) {
-                $logger->log($level, 'Context: ' . wp_json_encode($context), 'lkn_pix_for_woocommerce_c6');
-            }
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+        $is_debug_enabled = isset($settings['debug']) && $settings['debug'] === 'yes';
+        
+        if (!$is_debug_enabled || !class_exists('WC_Logger')) {
+            return;
+        }
+
+        $logger = new WC_Logger();
+        if (!empty($context)) {
+            $logger->log('info', 'lkn_pix_for_woocommerce_c6', array(
+                $message => $context
+            ));
+        } else {
+            $logger->log('info', 'lkn_pix_for_woocommerce_c6', array(
+                'message' => $message
+            ));
         }
     }
 
     /**
-     * Log info message
+     * Log debug error message (only if debug enabled)
      */
-    private function log_info($message, $context = array())
+    private function log_debug_error($message, $context = array())
     {
-        if (class_exists('WC_Logger')) {
-            $logger = new WC_Logger();
-            $logger->log('info', $message, 'lkn_pix_for_woocommerce_c6');
-            
-            // Log context separately for better visibility
-            if (!empty($context)) {
-                $logger->log('info', 'Context: ' . wp_json_encode($context), 'lkn_pix_for_woocommerce_c6');
-            }
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', []);
+        $is_debug_enabled = isset($settings['debug']) && $settings['debug'] === 'yes';
+        
+        if (!$is_debug_enabled || !class_exists('WC_Logger')) {
+            return;
+        }
+
+        $logger = new WC_Logger();
+        if (!empty($context)) {
+            $logger->log('error', 'lkn_pix_for_woocommerce_c6', array(
+                $message => $context
+            ));
+        } else {
+            $logger->log('error', 'lkn_pix_for_woocommerce_c6', array(
+                'error' => $message
+            ));
         }
     }
 
