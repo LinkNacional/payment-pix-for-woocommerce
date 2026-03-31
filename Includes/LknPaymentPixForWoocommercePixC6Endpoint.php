@@ -423,8 +423,8 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         if ($current_status === 'pending') {
             // Define a mensagem baseada na origem da confirmação
             $messages = array(
-                'cron'   => __('Payment completed via PIX C6 Cron. Order Value: %s', 'payment-gateway-pix-for-woocommerce'),
-                'layout' => __('Payment completed via PIX C6 Layout. Order Value: %s', 'payment-gateway-pix-for-woocommerce'),
+                'cron'   => __('Payment completed via PIX C6 Cron. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                'layout' => __('Payment completed via PIX C6 Layout. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
             );
             
             $message_template = isset($messages[$source]) ? $messages[$source] : $messages['layout'];
@@ -432,9 +432,10 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             $order->update_status('processing');
             $order->add_order_note(
                 '[lkn_pix_for_woocommerce_c6] ' . sprintf(
-                    // translators: %s is the payment value formatted by wc_price().
+                    // translators: %1$s is the payment value formatted by wc_price(), %2$s is the transaction ID.
                     $message_template,
-                    wc_price($order->get_total())
+                    wc_price($order->get_total()),
+                    $pixTxID
                 )
             );
             $order->save();
@@ -979,11 +980,9 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             $order->update_status('processing');
             $order->add_order_note(
                 '[lkn_pix_for_woocommerce_c6] ' . sprintf(
-                    // translators: %1$s is the payment value formatted by wc_price(), %2$s is the endToEndId, %3$s is the received value, %4$s is the txid.
-                    __('Payment completed via PIX C6 Webhook. Order Value: %1$s. EndToEndId: %2$s. Received Value: %3$s. TxID: %4$s', 'payment-gateway-pix-for-woocommerce'),
+                    // translators: %1$s is the payment value formatted by wc_price(), %2$s is the transaction ID.
+                    __('Payment completed via PIX C6 Webhook. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
                     wc_price($order->get_total()),
-                    $end_to_end_id,
-                    !empty($transaction_data['valor']) ? wc_price($transaction_data['valor']) : 'N/A',
                     $transaction_data['txid']
                 )
             );
