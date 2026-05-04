@@ -147,6 +147,7 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
         $order->update_status('cancelled');
         $order->add_order_note(
             '[lkn_pix_for_woocommerce_sicoob] ' . sprintf(
+                // translators: %s is the reason for order cancellation
                 __('Order automatically cancelled: %s', 'payment-gateway-pix-for-woocommerce'),
                 $reason
             )
@@ -255,7 +256,7 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
 
         // Dados da cobrança SICOOB
         // Gerar TXID único para a cobrança (obrigatório) 
-        $txid = 'SIC' . time() . sprintf('%03d', rand(1, 999));
+        $txid = 'SIC' . time() . sprintf('%03d', wp_rand(1, 999));
         if (strlen($txid) > 35) {
             $txid = substr($txid, 0, 35);
         }
@@ -270,6 +271,7 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
 
         // Campo solicitacaoPagador (opcional mas recomendado)
         $charge_data['solicitacaoPagador'] = sprintf(
+            // translators: %s is the WooCommerce order number
             __('Payment for order #%s', 'payment-gateway-pix-for-woocommerce'),
             $order->get_order_number()
         );
@@ -323,6 +325,7 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
         self::log_sicoob_api_call('POST', $base_url . '/cob', $headers, json_encode($charge_data), $response, 'create_pix_charge');
 
         if (is_wp_error($response)) {
+            // translators: This message will be followed by the specific API error message
             return array('error' => __('SICOOB API connection error: ', 'payment-gateway-pix-for-woocommerce') . $response->get_error_message());
         }
 
@@ -585,8 +588,11 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
         if ($current_status === 'pending') {
             // Define a mensagem baseada na origem da confirmação
             $messages = array(
+                // translators: %1$s is the formatted payment value, %2$s is the transaction ID
                 'cron'    => __('Payment completed via PIX SICOOB Cron. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                // translators: %1$s is the formatted payment value, %2$s is the transaction ID
                 'layout'  => __('Payment completed via PIX SICOOB Layout. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                // translators: %1$s is the formatted payment value, %2$s is the transaction ID
                 'webhook' => __('Payment completed via PIX SICOOB Webhook. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
             );
             
@@ -787,6 +793,7 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
                 $order->update_status('cancelled');
                 $order->add_order_note(
                     '[lkn_pix_for_woocommerce_sicoob] ' . sprintf(
+                        // translators: %s is the PIX transaction ID
                         __('PIX payment rejected via webhook. TxID: %s', 'payment-gateway-pix-for-woocommerce'),
                         $transaction_data['txid']
                     )
@@ -970,8 +977,8 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
         }
 
         // Teste usando GET /cob com parâmetros obrigatórios (últimas 24h)
-        $fim = date('c'); // Data atual em formato ISO 8601
-        $inicio = date('c', strtotime('-1 day')); // 24h atrás
+        $fim = gmdate('c'); // Data atual em formato ISO 8601
+        $inicio = gmdate('c', strtotime('-1 day')); // 24h atrás
         
         $query_params = array(
             'inicio' => $inicio,

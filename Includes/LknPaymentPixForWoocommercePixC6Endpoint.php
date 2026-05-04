@@ -145,6 +145,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $order->update_status('cancelled');
         $order->add_order_note(
             '[lkn_pix_for_woocommerce_c6] ' . sprintf(
+                // translators: %s is the reason for order cancellation
                 __('Order automatically cancelled: %s', 'payment-gateway-pix-for-woocommerce'),
                 $reason
             )
@@ -237,6 +238,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         remove_all_actions('http_api_curl');
 
         if (is_wp_error($response)) {
+            // translators: This message will be followed by the specific API authentication error message
             return array('error' => __('Authentication error: ', 'payment-gateway-pix-for-woocommerce') . $response->get_error_message());
         }
 
@@ -423,7 +425,9 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         if ($current_status === 'pending') {
             // Define a mensagem baseada na origem da confirmação
             $messages = array(
+                // translators: %1$s is the formatted payment value, %2$s is the transaction ID
                 'cron'   => __('Payment completed via PIX C6 Cron. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                // translators: %1$s is the formatted payment value, %2$s is the transaction ID
                 'layout' => __('Payment completed via PIX C6 Layout. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
             );
             
@@ -1103,6 +1107,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         if (is_wp_error($response)) {
             return array(
                 'success' => false,
+                // translators: This message will be followed by the specific webhook registration error message
                 'error' => __('Webhook registration error: ', 'payment-gateway-pix-for-woocommerce') . $response->get_error_message()
             );
         }

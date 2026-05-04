@@ -117,6 +117,7 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
                 );
 
                 if (!empty($pix_result['error'])) {
+                    // translators: This message will be followed by the specific error message from the PIX API
                     $order->add_order_note('[' . $this->id . '] ' . __('Error generating new Pix: ', 'payment-gateway-pix-for-woocommerce') . $pix_result['error']);
                     $order->save();
                     return;
@@ -512,7 +513,7 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
             $cpf_cnpj_type = '';
             
             if (isset($_POST['lkn_pix_for_woocommerce_sicoob_cpf_cnpj'])) {
-                $cpf_cnpj_value = sanitize_text_field($_POST['lkn_pix_for_woocommerce_sicoob_cpf_cnpj']);
+                $cpf_cnpj_value = sanitize_text_field(wp_unslash($_POST['lkn_pix_for_woocommerce_sicoob_cpf_cnpj']));
                 $clean_value = preg_replace('/[^\d]/', '', $cpf_cnpj_value);
                 $cpf_cnpj_type = (strlen($clean_value) == 11) ? 'cpf' : 'cnpj';
             }
@@ -556,6 +557,7 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
             // Atualizar status do pedido
             $order->update_status('pending', __('Awaiting Pix payment.', 'payment-gateway-pix-for-woocommerce'));
             $order->add_order_note('[' . $this->id . '] ' . 
+                // translators: %s is the PIX transaction ID (TxID)
                 sprintf(__('Pix payment generated. TxID: %s', 'payment-gateway-pix-for-woocommerce'), $pixTxID)
             );
             $order->save();
@@ -577,6 +579,7 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
             );
 
         } catch (Exception $e) {
+            // translators: This message will be followed by the specific exception error message
             wc_add_notice(__('Payment error: ', 'payment-gateway-pix-for-woocommerce') . $e->getMessage(), 'error');
             
             if ($this->debug === 'yes') {
@@ -758,6 +761,7 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
             );
 
             if (!empty($pix_result['error'])) {
+                // translators: This message will be followed by the specific error message from the PIX creation test
                 wp_send_json_error(__('PIX creation test failed: ', 'payment-gateway-pix-for-woocommerce') . $pix_result['error']);
             }
 
@@ -779,6 +783,7 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
             ]);
 
         } catch (Exception $e) {
+            // translators: This message will be followed by the specific exception error message
             wp_send_json_error(__('Test error: ', 'payment-gateway-pix-for-woocommerce') . $e->getMessage());
         }
     }
