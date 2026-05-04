@@ -431,7 +431,13 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
             return new WP_REST_Response(array('error' => $result['error']), isset($result['code']) ? $result['code'] : 500);
         }
 
-        return new WP_REST_Response($result, 200);
+        // SECURITY: Return only essential non-sensitive data to frontend
+        $safe_response = array();
+        if (isset($result['estado'])) {
+            $safe_response['estado'] = $result['estado'];
+        }
+
+        return new WP_REST_Response($safe_response, 200);
     }
 
     /**

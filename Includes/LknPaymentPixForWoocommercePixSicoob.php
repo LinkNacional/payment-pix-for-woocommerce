@@ -770,29 +770,12 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
             $pixCopiaECola = $pix_result['pixCopiaECola'];
             $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?data=' . urlencode($pixCopiaECola);
 
-            // Usar dados padronizados para consistência
-            $valor_exibicao = !empty($pix_result['valor_padronizado']) ? 
-                            'R$ ' . number_format(floatval($pix_result['valor_padronizado']), 2, ',', '.') : 
-                            'R$ 10,00';
-            
-            $devedor_info = '';
-            if (!empty($pix_result['devedor_padronizado']) && !empty($pix_result['nome_padronizado'])) {
-                $doc_tipo = !empty($pix_result['devedor_padronizado']['cpf']) ? 'CPF' : 'CNPJ';
-                $doc_numero = !empty($pix_result['devedor_padronizado']['cpf']) ? 
-                            $pix_result['devedor_padronizado']['cpf'] : 
-                            $pix_result['devedor_padronizado']['cnpj'];
-                $devedor_info = $pix_result['nome_padronizado'] . ' (' . $doc_tipo . ': ' . $doc_numero . ')';
-            }
-
-            // Sucesso - retornar dados do QR Code
+            // Sucesso - retornar dados essenciais do QR Code
             wp_send_json_success([
                 'status' => 'success',
                 'message' => __('PIX test successfully created.', 'payment-gateway-pix-for-woocommerce'),
                 'qrcode_url' => $qrCodeUrl,
-                'pix_code' => $pixCopiaECola,
-                'txid' => $pix_result['txid'],
-                'amount' => $valor_exibicao,
-                'devedor' => $devedor_info
+                'pix_code' => $pixCopiaECola
             ]);
 
         } catch (Exception $e) {

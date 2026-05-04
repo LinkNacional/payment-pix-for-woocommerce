@@ -84,18 +84,6 @@ jQuery(document).ready(function ($) {
                     });
                     
                     $resultDiv.append('<span>PIX successfully created!</span><br/>');
-                    
-                    // Exibir dados padronizados se disponíveis
-                    if (response.data.amount) {
-                        $resultDiv.append('<strong>Valor:</strong> ' + response.data.amount + '<br/>');
-                    }
-                    if (response.data.devedor) {
-                        $resultDiv.append('<strong>Pagador:</strong> ' + response.data.devedor + '<br/>');
-                    }
-                    if (response.data.txid) {
-                        $resultDiv.append('<strong>TXID:</strong> ' + response.data.txid + '<br/>');
-                    }
-                    
                     $resultDiv.append('<br/>');
                     $resultDiv.append(img);
                 } else {
