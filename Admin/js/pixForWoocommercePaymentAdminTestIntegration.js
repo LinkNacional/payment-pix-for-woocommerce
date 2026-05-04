@@ -26,26 +26,55 @@ jQuery(document).ready(function ($) {
         }
         $resultDiv.html('<span>Testing integration...</span>');
 
-        // SECURITY: Use pre-generated secure nonce instead of AJAX call
+        // SECURITY: Use pre-generated secure nonce based on gateway type
         var nonce = null;
+        var action = null;
+        var gatewayType = '';
+
+        // Detect gateway type based on available nonce objects
         if (typeof pixC6AdminNonces !== 'undefined' && pixC6AdminNonces.test_integration) {
             nonce = pixC6AdminNonces.test_integration;
+            action = 'pixforwoo_test_c6_pix_charge';
+            gatewayType = 'c6';
+        } else if (typeof pixSicoobAdminNonces !== 'undefined' && pixSicoobAdminNonces.test_integration) {
+            nonce = pixSicoobAdminNonces.test_integration;
+            action = 'pixforwoo_test_sicoob_pix_charge';
+            gatewayType = 'sicoob';
+        } else if (typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.test_integration) {
+            nonce = pixCieloAdminNonces.test_integration;
+            action = 'pixforwoo_test_cielo_pix_charge';
+            gatewayType = 'cielo';
+        } else if (typeof pixRedeAdminNonces !== 'undefined' && pixRedeAdminNonces.test_integration) {
+            nonce = pixRedeAdminNonces.test_integration;
+            action = 'pixforwoo_test_rede_pix_charge';
+            gatewayType = 'rede';
         }
         
-        if (!nonce) {
+        if (!nonce || !action) {
             $resultDiv.html('<span class="pix-test-integration-error">Security error: nonce not found.</span>');
             return;
         }
 
-        // Faz a requisição AJAX principal com o nonce seguro
-        $.post(ajaxurl, {
-            action: 'pixforwoo_test_c6_pix_charge',
-            client_id: client_id,
-            client_secret: client_secret,
+        // Prepare request data based on gateway type
+        var requestData = {
+            action: action,
             pix_key: pix_key,
             environment: environment,
             pixforwoo_nonce: nonce
-        }, function (response) {
+        };
+
+        // Add gateway-specific fields
+        if (gatewayType === 'c6') {
+            requestData.client_id = client_id;
+            requestData.client_secret = client_secret;
+        } else if (gatewayType === 'sicoob') {
+            requestData.client_id = client_id;
+            // SICOOB uses access_token instead of client_secret
+            requestData.access_token = $('#access_token').val();
+        }
+
+        // Faz a requisição AJAX principal com o nonce seguro
+        $.post(ajaxurl, requestData, function (response) {
             $resultDiv.empty();
             if (response.success && response.data.status === 'success') {
                 var img = $('<img />', {
@@ -53,7 +82,21 @@ jQuery(document).ready(function ($) {
                         alt: 'Pix QRCode',
                         class: 'pix-test-integration-qrcode'
                     });
+                    
                     $resultDiv.append('<span>PIX successfully created!</span><br/>');
+                    
+                    // Exibir dados padronizados se disponíveis
+                    if (response.data.amount) {
+                        $resultDiv.append('<strong>Valor:</strong> ' + response.data.amount + '<br/>');
+                    }
+                    if (response.data.devedor) {
+                        $resultDiv.append('<strong>Pagador:</strong> ' + response.data.devedor + '<br/>');
+                    }
+                    if (response.data.txid) {
+                        $resultDiv.append('<strong>TXID:</strong> ' + response.data.txid + '<br/>');
+                    }
+                    
+                    $resultDiv.append('<br/>');
                     $resultDiv.append(img);
                 } else {
                     var errorMsg = response.data && response.data.message ? response.data.message : 'Unknown error.';
@@ -105,13 +148,26 @@ jQuery(document).ready(function ($) {
             }
             $resultDiv.html('<span>Registering webhook...</span>');
 
-            // SECURITY: Use pre-generated secure nonce
+            // SECURITY: Use pre-generated secure nonce based on gateway type
             var nonce = null;
+            var action = null;
+
+            // Detect gateway type based on available nonce objects
             if (typeof pixC6AdminNonces !== 'undefined' && pixC6AdminNonces.register_webhook) {
                 nonce = pixC6AdminNonces.register_webhook;
+                action = 'pixforwoo_register_c6_webhook';
+            } else if (typeof pixSicoobAdminNonces !== 'undefined' && pixSicoobAdminNonces.register_webhook) {
+                nonce = pixSicoobAdminNonces.register_webhook;
+                action = 'pixforwoo_register_sicoob_webhook';
+            } else if (typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.register_webhook) {
+                nonce = pixCieloAdminNonces.register_webhook;
+                action = 'pixforwoo_register_cielo_webhook';
+            } else if (typeof pixRedeAdminNonces !== 'undefined' && pixRedeAdminNonces.register_webhook) {
+                nonce = pixRedeAdminNonces.register_webhook;
+                action = 'pixforwoo_register_rede_webhook';
             }
             
-            if (!nonce) {
+            if (!nonce || !action) {
                 $resultDiv.html('<span class="pix-webhook-register-error">Security error: nonce not found.</span>');
                 updateWebhookStatusIndicator('inactive');
                 return;
@@ -119,7 +175,7 @@ jQuery(document).ready(function ($) {
 
             // Make AJAX request to register webhook
             $.post(ajaxurl, {
-                action: 'pixforwoo_register_c6_webhook',
+                action: action,
                 pixforwoo_nonce: nonce
             }, function (response) {
                 $resultDiv.empty();
@@ -149,16 +205,34 @@ jQuery(document).ready(function ($) {
     function updateWebhookStatusFromServer() {
         // Make AJAX call to get updated webhook status
         var nonce = null;
+        var action = null;
+        var bankName = '';
+
+        // Detect gateway type based on available nonce objects
         if (typeof pixC6AdminNonces !== 'undefined' && pixC6AdminNonces.save_settings) {
             nonce = pixC6AdminNonces.save_settings;
+            action = 'pixforwoo_get_c6_webhook_status';
+            bankName = 'C6 Bank';
+        } else if (typeof pixSicoobAdminNonces !== 'undefined' && pixSicoobAdminNonces.save_settings) {
+            nonce = pixSicoobAdminNonces.save_settings;
+            action = 'pixforwoo_get_sicoob_webhook_status';
+            bankName = 'SICOOB Bank';
+        } else if (typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.save_settings) {
+            nonce = pixCieloAdminNonces.save_settings;
+            action = 'pixforwoo_get_cielo_webhook_status';
+            bankName = 'Cielo';
+        } else if (typeof pixRedeAdminNonces !== 'undefined' && pixRedeAdminNonces.save_settings) {
+            nonce = pixRedeAdminNonces.save_settings;
+            action = 'pixforwoo_get_rede_webhook_status';
+            bankName = 'Rede';
         }
         
-        if (!nonce) {
+        if (!nonce || !action) {
             return;
         }
 
         $.post(ajaxurl, {
-            action: 'pixforwoo_get_c6_webhook_status',
+            action: action,
             _ajax_nonce: nonce
         }, function (response) {
             if (response.success && response.data.webhook_status) {
@@ -167,10 +241,10 @@ jQuery(document).ready(function ($) {
                 if (webhookStatus.registered === true) {
                     updateWebhookStatusIndicator('active');
                     // Keep button active regardless of registration status
-                    updateWebhookButton('unregistered');
+                    updateWebhookButton('unregistered', bankName);
                 } else {
                     updateWebhookStatusIndicator('inactive');
-                    updateWebhookButton('unregistered');
+                    updateWebhookButton('unregistered', bankName);
                 }
             }
         }).fail(function() {
@@ -181,11 +255,14 @@ jQuery(document).ready(function ($) {
     /**
      * WEBHOOK: Update webhook button state based on registration status
      * @param {string} status - 'registered' or 'unregistered'
+     * @param {string} bankName - Name of the bank/provider
      */
-    function updateWebhookButton(status) {
+    function updateWebhookButton(status, bankName) {
         var $button = $('#register_webhook');
         
         if (!$button.length) return;
+        
+        bankName = bankName || 'Bank';
         
         // Always keep button enabled and maintain original functionality
         // regardless of registration status
@@ -193,7 +270,7 @@ jQuery(document).ready(function ($) {
             .prop('disabled', false)
             .removeClass('button-secondary')
             .addClass('button-primary')
-            .text('Register Webhook with C6 Bank')
+            .text('Register Webhook with ' + bankName)
             .removeAttr('title');
     }
     
@@ -291,22 +368,37 @@ jQuery(document).ready(function ($) {
      * WEBHOOK: Initialize webhook status based on current settings
      */
     function initializeWebhookStatus() {
-        // Check if webhook status is available from PHP
+        // Check if webhook status is available from PHP based on gateway type
+        var webhookStatus = null;
+        var bankName = '';
+
         if (typeof pixC6AdminNonces !== 'undefined' && pixC6AdminNonces.webhook_status) {
-            var webhookStatus = pixC6AdminNonces.webhook_status;
-            
+            webhookStatus = pixC6AdminNonces.webhook_status;
+            bankName = 'C6 Bank';
+        } else if (typeof pixSicoobAdminNonces !== 'undefined' && pixSicoobAdminNonces.webhook_status) {
+            webhookStatus = pixSicoobAdminNonces.webhook_status;
+            bankName = 'SICOOB Bank';
+        } else if (typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.webhook_status) {
+            webhookStatus = pixCieloAdminNonces.webhook_status;
+            bankName = 'Cielo';
+        } else if (typeof pixRedeAdminNonces !== 'undefined' && pixRedeAdminNonces.webhook_status) {
+            webhookStatus = pixRedeAdminNonces.webhook_status;
+            bankName = 'Rede';
+        }
+
+        if (webhookStatus) {
             if (webhookStatus.registered === true) {
                 updateWebhookStatusIndicator('active');
                 // Keep button active regardless of registration status
-                updateWebhookButton('unregistered');
+                updateWebhookButton('unregistered', bankName);
             } else {
                 updateWebhookStatusIndicator('inactive');
-                updateWebhookButton('unregistered');
+                updateWebhookButton('unregistered', bankName);
             }
         } else {
             // Default to inactive state if no status available
             updateWebhookStatusIndicator('inactive');
-            updateWebhookButton('unregistered');
+            updateWebhookButton('unregistered', bankName);
         }
     }
 
