@@ -1,3 +1,6 @@
+# 1.9.0 - 04/05/2026
+* Novo gateway de pagamento SICOOB PIX.
+
 # 1.8.0 - 26/03/2026
 * Ajustes no gateway de pagamento da C6.
 

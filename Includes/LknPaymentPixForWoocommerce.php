@@ -20,6 +20,9 @@ use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixRede;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixRedeEndpoint;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixRedeBlocks;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixRedeRequest;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixSicoob;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommerceSicoobEndpoint;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommerceSicoobBlocks;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixEndpoint;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixBlocks;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommerceLoader;
@@ -119,6 +122,8 @@ class LknPaymentPixForWoocommerce
     public $LknPaymentPixForWoocommercePixCieloClass;
     public $LknPaymentPixForWoocommercePixCieloEndpointClass;
     public $LknPaymentPixForWoocommercePixRedeClass;
+    public $LknPaymentPixForWoocommercePixSicoobClass;
+    public $LknPaymentPixForWoocommerceSicoobEndpointClass;
     // public $LknPaymentPixForWoocommercePixBradescoClass;
     // public $LknPaymentPixForWoocommercePixBradescoEndpointClass;
     public $LknPaymentPixForWoocommerceHelper;
@@ -139,6 +144,8 @@ class LknPaymentPixForWoocommerce
             $this->LknPaymentPixForWoocommercePixEndpointClass = new LknPaymentPixForWoocommercePixEndpoint();
             $this->LknPaymentPixForWoocommercePixRedeClass = new LknPaymentPixForWoocommercePixRede();
             $this->LknPaymentPixForWoocommercePixRedeEndpointClass = new LknPaymentPixForWoocommercePixRedeEndpoint();
+            $this->LknPaymentPixForWoocommercePixSicoobClass = new LknPaymentPixForWoocommercePixSicoob();
+            $this->LknPaymentPixForWoocommerceSicoobEndpointClass = new LknPaymentPixForWoocommerceSicoobEndpoint();
             // $this->LknPaymentPixForWoocommercePixBradescoClass = new LknPaymentPixForWoocommercePixBradesco();
             // $this->LknPaymentPixForWoocommercePixBradescoEndpointClass = new LknPaymentPixForWoocommercePixBradescoEndpoint();
             $this->define_admin_hooks();
@@ -224,6 +231,14 @@ class LknPaymentPixForWoocommerce
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixRedeClass->id, $this->LknPaymentPixForWoocommercePixRedeClass, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixRedeClass, "showPix");
         
+        $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixSicoobClass->id, $this->LknPaymentPixForWoocommercePixSicoobClass, "process_admin_options");
+        $this->loader->add_action('woocommerce_order_details_before_order_table', $this->LknPaymentPixForWoocommercePixSicoobClass, "showPixBefore");
+        $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixSicoobClass, "showPixAfter");
+        $this->loader->add_action('wp_ajax_lkn_pix_for_woocommerce_sicoob_save_settings', $this->LknPaymentPixForWoocommercePixSicoobClass, 'lkn_pix_for_woocommerce_sicoob_save_settings');
+        $this->loader->add_action('wp_ajax_pixforwoo_test_sicoob_pix_charge', $this->LknPaymentPixForWoocommercePixSicoobClass, 'pixforwoo_test_sicoob_pix_charge');
+        $this->loader->add_action('wp_ajax_pixforwoo_register_sicoob_webhook', $this->LknPaymentPixForWoocommercePixSicoobClass, 'pixforwoo_register_sicoob_webhook');
+        $this->loader->add_action('wp_ajax_pixforwoo_get_sicoob_webhook_status', $this->LknPaymentPixForWoocommercePixSicoobClass, 'pixforwoo_get_sicoob_webhook_status');
+        
         // $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixBradescoClass->id, $this->LknPaymentPixForWoocommercePixBradescoClass, "process_admin_options");
         // $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixBradescoClass, "showPix");
         // $this->loader->add_action('wp_ajax_pixforwoo_test_bradesco_integration', $this->LknPaymentPixForWoocommercePixBradescoClass, 'test_integration_callback');
@@ -235,6 +250,9 @@ class LknPaymentPixForWoocommerce
 
         //Cron de verificação de pagamento C6 PIX
         $this->loader->add_action('lkn_check_c6_pix_payment_hook', LknPaymentPixForWoocommercePixC6Endpoint::class, 'check_c6_pix_payment_status', 10, 1);
+        
+        //Cron de verificação de pagamento SICOOB PIX
+        $this->loader->add_action('lkn_check_sicoob_pix_payment_hook', LknPaymentPixForWoocommerceSicoobEndpoint::class, 'check_sicoob_pix_payment_status', 10, 1);
         
         //Cron de verificação de pagamento Bradesco PIX
         // $this->loader->add_action('check_pix_bradesco_status', LknPaymentPixForWoocommercePixBradescoEndpoint::class, 'check_pix_status', 10, 1);
@@ -262,6 +280,9 @@ class LknPaymentPixForWoocommerce
         }
         if (isset($this->LknPaymentPixForWoocommercePixRedeClass)) {
             $gateways[] = $this->LknPaymentPixForWoocommercePixRedeClass;
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixSicoobClass)) {
+            $gateways[] = $this->LknPaymentPixForWoocommercePixSicoobClass;
         }
         // if (isset($this->LknPaymentPixForWoocommercePixBradescoClass)) {
         //     $gateways[] = $this->LknPaymentPixForWoocommercePixBradescoClass;
@@ -293,6 +314,9 @@ class LknPaymentPixForWoocommerce
         if (isset($this->LknPaymentPixForWoocommercePixC6Class)) {
             $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixC6Class, 'checkoutScripts');
         }
+        if (isset($this->LknPaymentPixForWoocommercePixSicoobClass)) {
+            $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixSicoobClass, 'checkoutScripts');
+        }
         // if (isset($this->LknPaymentPixForWoocommercePixBradescoClass)) {
         //     $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixBradescoClass, 'payment_scripts');
         // }
@@ -304,6 +328,10 @@ class LknPaymentPixForWoocommerce
         
         if (isset($this->LknPaymentPixForWoocommercePixRedeEndpointClass)) {
             $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixRedeEndpointClass, 'register_verify_pix_endpoint');
+        }
+        
+        if (isset($this->LknPaymentPixForWoocommerceSicoobEndpointClass)) {
+            $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommerceSicoobEndpointClass, 'registerVerifyPixEndPoint');
         }
         
         if (isset($this->LknPaymentPixForWoocommercePixC6EndpointClass)) {
@@ -379,6 +407,7 @@ class LknPaymentPixForWoocommerce
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixC6Blocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixCieloBlocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixRedeBlocks());
+        $payment_method_registry->register(new LknPaymentPixForWoocommerceSicoobBlocks());
         // $payment_method_registry->register(new LknPaymentPixForWoocommercePixBradescoBlocks());
     }
 

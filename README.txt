@@ -1,41 +1,43 @@
 === Pix for WooCommerce ===
 Contributors: linknacional
-Tags: woocommerce, pagamento, pix, c6, brasil
+Tags: woocommerce, pagamento, pix, c6, sicoob
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://paraquemdoar.org/doar/
 
-Easily accept Pix payments in your WooCommerce store via Pix Key, PagHiper, or C6 Bank. The complete Pix solution for Brazil.
+Easily accept Pix payments in your WooCommerce store via Pix Key, PagHiper, C6 Bank, or SICOOB Bank. The complete Pix solution for Brazil.
 
 
 == Description ==
 
 Integrate **Pix**, Brazil's revolutionary instant payment system, into your [WooCommerce](https://www.linknacional.com.br/wordpress/woocommerce/) store with our powerful and flexible gateway plugin.
 
-Offer your customers a fast, secure, and modern checkout experience. This plugin allows you to receive Pix payments through five different methods, giving you the flexibility to choose what works best for your business:
+Offer your customers a fast, secure, and modern checkout experience. This plugin allows you to receive Pix payments through six different methods, giving you the flexibility to choose what works best for your business:
 
 * **Direct Pix Key**
 * **PagHiper Gateway**
 * **C6 Bank Integration**
+* **SICOOB Bank Integration**
 * **Cielo Pix Gateway**
 * **Rede Pix Gateway**
 
 == Features ==
 
-* **Five Integration Modes:** Choose the best way to receive Pix payments.
+* **Six Integration Modes:** Choose the best way to receive Pix payments.
     * **Direct Pix Key:** The simplest setup. Just enter your registered Pix key (CPF/CNPJ, E-mail, Phone, Randon Code) and you're ready to sell. The plugin generates a "copy and paste" code and a QR Code for your customers.
     * **PagHiper Gateway:** Automate your sales with [PagHiper](https://www.paghiper.com). This integration provides a robust gateway to generate charges and automatically confirm payments, giving you and your customers more security and convenience.
     * **C6 Bank Integration:** Perfect for C6 Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation.
+    * **SICOOB Bank Integration:** Perfect for SICOOB Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation.
     * **Cielo Pix Gateway:** Accept Pix payments through Cielo, one of Brazil's largest payment processors, with automatic order confirmation.
     * **Rede Pix Gateway:** Accept Pix payments through Rede (Itaú), with automatic order confirmation and robust integration.
 
 * **Automatic QR Code Generation:** A dynamic QR Code is generated for every order.
 * **"Pix Copia e Cola" Button:** A one-click button for customers on desktop to easily copy the payment code.
-* **Automatic Order Confirmation:** Integrations with PagHiper, C6 Bank, Cielo, and Rede handle payment confirmation automatically, updating the order status in WooCommerce.
+* **Automatic Order Confirmation:** Integrations with PagHiper, C6 Bank, SICOOB Bank, Cielo, and Rede handle payment confirmation automatically, updating the order status in WooCommerce.
 * **Easy to Configure:** A clean and intuitive settings panel to get you started in minutes.
 
 Start selling with Pix today and boost your conversions in the Brazilian market!
@@ -54,7 +56,7 @@ Start selling with Pix today and boost your conversions in the Brazilian market!
 
 == Recommended Integrations ==
 
-Please note that this plugin provides a direct integration for Pix Key, PagHiper, and C6 Bank. If you need to process Pix payments through other major Brazilian gateways, we recommend the following official plugins:
+Please note that this plugin provides a direct integration for Pix Key, PagHiper, C6 Bank, and SICOOB Bank. If you need to process Pix payments through other major Brazilian gateways, we recommend the following official plugins:
 
 * **Payment Method Discounts:** To configure discounts based on payment methods, we recommend using the [Link Invoice for WooCommerce](https://br.wordpress.org/plugins/invoice-payment-for-woocommerce/) plugin.
 * **Cielo:** To accept Pix payments through the Cielo gateway, we recommend using the [Cielo para WooCommerce](https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/) plugin.
@@ -105,6 +107,7 @@ Configuring the plugin is straightforward. Follow these steps to set up your des
     * **Pix Key**
     * **Pix with PagHiper**
     * **Pix C6**
+    * **Pix SICOOB**
 4. Enable your chosen method by using the toggle switch.
 5. Click the **Manage** button to enter its specific settings.
 
@@ -128,6 +131,13 @@ After clicking **Manage**, you will need to fill in the required information for
     2. Input your C6 Bank API credentials: **Client ID** and **Client Secret**.
     3. Adjust additional settings as needed.
     4. Click **Save changes**.
+
+* **For Pix SICOOB:**
+    1. Enter the **Title** and **Description**.
+    2. Input your SICOOB Bank API credentials: **Client ID** and **Access Token**.
+    3. Enter your registered **Pix Key** at SICOOB.
+    4. Adjust additional settings as needed.
+    5. Click **Save changes**.
 
 * **For Cielo Pix Gateway:**
     1. Enter the **Title** and **Description**.
@@ -156,37 +166,42 @@ Thank you for being a part of our community!
 
 == Frequently Asked Questions ==
 
-= Which integration method should I use: Pix Key, PagHiper, or C6 Bank? =
+= Which integration method should I use: Pix Key, PagHiper, C6 Bank, or SICOOB Bank? =
 
 * This depends on your needs:
 * **Pix Key:** Choose this for the simplest and quickest setup. It's ideal if you are just starting or have a low volume of sales and don't mind confirming payments manually by checking your bank statement.
 * **PagHiper:** Choose this if you want a robust and automated solution that works with any Brazilian bank. PagHiper handles the charge generation and confirms the payment for you, automatically updating the order status in WooCommerce.
 * **C6 Bank:** This is the perfect choice if you are a C6 Bank client. It offers a direct, secure, and automated integration with your bank account, also with automatic payment confirmation.
+* **SICOOB Bank:** This is the perfect choice if you are a SICOOB Bank client. It offers a direct, secure, and automated integration with your bank account, also with automatic payment confirmation.
 
 = Does the plugin automatically confirm payments and update the order status? =
 
-* **Yes, for PagHiper and C6 Bank integrations.** These methods communicate directly with the payment provider's API to confirm payments in real-time and update the order status automatically (e.g., from "Pending payment" to "Processing").
+* **Yes, for PagHiper, C6 Bank, and SICOOB Bank integrations.** These methods communicate directly with the payment provider's API to confirm payments in real-time and update the order status automatically (e.g., from "Pending payment" to "Processing").
 * **No, for the Pix Key method.** This method only generates a QR Code for your key. You will need to manually verify that you have received the payment in your bank account and then update the order status yourself in WooCommerce.
 
 = Is there any fee to use this plugin? =
 
 * The plugin itself is free and open-source, released under the GPL license.
-* However, the payment services you connect to may have their own transaction fees. C6 Bank and PagHiper have their own pricing plans for processing payments. The direct Pix Key method is usually subject to the fees of your own bank account for receiving payments. Please consult your payment provider for details.
+* However, the payment services you connect to may have their own transaction fees. C6 Bank, SICOOB Bank, and PagHiper have their own pricing plans for processing payments. The direct Pix Key method is usually subject to the fees of your own bank account for receiving payments. Please consult your payment provider for details.
 
 = Do I need an SSL Certificate on my website? =
 
 * **Yes, absolutely.** An SSL Certificate is essential for any e-commerce store. It encrypts the data between your customer's browser and your server, ensuring security and building trust. WooCommerce itself recommends (and often requires) an active SSL certificate to handle payments safely.
 
-= Where do I find my API credentials for PagHiper or C6 Bank? =
+= Where do I find my API credentials for PagHiper, C6 Bank, or SICOOB Bank? =
 
 * **For PagHiper:** You can find your `apiKey` and `token` by logging into your PagHiper account dashboard, usually in a section called "Credenciais" or "API".
 * **For C6 Bank:** You will need to generate `Client ID` and `Client Secret` credentials for API access. This process is done within your C6 Bank business account portal. Please refer to C6 Bank's official documentation for API credentials.
+* **For SICOOB Bank:** You will need to obtain `Client ID` and `Access Token` credentials for API access. This process is done within your SICOOB Bank business account portal. Please refer to SICOOB Bank's official documentation for API credentials.
 
 == Support ==
 
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.9.0 - 2026/05/04
+* New SICOOB PIX payment gateway.
+
 # 1.8.0 - 2026/03/26
 * Adjustments to the C6 payment gateway.
 
