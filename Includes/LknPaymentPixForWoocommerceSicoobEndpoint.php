@@ -180,6 +180,51 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
     }
 
     /**
+     * Log SICOOB API calls centralized (only if debug enabled)
+     */
+    private static function log_sicoob_api_call($method, $url, $headers, $request_body, $response, $function_name)
+    {
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_sicoob_settings', []);
+        $is_debug_enabled = isset($settings['debug']) && $settings['debug'] === 'yes';
+        
+        if (!$is_debug_enabled || !class_exists('WC_Logger')) {
+            return;
+        }
+
+        $logger = new WC_Logger();
+        
+        // Mask sensitive data in headers
+        $masked_headers = $headers;
+        if (isset($masked_headers['Authorization'])) {
+            $masked_headers['Authorization'] = 'Bearer ***MASKED***';
+        }
+        if (isset($masked_headers['client_id'])) {
+            $masked_headers['client_id'] = '***MASKED***';
+        }
+        
+        // Get response details
+        $response_code = is_wp_error($response) ? 'WP_Error' : wp_remote_retrieve_response_code($response);
+        $response_body = is_wp_error($response) ? $response->get_error_message() : wp_remote_retrieve_body($response);
+        
+        // Create log entry
+        $log_data = array(
+            'function' => $function_name,
+            'request' => array(
+                'method' => $method,
+                'url' => $url,
+                'headers' => $masked_headers,
+                'body' => $request_body
+            ),
+            'response' => array(
+                'code' => $response_code,
+                'body' => $response_body
+            )
+        );
+        
+        $logger->log('info', 'lkn_pix_for_woocommerce_sicoob_api', $log_data);
+    }
+
+    /**
      * Cria cobrança PIX via API SICOOB
      */
     public static function create_pix_charge($access_token, $base_url, $pix_key, $order, $extra_data = [])
@@ -273,6 +318,9 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
             'body' => json_encode($charge_data),
             'timeout' => 30,
         ));
+
+        // Log API call
+        self::log_sicoob_api_call('POST', $base_url . '/cob', $headers, json_encode($charge_data), $response, 'create_pix_charge');
 
         if (is_wp_error($response)) {
             return array('error' => __('SICOOB API connection error: ', 'payment-gateway-pix-for-woocommerce') . $response->get_error_message());
@@ -432,6 +480,9 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
             'headers' => $headers,
             'timeout' => 30,
         ));
+
+        // Log API call
+        self::log_sicoob_api_call('GET', $base_url . '/cob/' . $txid, $headers, null, $response, 'verify_sicoob_pix_status_internal');
 
         if (is_wp_error($response)) {
             return array('error' => 'API connection error: ' . $response->get_error_message(), 'code' => 500);
@@ -807,6 +858,9 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
             'timeout' => 30,
         ));
 
+        // Log API call
+        self::log_sicoob_api_call('PUT', $webhook_endpoint, $headers, json_encode($webhook_data), $response, 'register_webhook');
+
         if (is_wp_error($response)) {
             return array('success' => false, 'error' => $response->get_error_message());
         }
@@ -859,6 +913,9 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
             'headers' => $headers,
             'timeout' => 30,
         ));
+
+        // Log API call
+        self::log_sicoob_api_call('GET', $base_url . '/webhook/' . urlencode($pix_key), $headers, null, $response, 'get_webhook_status');
 
         if (is_wp_error($response)) {
             return array('success' => false, 'error' => $response->get_error_message());
@@ -923,6 +980,9 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
             'headers' => $headers,
             'timeout' => 30,
         ));
+
+        // Log API call
+        self::log_sicoob_api_call('GET', $url, $headers, null, $response, 'test_api_connectivity');
 
         if (is_wp_error($response)) {
             return array('success' => false, 'error' => $response->get_error_message());
