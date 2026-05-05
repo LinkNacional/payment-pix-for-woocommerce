@@ -25,6 +25,7 @@
         setupFieldValidation();
         setupFormSubmission();
         setupAccessibilityFeatures();
+        attachPixButtonEvents();
     }
 
     /**
@@ -408,6 +409,24 @@
         setTimeout(() => {
             announcement.text('');
         }, 1000);
+    }
+
+    /**
+     * Configurar eventos do botão PIX
+     */
+    function attachPixButtonEvents() {
+        var $button = $('#pix-shortcode-bradesco-generate-button');
+
+        if (!$button.length) return;
+
+        if (!$button.hasClass('pix-button-events-attached')) {
+            $button.addClass('pix-button-events-attached');
+
+            $button.on('click', function (e) {
+                e.preventDefault();
+                $('form.checkout').submit();
+            });
+        }
     }
 
     /**

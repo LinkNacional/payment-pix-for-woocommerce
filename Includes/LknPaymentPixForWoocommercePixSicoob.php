@@ -369,17 +369,6 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
                 'input_description' => esc_attr__('Configure automatic payment notifications.', 'payment-gateway-pix-for-woocommerce'),
                 'join' => 'webhook_url'
             ),
-            'webhook_status' => array(
-                'title' => esc_attr__('Webhook Status', 'payment-gateway-pix-for-woocommerce'),
-                'type'  => 'button',
-                'label' => esc_attr__('Check Status', 'payment-gateway-pix-for-woocommerce'),
-                'description' => esc_attr__('Check the current status of your webhook registration with SICOOB.', 'payment-gateway-pix-for-woocommerce'),
-                'desc_tip' => true,
-                'block_title' => esc_attr__('Check Webhook Status', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => esc_attr__('Verify webhook registration status.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Verify webhook registration status.', 'payment-gateway-pix-for-woocommerce'),
-                'join' => 'webhook_url'
-            )
         );
     }
 

@@ -229,42 +229,12 @@
      * Configurar botão PIX
      */
     function setupPixButton() {
-        $(document).on('click', '#bradesco-pix-button', function(e) {
+        $(document).on('click', '#pix-shortcode-bradesco-generate-button', function(e) {
             e.preventDefault();
             
-            if (validatePixBradescoFields()) {
-                highlightPixOption();
-                scrollToCheckoutButton();
-            }
+            // Submeter formulário diretamente como C6 e SICOOB
+            $('form.checkout').submit();
         });
-    }
-
-    /**
-     * Destaca opção PIX Bradesco
-     */
-    function highlightPixOption() {
-        $('input[name="payment_method"][value="lkn_pix_bradesco"]').prop('checked', true);
-        $('body').trigger('update_checkout');
-        
-        // Adicionar efeito visual
-        const pixContainer = $('.lkn-pix-form');
-        pixContainer.addClass('highlighted');
-        
-        setTimeout(() => {
-            pixContainer.removeClass('highlighted');
-        }, 2000);
-    }
-
-    /**
-     * Rola até o botão de finalizar compra
-     */
-    function scrollToCheckoutButton() {
-        const checkoutButton = $('#place_order');
-        if (checkoutButton.length) {
-            $('html, body').animate({
-                scrollTop: checkoutButton.offset().top - 100
-            }, 500);
-        }
     }
 
     /**

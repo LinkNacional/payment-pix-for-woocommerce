@@ -45,16 +45,6 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     public $client_secret;
 
     /**
-     * Certificado PFX (base64)
-     */
-    public $certificate_pfx;
-
-    /**
-     * Senha do certificado PFX
-     */
-    public $certificate_password;
-
-    /**
      * Tempo de expiração em minutos
      */
     public $expiry_minutes;
@@ -62,12 +52,12 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     /**
      * Gerar novo PIX após expiração
      */
-    public $generate_new_pix_after_expiration;
+    public $generate_pix_after_expiration;
 
     /**
      * Mostrar botão PIX
      */
-    public $show_pix_button;
+    public $generate_pix_button;
 
     /**
      * Habilitar debug
@@ -78,6 +68,31 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
      * Logger instance
      */
     public $logger;
+
+    /**
+     * Conteúdo do certificado .pem do Bradesco
+     */
+    public $certificate_cert_content;
+
+    /**
+     * Conteúdo da chave privada do certificado
+     */
+    public $certificate_key_content;
+
+    /**
+     * Tempo de expiração do PIX em minutos 
+     */
+    public $pix_expiration_minutes;
+
+    /**
+     * Ocultar PIX após pagamento
+     */
+    public $hidde_paid_pix;
+
+    /**
+     * Posição de exibição do PIX
+     */
+    public $pix_display_position;
 
     /**
      * URL do webhook para receber notificações
@@ -92,19 +107,19 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
         $this->id = 'lkn_pix_bradesco';
         $this->icon = '';
         $this->has_fields = true;
-        $this->method_title = __('PIX Bradesco', 'payment-pix-for-woocommerce');
-        $this->method_description = __('Pagamento via PIX através da API do Bradesco', 'payment-pix-for-woocommerce');
+        $this->method_title = __('Pay with Pix Bradesco', 'payment-gateway-pix-for-woocommerce');
+        $this->method_description = __('Payment via PIX through Bradesco API', 'payment-gateway-pix-for-woocommerce');
 
-        // Habilita refunds
+        // Enable refunds
         $this->supports = array(
             'products'
         );
 
-        // Carrega configurações
+        // Load configurations
         $this->init_form_fields();
         $this->init_settings();
 
-        // Definir propriedades
+        // Define properties
         $this->title = $this->get_option('title');
         $this->description = $this->get_option('description');
         $this->enabled = $this->get_option('enabled');
@@ -112,12 +127,29 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
         $this->pix_key = $this->get_option('pix_key');
         $this->client_id = $this->get_option('client_id');
         $this->client_secret = $this->get_option('client_secret');
-        $this->certificate_pfx = $this->get_option('certificate_pfx');
-        $this->certificate_password = $this->get_option('certificate_password');
-        $this->expiry_minutes = $this->get_option('expiry_minutes', 30);
-        $this->generate_new_pix_after_expiration = $this->get_option('generate_new_pix_after_expiration', 'no');
-        $this->show_pix_button = $this->get_option('show_pix_button', 'yes');
+        $this->certificate_cert_content = $this->get_option('certificate_cert_content');
+        $this->certificate_key_content = $this->get_option('certificate_key_content');
+        $this->pix_expiration_minutes = $this->get_option('pix_expiration_minutes', 30);
+        $this->generate_pix_after_expiration = $this->get_option('generate_pix_after_expiration', 'no');
+        $this->generate_pix_button = $this->get_option('generate_pix_button', 'yes');
+        $this->hidde_paid_pix = $this->get_option('hidde_paid_pix', 'no');
+        $this->pix_display_position = $this->get_option('pix_display_position', 'before');
         $this->debug = 'yes' === $this->get_option('debug', 'no');
+        
+        // Debug: verificar certificados carregados
+        if ($this->debug) {
+            if (!empty($this->certificate_cert_content)) {
+                $this->logger->info('[Bradesco PIX] Certificate loaded in constructor: ' . substr($this->certificate_cert_content, 0, 50) . '...', array('source' => $this->id));
+            } else {
+                $this->logger->warning('[Bradesco PIX] No certificate content loaded in constructor', array('source' => $this->id));
+            }
+            
+            if (!empty($this->certificate_key_content)) {
+                $this->logger->info('[Bradesco PIX] Private key loaded in constructor: ' . substr($this->certificate_key_content, 0, 50) . '...', array('source' => $this->id));
+            } else {
+                $this->logger->warning('[Bradesco PIX] No private key content loaded in constructor', array('source' => $this->id));
+            }
+        }
         
         // Definir URL do webhook dinamicamente
         $this->webhook_url = get_rest_url(null, 'pixforwoo/bradesco_pix_webhook');
@@ -129,12 +161,11 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
 
         // Hooks
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
-        add_action('wp_enqueue_scripts', array($this, 'payment_scripts'));
-        add_action('woocommerce_thankyou_' . $this->id, array($this, 'thankyou_page'));
-
-        // AJAX hooks para admin
-        add_action('wp_ajax_pixforwoo_test_bradesco_integration', array($this, 'test_integration_callback'));
-        add_action('wp_ajax_pixforwoo_register_bradesco_webhook', array($this, 'register_webhook_callback'));
+        add_action('wp_enqueue_scripts', array($this, 'checkoutScripts'));
+        add_action('wp_ajax_lkn_pix_for_woocommerce_bradesco_save_settings', array($this, 'lkn_pix_for_woocommerce_bradesco_save_settings'));
+        add_action('wp_ajax_pixforwoo_test_bradesco_pix_charge', array($this, 'pixforwoo_test_bradesco_pix_charge'));
+        add_action('wp_ajax_pixforwoo_register_bradesco_webhook', array($this, 'pixforwoo_register_bradesco_webhook'));
+        add_action('wp_ajax_pixforwoo_get_bradesco_webhook_status', array($this, 'pixforwoo_get_bradesco_webhook_status'));
     }
 
     /**
@@ -144,183 +175,234 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     {
         $this->form_fields = array(
             'title_general' => array(
-                'title' => __('Configurações Gerais', 'payment-pix-for-woocommerce'),
+                'title' => esc_attr__('General settings', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'title',
             ),
             'enabled' => array(
-                'title' => __('Habilitar/Desabilitar', 'payment-pix-for-woocommerce'),
-                'type' => 'checkbox',
-                'label' => __('Habilitar PIX Bradesco', 'payment-pix-for-woocommerce'),
+                'title'   => esc_attr__('Enable/Disable', 'payment-gateway-pix-for-woocommerce'),
+                'type'    => 'checkbox',
+                'label'   => __('Enables payment with Pix', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Enable this option to allow customers to pay using Pix.', 'payment-gateway-pix-for-woocommerce'),
                 'default' => 'no',
-                'block_title' => __('Ativar Gateway PIX Bradesco', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Habilite ou desabilite o PIX Bradesco na sua loja.', 'payment-pix-for-woocommerce'),
+                'block_title' => esc_attr__('Enable Pix Payment', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Activate or deactivate Pix for your store.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Enable or disable Pix payment for your store.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'title' => array(
-                'title' => __('Título', 'payment-pix-for-woocommerce'),
-                'type' => 'text',
-                'description' => __('Título que o usuário vê durante o checkout.', 'payment-pix-for-woocommerce'),
-                'default' => __('PIX Bradesco', 'payment-pix-for-woocommerce'),
-                'desc_tip' => true,
-                'block_title' => __('Título do Checkout', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Nome exibido para o cliente durante o checkout.', 'payment-pix-for-woocommerce'),
+                'title'       => esc_attr__('Title', 'payment-gateway-pix-for-woocommerce'),
+                'type'        => 'text',
+                'description' => __('This field controls the title which the user sees during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'default'     => __('Pay with Pix Bradesco', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip'    => true,
+                'block_title' => esc_attr__('Checkout Title', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Displayed to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Set the title for Pix payment on checkout.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'description' => array(
-                'title' => __('Descrição', 'payment-pix-for-woocommerce'),
-                'type' => 'textarea',
-                'description' => __('Descrição que o usuário vê durante o checkout.', 'payment-pix-for-woocommerce'),
-                'default' => __('Pague com PIX através do Bradesco de forma rápida e segura.', 'payment-pix-for-woocommerce'),
-                'desc_tip' => true,
-                'block_title' => __('Descrição do Checkout', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Texto explicativo mostrado ao cliente.', 'payment-pix-for-woocommerce'),
+                'title'       => esc_attr__('Description', 'payment-gateway-pix-for-woocommerce'),
+                'type'        => 'textarea',
+                'description' => esc_attr__('Enter the description that will be shown to the user during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'default'     => esc_attr__('Pay for your purchase with Pix using Bradesco Bank.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip'    => true,
+                'block_title' => esc_attr__('Checkout Description', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Shown to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Description shown to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'environment' => array(
-                'title' => __('Ambiente', 'payment-pix-for-woocommerce'),
+                'title' => esc_attr__('Environment', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'select',
-                'description' => __('Selecione o ambiente para as transações.', 'payment-pix-for-woocommerce'),
-                'default' => 'sandbox',
+                'description' => esc_attr__('Select the environment for Pix integration.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
+                'default' => 'production',
                 'options' => array(
-                    'sandbox' => __('Sandbox (Teste)', 'payment-pix-for-woocommerce'),
-                    'production' => __('Produção', 'payment-pix-for-woocommerce'),
+                    'sandbox'    => esc_attr__('Sandbox', 'payment-gateway-pix-for-woocommerce'),
+                    'production' => esc_attr__('Production', 'payment-gateway-pix-for-woocommerce'),
                 ),
-                'block_title' => __('Ambiente de Operação', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Escolha entre sandbox para testes ou produção para vendas reais.', 'payment-pix-for-woocommerce'),
-            ),
-            'title_credentials' => array(
-                'title' => __('Credenciais da API', 'payment-pix-for-woocommerce'),
-                'type'  => 'title',
+                'block_title' => esc_attr__('Environment', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Choose between test or production environment.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Select the environment for Pix API requests.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'pix_key' => array(
-                'title' => __('Chave PIX', 'payment-pix-for-woocommerce'),
+                'title' => esc_attr__('Credentials', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'text',
-                'description' => __('Sua chave PIX cadastrada no Bradesco (CPF, CNPJ, email ou telefone).', 'payment-pix-for-woocommerce'),
+                'custom_attributes' => array(
+                    'required' => 'required'
+                ),
+                'description' => esc_attr__('Enter your credentials.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
-                'block_title' => __('Chave PIX', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Chave PIX registrada no Bradesco para recebimentos.', 'payment-pix-for-woocommerce'),
+                'default' => '',
+                'block_title' => esc_attr__('Pix Key', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Your registered Pix key at Bradesco Bank.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Your Pix key registered at Bradesco Bank.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'client_id' => array(
-                'title' => __('Client ID', 'payment-pix-for-woocommerce'),
-                'type' => 'text',
-                'description' => __('Client ID fornecido pelo Bradesco para autenticação OAuth2.', 'payment-pix-for-woocommerce'),
+                'title' => esc_attr__('Bradesco Client ID', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'password',
+                'custom_attributes' => array(
+                    'required' => 'required'
+                ),
+                'description' => esc_attr__('Enter your Bradesco Client ID.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
-                'block_title' => __('Identificador OAuth2', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('ID da aplicação registrada no Developer Portal.', 'payment-pix-for-woocommerce'),
+                'default' => '',
+                'block_title' => esc_attr__('Client ID', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Provided by Bradesco Bank for API access.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Your Bradesco Bank Client ID.', 'payment-gateway-pix-for-woocommerce'),
+                'join' => 'pix_key'
             ),
             'client_secret' => array(
-                'title' => __('Client Secret', 'payment-pix-for-woocommerce'),
+                'title' => esc_attr__('Bradesco Client Secret', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'password',
-                'description' => __('Client Secret fornecido pelo Bradesco para autenticação OAuth2.', 'payment-pix-for-woocommerce'),
+                'custom_attributes' => array(
+                    'required' => 'required'
+                ),
+                'description' => esc_attr__('Enter your Bradesco Client Secret.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
-                'block_title' => __('Chave Secreta OAuth2', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Secret da aplicação para geração do token.', 'payment-pix-for-woocommerce'),
+                'default' => '',
+                'block_title' => esc_attr__('Client Secret', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Provided by Bradesco Bank for API access.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Your Bradesco Bank Client Secret.', 'payment-gateway-pix-for-woocommerce'),
+                'join' => 'pix_key'
             ),
-            'title_certificates' => array(
-                'title' => __('Certificado Digital', 'payment-pix-for-woocommerce'),
-                'type'  => 'title',
-                'description' => __('Bradesco utiliza certificado PFX para mTLS. Faça upload do arquivo .pfx fornecido pelo banco.', 'payment-pix-for-woocommerce'),
-            ),
-            'certificate_pfx' => array(
-                'title' => __('Certificado PFX', 'payment-pix-for-woocommerce'),
+            'certificate_cert' => array(
+                'title' => esc_attr__('Certificates', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'file',
-                'description' => __('Upload do arquivo .pfx fornecido pelo Bradesco contendo certificado e chave privada.', 'payment-pix-for-woocommerce'),
+                'description' => esc_attr__('Upload your .pem and .key certificates files.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
-                'block_title' => __('Certificado mTLS', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Arquivo .pfx para autenticação segura na API.', 'payment-pix-for-woocommerce'),
+                'default' => '',
+                'accept'  => '.pem,.crt,.cert',
+                'block_title' => esc_attr__('Certificate .pem', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Required for secure Pix transactions.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Upload the .pem certificate file for secure Pix transactions.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'certificate_password' => array(
-                'title' => __('Senha do Certificado', 'payment-pix-for-woocommerce'),
-                'type' => 'password',
-                'description' => __('Senha para desbloquear o certificado PFX.', 'payment-pix-for-woocommerce'),
+            'certificate_key' => array(
+                'title' => esc_attr__('Certificate .key File', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'file',
+                'description' => esc_attr__('Upload your .key certificate file.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
-                'block_title' => __('Senha do PFX', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Senha definida durante a geração do certificado.', 'payment-pix-for-woocommerce'),
+                'default' => '',
+                'accept'  => '.key,.pem',
+                'block_title' => esc_attr__('Certificate .key', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Required for secure Pix transactions.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Upload the .key certificate file for secure Pix transactions.', 'payment-gateway-pix-for-woocommerce'),
+                'join' => 'certificate_cert'
             ),
-            'title_settings' => array(
-                'title' => __('Configurações do PIX', 'payment-pix-for-woocommerce'),
-                'type' => 'title',
-                'description' => __('Configure o comportamento do PIX Bradesco na sua loja.', 'payment-pix-for-woocommerce'),
+            'additional_resources' => array(
+                'title' => esc_attr__('Additional Resources', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
             ),
-            'expiry_minutes' => array(
-                'title' => __('Expiração (minutos)', 'payment-pix-for-woocommerce'),
-                'type' => 'number',
-                'description' => __('Tempo em minutos para expiração do PIX. Bradesco permite de 1 a 1440 minutos (24h).', 'payment-pix-for-woocommerce'),
-                'default' => 30,
-                'desc_tip' => true,
+            'pix_expiration_minutes' => array(
+                'title'             => esc_attr__('Expiration option', 'payment-gateway-pix-for-woocommerce'),
+                'type'              => 'number',
+                'description'       => esc_attr__('Set the expiration time for Pix payment.', 'payment-gateway-pix-for-woocommerce'),
+                'default'           => 30,
+                'desc_tip'          => true,
                 'custom_attributes' => array(
                     'min' => 1,
-                    'max' => 1440, // 24 horas
+                    'max' => 1440
                 ),
-                'block_title' => __('Tempo de Expiração', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Tempo limite para pagamento (1-1440 min).', 'payment-pix-for-woocommerce'),
+                'block_title'       => esc_attr__('Pix Expiration Time (minutes)', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title'   => esc_attr__('Set how long Pix payment is valid.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Expiration time for Pix payment in minutes. For example, 1440 minutes is equivalent to 1 day (24 hours). Adjust this value according to your business needs.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'generate_new_pix_after_expiration' => array(
-                'title' => __('Novo PIX após expiração', 'payment-pix-for-woocommerce'),
+            'generate_pix_after_expiration' => array(
+                'title' => esc_attr__('Generate Pix After Expiration', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'checkbox',
-                'label' => __('Gerar novo PIX automaticamente após expiração', 'payment-pix-for-woocommerce'),
-                'description' => __('Cria automaticamente uma nova cobrança quando a anterior expirar.', 'payment-pix-for-woocommerce'),
+                'label' => esc_attr__('Enable to generate a new Pix payment when the order status changes from cancelled or failed back to pending.', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Enable this option to automatically generate a new Pix payment if the order returns to pending after being cancelled or failed.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip' => true,
                 'default' => 'no',
-                'desc_tip' => true,
-                'block_title' => __('Renovação Automática', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Gerar novo QR Code após vencimento.', 'payment-pix-for-woocommerce'),
+                'block_title' => esc_attr__('Generate Pix After Expiration', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Automatically generate Pix for returned orders.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Generate a new Pix payment if the order returns to pending.', 'payment-gateway-pix-for-woocommerce'),
+                'join' => 'pix_expiration_minutes',
             ),
-            'show_pix_button' => array(
-                'title' => __('Botão PIX no checkout', 'payment-pix-for-woocommerce'),
+            'generate_pix_button' => array(
+                'title' => esc_attr__('Enable Pix Button on Checkout', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'checkbox',
-                'label' => __('Exibir botão PIX estilizado no checkout', 'payment-pix-for-woocommerce'),
-                'description' => __('Mostra um botão visual com logo PIX no método de pagamento.', 'payment-pix-for-woocommerce'),
+                'label' => esc_attr__('Show Pix payment button during checkout', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Enable this option to display the Pix payment button on the checkout page for customers.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip' => true,
                 'default' => 'yes',
+                'block_title' => esc_attr__('Pix Button on Checkout', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Show Pix payment button for customers.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Show Pix payment button on the checkout page.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'hidde_paid_pix' => array(
+                'title' => esc_attr__('Hide Pix after payment', 'payment-gateway-pix-for-woocommerce'),
+                'label' => esc_attr__('Hide Pix QRCode for logged in customers with processing or completed order', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'checkbox',
+                'desc_tip'    => true,
+                'description' => esc_attr__('Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'payment-gateway-pix-for-woocommerce'),
+                'default' =>  'no',
+                'block_title' => esc_attr__('Hide Pix QRCode', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Hide Pix QRCode for completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Hide Pix QRCode for customers with completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'pix_display_position' => array(
+                'title' => esc_attr__('PIX Display Position', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'select',
+                'description' => esc_attr__('Choose where to display the PIX QR Code on order details page.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
-                'block_title' => __('Interface do Checkout', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Melhorar experiência visual do PIX.', 'payment-pix-for-woocommerce'),
-            ),
-            'title_webhook' => array(
-                'title' => __('Webhook PIX Bradesco', 'payment-pix-for-woocommerce'),
-                'type' => 'title',
-                'description' => __('Sistema de webhooks oficial do Bradesco PIX conforme documentação oficial para receber notificações automáticas de pagamentos.', 'payment-pix-for-woocommerce'),
-            ),
-            'webhook_url' => array(
-                'title' => __('URL do Webhook', 'payment-pix-for-woocommerce'),
-                'type' => 'text',
-                'description' => __('URL onde o Bradesco enviará as notificações de pagamento conforme documentação oficial.', 'payment-pix-for-woocommerce'),
-                'default' => get_rest_url(null, 'pixforwoo/bradesco_pix_webhook'),
-                'custom_attributes' => array('readonly' => 'readonly'),
-                'desc_tip' => true,
-                'block_title' => __('Endpoint de Notificações', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('URL para receber callbacks automáticos.', 'payment-pix-for-woocommerce'),
-            ),
-            'register_webhook' => array(
-                'title' => __('Registrar Webhook', 'payment-pix-for-woocommerce'),
-                'type' => 'button',
-                'description' => __('Clique para registrar o webhook via PUT na API Bradesco conforme documentação oficial. <span id="bradesco_webhook_result"></span>', 'payment-pix-for-woocommerce'),
-                'desc_tip' => false,
-                'block_title' => __('Registrar Webhook', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Registrar webhook na API oficial.', 'payment-pix-for-woocommerce'),
-                'custom_attributes' => array(
-                    'id' => 'register_bradesco_webhook',
-                    'class' => 'button-secondary'
+                'default' => 'before',
+                'options' => array(
+                    'before' => esc_attr__('Before Order Table', 'payment-gateway-pix-for-woocommerce'),
+                    'after' => esc_attr__('After Order Table', 'payment-gateway-pix-for-woocommerce'),
                 ),
+                'block_title' => esc_attr__('PIX Position', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Control where PIX appears on order page.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Select position for PIX display on customer order details.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'title_debug' => array(
-                'title' => __('Debug & Monitoramento', 'payment-pix-for-woocommerce'),
-                'type' => 'title',
-                'description' => __('Ferramentas para debug da integração com a API Bradesco PIX.', 'payment-pix-for-woocommerce'),
+            'developer' => array(
+                'title' => esc_attr__('Developer', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
             ),
             'debug' => array(
-                'title' => __('Log Detalhado', 'payment-pix-for-woocommerce'),
+                'title' => esc_attr__('Debug', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'checkbox',
-                'label' => __('Habilitar logs detalhados da API', 'payment-pix-for-woocommerce'),
-                'default' => 'no',
-                'description' => sprintf(__('Registra todas as comunicações com a API Bradesco em %s. Use apenas para debug.', 'payment-pix-for-woocommerce'), '<code>WooCommerce > Status > Logs</code>'),
-                'desc_tip' => true,
-                'block_title' => __('Logs da API', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Monitorar requisições e respostas da API.', 'payment-pix-for-woocommerce'),
+                'label' => esc_attr__('Enable debug logs.', 'payment-gateway-pix-for-woocommerce') . ' ' . wp_kses_post('<a href="' . esc_url(admin_url('admin.php?page=wc-status&tab=logs')) . '" target="_blank">' . __('See logs', 'payment-gateway-pix-for-woocommerce') . '</a>'),
+                'description' => esc_attr__('Enable this option to log Pix payment events for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
+                'default' =>  'yes',
+                'block_title' => esc_attr__('Debug Mode', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Enable debug logs for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Enable debug logs for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'test_integration' => array(
-                'title' => __('Testar Credenciais', 'payment-pix-for-woocommerce'),
-                'type' => 'button',
-                'description' => __('Teste a conexão e autenticação com a API Bradesco PIX usando as credenciais configuradas. <span id="bradesco_test_result"></span>', 'payment-pix-for-woocommerce'),
-                'block_title' => __('Validar Configuração', 'payment-pix-for-woocommerce'),
-                'block_sub_title' => __('Verificar credenciais e certificados.', 'payment-pix-for-woocommerce'),
+                'title' => esc_attr__('Test Integration', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'button',
+                'label' => esc_attr__('Test Integration', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Click to test the integration after saving your settings.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip' => true,
+                'block_title' => esc_attr__('Test Integration', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Test your Pix integration after saving.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Test your Pix integration after saving.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'webhook_settings' => array(
+                'title' => esc_attr__('Webhook', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
+                'description' => esc_attr__('Set up your webhook to automatically update WooCommerce order statuses when Pix payments are confirmed by Bradesco Bank.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'webhook_url' => array(
+                'title' => esc_attr__('Webhook URL', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'text',
+                'description' => esc_attr__('Bradesco Bank will send instant payment notifications to this endpoint. You do not need to edit this manually.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => get_rest_url(null, 'pixforwoo/bradesco_pix_webhook'),
+                'custom_attributes' => array(
+                    'readonly' => 'readonly'
+                ),
+                'block_title' => esc_attr__('Webhook URL', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('URL for Bradesco Bank notifications is used for payment confirmation', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('This URL receives automatic payment confirmations from Bradesco Bank.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'register_webhook' => array(
+                'title' => esc_attr__('Register Webhook', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'button',
+                'label' => $this->get_webhook_button_label(),
+                'description' => esc_attr__('Click to register this webhook URL in Bradesco Bank. This should be done once after configuration.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip' => true,
+                'block_title' => esc_attr__('Register Webhook', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Register your notification endpoint.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Register your webhook endpoint with Bradesco.', 'payment-gateway-pix-for-woocommerce'),
+                'join' => 'webhook_url'
             ),
         );
     }
@@ -339,9 +421,11 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
             'payment-pix-for-woo-admin-gateway-save-fields',
             'pixBradescoAdminNonces',
             array(
-                'test_integration' => wp_create_nonce('pixforwoo_test_bradesco_integration'),
+                'save_settings' => wp_create_nonce('lkn_pix_for_woocommerce_bradesco_settings_nonce'),
+                'test_integration' => wp_create_nonce('pixforwoo_test_bradesco_pix_charge'),
                 'register_webhook' => wp_create_nonce('pixforwoo_register_bradesco_webhook'),
-                'ajax_url' => admin_url('admin-ajax.php')
+                'ajax_url' => admin_url('admin-ajax.php'),
+                'webhook_status' => $this->get_webhook_registration_status()
             )
         );
 
@@ -367,47 +451,88 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     {
         $saved = parent::process_admin_options();
 
-        // Processar upload de certificado PFX
+        // Processar upload de certificados mTLS (.pem e .key)
         if (!empty($_FILES)) {
-            $this->handle_certificate_upload('certificate_pfx');
+            $this->handle_certificate_upload('certificate_cert');
+            $this->handle_certificate_upload('certificate_key');
         }
 
         return $saved;
     }
 
     /**
-     * Manipula upload de certificado PFX
+     * Manipula upload de certificados mTLS (.pem e .key)
      */
     private function handle_certificate_upload($field_name)
     {
-        $option_key = $this->get_option_key() . '_' . $field_name;
+        $option_key = $this->get_option_key() . '_' . $field_name . '_content';
         
-        if (isset($_FILES[$this->plugin_id . $this->id . '_' . $field_name]) && 
-            !empty($_FILES[$this->plugin_id . $this->id . '_' . $field_name]['tmp_name'])) {
+        $file_key = $this->plugin_id . $this->id . '_' . $field_name;
+        if (isset($_FILES[$file_key]) && 
+            !empty($_FILES[$file_key]['tmp_name'])) {
             
-            $file = $_FILES[$this->plugin_id . $this->id . '_' . $field_name];
+            // SECURITY: Sanitize all $_FILES input following WordPress.org guidelines
+            $file_name = isset($_FILES[$file_key]['name']) ? sanitize_file_name(wp_unslash($_FILES[$file_key]['name'])) : '';
+            $tmp_name = isset($_FILES[$file_key]['tmp_name']) ? sanitize_text_field(wp_unslash($_FILES[$file_key]['tmp_name'])) : '';
             
-            // Validar tipo de arquivo PFX
-            $allowed_types = array('pfx', 'p12');
-            $file_extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+            // Validar tipo de arquivo conforme o campo
+            $allowed_extensions = array();
+            if ($field_name === 'certificate_cert') {
+                $allowed_extensions = array('pem', 'crt', 'cert');
+                $file_type = __('Certificate', 'payment-gateway-pix-for-woocommerce');
+            } elseif ($field_name === 'certificate_key') {
+                $allowed_extensions = array('key', 'pem');
+                $file_type = __('Private Key', 'payment-gateway-pix-for-woocommerce');
+            }
             
-            if (!in_array(strtolower($file_extension), $allowed_types)) {
-                WC_Admin_Settings::add_error(__('Tipo de arquivo não permitido. Use apenas .pfx ou .p12', 'payment-pix-for-woocommerce'));
+            $file_extension = pathinfo($file_name, PATHINFO_EXTENSION);
+            
+            if (!in_array(strtolower($file_extension), $allowed_extensions)) {
+                WC_Admin_Settings::add_error(
+                    sprintf(
+                        // translators: %1$s is the file type (e.g., "Certificate"), %2$s is the list of allowed extensions
+                        __('Invalid file type for %1$s. Allowed: %2$s', 'payment-gateway-pix-for-woocommerce'),
+                        $file_type,
+                        implode(', ', $allowed_extensions)
+                    )
+                );
                 return;
             }
             
-            // Ler e codificar o conteúdo
-            $content = file_get_contents($file['tmp_name']);
+            // Ler e validar o conteúdo
+            $content = file_get_contents($tmp_name);
             if ($content === false) {
-                WC_Admin_Settings::add_error(__('Erro ao ler o arquivo de certificado PFX.', 'payment-pix-for-woocommerce'));
+                WC_Admin_Settings::add_error(
+                    // translators: %s is the certificate file type (e.g., "Certificate", "Private Key")
+                    sprintf(__('Error reading %s file.', 'payment-gateway-pix-for-woocommerce'), $file_type)
+                );
+                return;
+            }
+            
+            // Validação básica do conteúdo
+            if ($field_name === 'certificate_cert' && strpos($content, '-----BEGIN CERTIFICATE-----') === false) {
+                WC_Admin_Settings::add_error(__('Invalid certificate format. Must be PEM format.', 'payment-gateway-pix-for-woocommerce'));
+                return;
+            }
+            
+            if ($field_name === 'certificate_key' && strpos($content, '-----BEGIN') === false) {
+                WC_Admin_Settings::add_error(__('Invalid private key format. Must be PEM format.', 'payment-gateway-pix-for-woocommerce'));
                 return;
             }
             
             // Salvar como base64
-            $this->settings[$field_name] = base64_encode($content);
-            update_option($option_key, base64_encode($content));
+            $encoded_content = base64_encode($content);
+            $this->settings[$field_name . '_content'] = $encoded_content;
+            update_option($option_key, $encoded_content);
             
-            WC_Admin_Settings::add_message(__('Certificado PFX enviado com sucesso.', 'payment-pix-for-woocommerce'));
+            // Salvar também o nome do arquivo para referência
+            $filename_key = $this->get_option_key() . '_' . $field_name . '_filename';
+            update_option($filename_key, $file_name);
+            
+            WC_Admin_Settings::add_message(
+                // translators: %s is the certificate file type (e.g., "Certificate", "Private Key")
+                sprintf(__('%s uploaded successfully.', 'payment-gateway-pix-for-woocommerce'), $file_type)
+            );
         }
     }
 
@@ -428,7 +553,7 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
             'lkn-pix-bradesco',
             plugin_dir_url(dirname(__FILE__)) . 'Public/js/LknPaymentPixForWoocommercePixBradesco.js',
             array('jquery'),
-            LKNPAYMENTPIXFORWOOCOMMERCE_VERSION,
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
             true
         );
 
@@ -436,16 +561,8 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
             'lkn-pix-bradesco-shortcode',
             plugin_dir_url(dirname(__FILE__)) . 'Public/js/LknPaymentPixForWoocommercePixBradescoShortcode.js',
             array('jquery'),
-            LKNPAYMENTPIXFORWOOCOMMERCE_VERSION,
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
             true
-        );
-
-        wp_enqueue_style(
-            'lkn-pix-bradesco',
-            plugin_dir_url(dirname(__FILE__)) . 'Public/css/LknPaymentPixForWoocommercePixBradesco.css',
-            array(),
-            LKNPAYMENTPIXFORWOOCOMMERCE_VERSION,
-            'all'
         );
 
         wp_localize_script('lkn-pix-bradesco', 'lknPixBradesco', array(
@@ -456,347 +573,713 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     }
 
     /**
-     * Campos do checkout
-     */
-    public function payment_fields()
-    {
-        if ($this->description) {
-            echo wpautop(wptexturize($this->description));
-        }
-
-        // Incluir template de campos
-        $template_path = dirname(__FILE__) . '/templates/pixForWoocommercePaymentFieldsPixBradesco.php';
-        if (file_exists($template_path)) {
-            include $template_path;
-        }
-    }
-
-    /**
      * Processa o pagamento
      */
     public function process_payment($order_id)
     {
         $order = wc_get_order($order_id);
 
-        // Validar CPF/CNPJ
-        $cpf_cnpj = sanitize_text_field($_POST['bradesco_cpf_cnpj'] ?? '');
-        if (empty($cpf_cnpj)) {
-            wc_add_notice(__('CPF ou CNPJ é obrigatório.', 'payment-pix-for-woocommerce'), 'error');
+        if (!$order) {
+            wc_add_notice(__('Order not found.', 'payment-gateway-pix-for-woocommerce'), 'error');
             return array('result' => 'fail');
         }
 
-        if (!$this->validate_cpf_cnpj($cpf_cnpj)) {
-            wc_add_notice(__('CPF ou CNPJ inválido.', 'payment-pix-for-woocommerce'), 'error');
-            return array('result' => 'fail');
-        }
+        try {
+            // Configurações do gateway
+            $environment = $this->environment;
+            $base_url = ($environment === 'sandbox')
+                ? 'https://proxy.api.prebanco.com.br/v1/'
+                : 'https://proxy.api.banco.com.br/v1/';
 
-        // Salvar CPF/CNPJ no pedido
-        $order->update_meta_data('_bradesco_cpf_cnpj', $cpf_cnpj);
+            $pix_key = $this->pix_key;
+            $client_id = $this->client_id;
+            $client_secret = $this->client_secret;
 
-        // Criar cobrança PIX
-        $result = $this->create_pix_charge($order);
+            if (empty($pix_key) || empty($client_id) || empty($client_secret)) {
+                throw new Exception(__('Bradesco credentials not configured properly.', 'payment-gateway-pix-for-woocommerce'));
+            }
 
-        if ($result['success']) {
-            // Salvar dados do PIX
-            $order->update_meta_data('_pix_txid', $result['txid']);
-            $order->update_meta_data('_pix_qr_code', $result['qr_code']);
-            $order->update_meta_data('_pix_emv', $result['emv']);
-            $order->update_meta_data('_pix_expires_at', $result['expires_at']);
-            $order->update_meta_data('_pix_gateway', 'bradesco');
+            // CPF/CNPJ do checkout
+            $cpf_cnpj_value = '';
+            $cpf_cnpj_type = '';
             
-            $order->update_status('pending', __('Aguardando pagamento PIX Bradesco.', 'payment-pix-for-woocommerce'));
+            if (isset($_POST['lkn_pix_for_woocommerce_bradesco_cpf_cnpj'])) {
+                $cpf_cnpj_value = sanitize_text_field(wp_unslash($_POST['lkn_pix_for_woocommerce_bradesco_cpf_cnpj']));
+                $clean_value = preg_replace('/[^\d]/', '', $cpf_cnpj_value);
+                $cpf_cnpj_type = (strlen($clean_value) == 11) ? 'cpf' : 'cnpj';
+            }
+
+            $extra_data = array(
+                'cpf_cnpj_type' => $cpf_cnpj_type,
+                'cpf_cnpj_value' => $cpf_cnpj_value,
+                'expiration' => $this->pix_expiration_minutes * 60
+            );
+
+            // Criar cobrança PIX via Bradesco
+            $pix_result = LknPaymentPixForWoocommercePixBradescoEndpoint::create_pix_charge(
+                $client_id,
+                $client_secret,
+                $base_url,
+                $pix_key,
+                $order,
+                $extra_data
+            );
+
+            if (!empty($pix_result['error'])) {
+                throw new Exception($pix_result['error']);
+            }
+
+            $pixCopiaECola = $pix_result['pixCopiaECola'];
+            $pixTxID = $pix_result['txid'];
+            $qrCodeUrl = 'https://api.qrserver.com/v1/create-qr-code/?data=' . urlencode($pixCopiaECola);
+
+            // Salvar dados no pedido
+            $order->update_meta_data('_pix_qrcode_emv', $pixCopiaECola);
+            $order->update_meta_data('_pix_qrcode_image_url', $qrCodeUrl);
+            $order->update_meta_data('_pix_txid', $pixTxID);
+            $order->update_meta_data('_cpf_cnpj_type', $cpf_cnpj_type);
+            $order->update_meta_data('_cpf_cnpj_value', $cpf_cnpj_value);
+            
+            $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
+            $order->update_meta_data('_bradesco_pix_created', time() + $offset);
+            $order->update_meta_data('_bradesco_pix_expiration', time() + $offset + $extra_data['expiration']);
+
+            // Atualizar status do pedido
+            $order->update_status('pending', __('Awaiting Pix payment.', 'payment-gateway-pix-for-woocommerce'));
+            $order->add_order_note('[' . $this->id . '] ' . 
+                // translators: %s is the PIX transaction ID (TxID)
+                sprintf(__('Pix payment generated. TxID: %s', 'payment-gateway-pix-for-woocommerce'), $pixTxID)
+            );
             $order->save();
 
-            // Agendar cron de verificação
-            $this->schedule_status_check($order_id);
+            // Iniciar cron de verificação (usando nova função robusta)
+            LknPaymentPixForWoocommercePixBradescoEndpoint::schedule_bradesco_pix_check($order_id);
+
+            // Limpar carrinho
+            WC()->cart->empty_cart();
+
+            // Debug log
+            if ($this->debug === true) {
+                $this->logger->info('[Bradesco PIX] Payment processed successfully for order ' . $order_id, array('source' => $this->id));
+            }
 
             return array(
                 'result' => 'success',
                 'redirect' => $this->get_return_url($order)
             );
-        } else {
-            wc_add_notice($result['message'], 'error');
+
+        } catch (Exception $e) {
+            // translators: This message will be followed by the specific exception error message
+            wc_add_notice(__('Payment error: ', 'payment-gateway-pix-for-woocommerce') . $e->getMessage(), 'error');
+            
+            if ($this->debug === true) {
+                $this->logger->error('[Bradesco PIX] Payment error for order ' . $order_id . ': ' . $e->getMessage(), array('source' => $this->id));
+            }
+
             return array('result' => 'fail');
         }
     }
 
     /**
-     * Cria cobrança PIX via API Bradesco
+     * Campos do checkout
      */
-    private function create_pix_charge($order)
+    public function payment_fields()
     {
-        try {
-            $endpoint = new LknPaymentPixForWoocommercePixBradescoEndpoint();
-            return $endpoint->create_pix_charge($order, $this->get_gateway_settings());
-        } catch (Exception $e) {
-            $this->log('Erro ao criar cobrança PIX: ' . $e->getMessage());
-            return array(
-                'success' => false,
-                'message' => __('Erro ao gerar PIX. Tente novamente.', 'payment-pix-for-woocommerce')
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+        $generate_pix_button = isset($settings['generate_pix_button']) ? $settings['generate_pix_button'] : 'no';
+
+        // Check for Brazilian checkout field plugins
+        $wcbcf_settings = get_option('wcbcf_settings');
+        $woo_better_calc_person_type = get_option('woo_better_calc_person_type_select', 'none');
+        
+        $brazilian_fields_active = is_plugin_active('woocommerce-extra-checkout-fields-for-brazil/woocommerce-extra-checkout-fields-for-brazil.php');
+        $woo_better_active = is_plugin_active('woo-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php') || is_plugin_active('wc-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php');
+        
+        // Determine if we should use external CPF/CNPJ fields
+        $use_external_cpf_field = false;
+        $external_cpf_source = 'none';
+        
+        // Check Brazilian Fields plugin
+        if ($brazilian_fields_active && is_array($wcbcf_settings) && "1" === $wcbcf_settings['person_type']) {
+            $use_external_cpf_field = true;
+            $external_cpf_source = 'brazilian_fields';
+        }
+        // Check Woo Better Calculator plugin 
+        elseif ($woo_better_active && 'none' !== $woo_better_calc_person_type) {
+            $use_external_cpf_field = true;
+            $external_cpf_source = 'woo_better';
+        }
+
+        wc_get_template(
+            '/pixForWoocommercePaymentFieldsPixBradesco.php',
+            array(
+                'generate_pix_button' => $generate_pix_button,
+                'use_external_cpf_field' => $use_external_cpf_field,
+                'external_cpf_source' => $external_cpf_source,
+            ),
+            'woocommerce/payment/',
+            plugin_dir_path(__FILE__) . 'templates/'
+        );
+        
+        // Enqueue scripts and styles - following C6 pattern
+        wp_enqueue_script(
+            'lkn-pix-for-woocommerce-bradesco-shortcode',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixBradescoShortcode.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
+        );
+        
+        // Enqueue external fields handler if needed
+        if ($use_external_cpf_field) {
+            wp_enqueue_script(
+                'lkn-pix-for-woocommerce-bradesco-external-fields',
+                PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceBradescoExternalFields.js',
+                array('jquery'),
+                PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+                true
             );
+            
+            // Pass configuration to JavaScript
+            wp_localize_script(
+                'lkn-pix-for-woocommerce-bradesco-external-fields',
+                'pixBradescoExternalFieldsConfig',
+                array(
+                    'use_external_cpf_field' => $use_external_cpf_field,
+                    'external_cpf_source' => $external_cpf_source,
+                )
+            );
+        }
+        
+        wp_enqueue_style('lknPaymentPixForWoocommercePixBradescoCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixBradesco.css', array(), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, 'all');
+        wp_enqueue_style('lknPaymentPixForWoocommercePixBradescoCssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, 'all');
+    }
+
+    /**
+     * Save AJAX settings for Bradesco
+     */
+    public function lkn_pix_for_woocommerce_bradesco_save_settings()
+    {
+        // SECURITY: Verify user capabilities before processing
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error(['message' => __('Insufficient permissions.', 'payment-gateway-pix-for-woocommerce')], 403);
+        }
+
+        check_ajax_referer('lkn_pix_for_woocommerce_bradesco_settings_nonce');
+
+        // Validate certificate uploads first
+        $this->validate_certificate_uploads();
+
+        // The $_POST['settings'] value is sanitized right after decoding below.
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $settings = isset($_POST['settings']) ? json_decode(wp_unslash($_POST['settings']), true) : [];
+
+        foreach ($settings as $key => $value) {
+            if (is_string($value)) {
+                $settings[$key] = sanitize_text_field($value);
+            }
+        }
+
+        if (!is_array($settings)) {
+            wp_send_json_error(['message' => __('Invalid settings data', 'payment-gateway-pix-for-woocommerce')]);
+        }
+
+        if (isset($settings['pix_expiration_minutes'])) {
+            $settings['pix_expiration_minutes'] = max(1, intval($settings['pix_expiration_minutes']));
+        }
+
+        // Validate required Bradesco fields
+        if (!empty($settings['enabled']) && $settings['enabled'] === 'yes') {
+            if (empty($settings['client_id'])) {
+                wp_send_json_error(['message' => __('Client ID is required when Bradesco is enabled.', 'payment-gateway-pix-for-woocommerce')]);
+            }
+            if (empty($settings['client_secret'])) {
+                wp_send_json_error(['message' => __('Client Secret is required when Bradesco is enabled.', 'payment-gateway-pix-for-woocommerce')]);
+            }
+            if (empty($settings['pix_key'])) {
+                wp_send_json_error(['message' => __('PIX Key is required when Bradesco is enabled.', 'payment-gateway-pix-for-woocommerce')]);
+            }
+        }
+
+        // Process certificate uploads (similar to C6)
+        $has_cert = !empty(sanitize_text_field(wp_unslash($_FILES['certificate_cert']['name'] ?? '')));
+        $has_key = !empty(sanitize_text_field(wp_unslash($_FILES['certificate_key']['name'] ?? '')));
+
+        // Process .pem/.crt file upload and convert to encoded format
+        if ($has_cert) {
+            $cert_filename = isset($_FILES['certificate_cert']['name']) ? sanitize_file_name(wp_unslash($_FILES['certificate_cert']['name'])) : '';
+            $tmp_file = isset($_FILES['certificate_cert']['tmp_name']) ? sanitize_text_field(wp_unslash($_FILES['certificate_cert']['tmp_name'])) : '';
+            
+            if (is_uploaded_file($tmp_file)) {
+                $file_content = file_get_contents($tmp_file);
+                if ($file_content !== false) {
+                    $settings['certificate_cert_content'] = base64_encode($file_content);
+                    $settings['certificate_cert_filename'] = $cert_filename;
+                } else {
+                    wp_send_json_error(['message' => __('Failed to read certificate file.', 'payment-gateway-pix-for-woocommerce')]);
+                }
+            } else {
+                wp_send_json_error(['message' => __('Failed to upload certificate file.', 'payment-gateway-pix-for-woocommerce')]);
+            }
+        }
+
+        // Process .key file upload and convert to encoded format
+        if ($has_key) {
+            $key_filename = isset($_FILES['certificate_key']['name']) ? sanitize_file_name(wp_unslash($_FILES['certificate_key']['name'])) : '';
+            $tmp_file = isset($_FILES['certificate_key']['tmp_name']) ? sanitize_text_field(wp_unslash($_FILES['certificate_key']['tmp_name'])) : '';
+            
+            if (is_uploaded_file($tmp_file)) {
+                $file_content = file_get_contents($tmp_file);
+                if ($file_content !== false) {
+                    $settings['certificate_key_content'] = base64_encode($file_content);
+                    $settings['certificate_key_filename'] = $key_filename;
+                } else {
+                    wp_send_json_error(['message' => __('Failed to read private key file.', 'payment-gateway-pix-for-woocommerce')]);
+                }
+            } else {
+                wp_send_json_error(['message' => __('Failed to upload private key file.', 'payment-gateway-pix-for-woocommerce')]);
+            }
+        }
+
+        // Preserve existing certificates if no new ones uploaded
+        $old_settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+
+        if (!$has_cert && isset($old_settings['certificate_cert_content'])) {
+            $settings['certificate_cert_content'] = $old_settings['certificate_cert_content'];
+            $settings['certificate_cert_filename'] = $old_settings['certificate_cert_filename'] ?? '';
+        }
+        if (!$has_key && isset($old_settings['certificate_key_content'])) {
+            $settings['certificate_key_content'] = $old_settings['certificate_key_content'];
+            $settings['certificate_key_filename'] = $old_settings['certificate_key_filename'] ?? '';
+        }
+
+        // Save settings to database
+        update_option('woocommerce_lkn_pix_bradesco_settings', $settings);
+
+        wp_send_json_success(['message' => __('Settings saved successfully!', 'payment-gateway-pix-for-woocommerce')]);
+    }
+
+    /**
+     * Test Bradesco PIX charge
+     */
+    public function pixforwoo_test_bradesco_pix_charge()
+    {
+        check_ajax_referer('pixforwoo_test_bradesco_pix_charge', 'pixforwoo_nonce');
+        
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error(__('Insufficient permissions', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+        
+        $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+        $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
+        $environment = isset($settings['environment']) ? $settings['environment'] : 'sandbox';
+        $certificate_cert = isset($settings['certificate_cert_content']) ? $settings['certificate_cert_content'] : '';
+        $certificate_key = isset($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
+        if (empty($client_id) || empty($client_secret)) {
+            wp_send_json_error(__('Client ID and Client Secret are required for testing.', 'payment-gateway-pix-for-woocommerce'));
+        }
+        
+        $base_url = ($environment === 'sandbox') 
+            ? 'https://openapisandbox.prebanco.com.br'
+            : 'https://qrpix.bradesco.com.br';
+        
+        try {
+            // Criar endpoint com settings completos
+            $endpoint = new LknPaymentPixForWoocommercePixBradescoEndpoint();
+            
+            // Se temos certificados, usar teste com mTLS, senão usar teste simples
+            if (!empty($certificate_cert) && !empty($certificate_key)) {
+                $result = $endpoint->test_api_connectivity_with_certificates($settings);
+            } else {
+                $result = LknPaymentPixForWoocommercePixBradescoEndpoint::test_api_connectivity($client_id, $client_secret, $base_url);
+            }
+            
+            if ($result['success']) {
+                wp_send_json_success($result['data']);
+            } else {
+                wp_send_json_error($result['data']);
+            }
+        } catch (Exception $e) {
+            wp_send_json_error(__('Test failed: ', 'payment-gateway-pix-for-woocommerce') . $e->getMessage());
         }
     }
 
     /**
-     * Obtém configurações do gateway
+     * WEBHOOK: Register webhook with Bradesco Bank API via AJAX
      */
-    private function get_gateway_settings()
+    public function pixforwoo_register_bradesco_webhook()
     {
-        return array(
-            'environment' => $this->environment,
-            'pix_key' => $this->pix_key,
-            'client_id' => $this->client_id,
-            'client_secret' => $this->client_secret,
-            'certificate_pfx' => $this->certificate_pfx,
-            'certificate_password' => $this->certificate_password,
-            'expiry_minutes' => $this->expiry_minutes,
-            'debug' => $this->debug,
+        // SECURITY: Verify user capabilities before processing
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => __('Insufficient permissions.', 'payment-gateway-pix-for-woocommerce')
+            ]);
+            wp_die();
+        }
+
+        check_ajax_referer('pixforwoo_register_bradesco_webhook', 'pixforwoo_nonce');
+
+        // Get current settings
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+
+        $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+        $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
+        $pix_key = isset($settings['pix_key']) ? $settings['pix_key'] : '';
+        $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
+
+        if (empty($client_id) || empty($client_secret) || empty($pix_key)) {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => __('Missing required parameters: client_id, client_secret or pix_key.', 'payment-gateway-pix-for-woocommerce')
+            ]);
+            wp_die();
+        }
+
+        // Get webhook URL
+        $webhook_url = get_rest_url(null, 'pixforwoo/bradesco_pix_webhook');
+
+        // Register webhook with Bradesco API (using existing method)
+        $webhook_result = LknPaymentPixForWoocommercePixBradescoEndpoint::register_webhook();
+
+        if ($webhook_result['success']) {
+            // Save webhook registration status (following C6 pattern)
+            update_option('lkn_bradesco_webhook_status', [
+                'registered' => 'yes',
+                'webhook_url' => $webhook_url,
+                'registered_at' => gmdate('Y-m-d H:i:s')
+            ]);
+
+            wp_send_json_success([
+                'status' => 'success',
+                'message' => $webhook_result['message'],
+                'webhook_url' => $webhook_url
+            ]);
+        } else {
+            wp_send_json_error([
+                'status' => 'error',
+                'message' => isset($webhook_result['error']) ? $webhook_result['error'] : __('Failed to register webhook', 'payment-gateway-pix-for-woocommerce')
+            ]);
+        }
+
+        wp_die();
+    }
+
+    /**
+     * WEBHOOK: AJAX endpoint to get current webhook registration status
+     */
+    public function pixforwoo_get_bradesco_webhook_status()
+    {
+        // SECURITY: Verify user capabilities before processing
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error(['message' => __('Insufficient permissions.', 'payment-gateway-pix-for-woocommerce')], 403);
+        }
+
+        check_ajax_referer('lkn_pix_for_woocommerce_bradesco_settings_nonce', 'pixforwoo_nonce');
+
+        wp_send_json_success([
+            'webhook_status' => $this->get_webhook_registration_status()
+        ]);
+    }
+
+    /**
+     * WEBHOOK: Get webhook registration status from saved settings
+     * @return array
+     */
+    private function get_webhook_registration_status()
+    {
+        $webhook_status = get_option('lkn_bradesco_webhook_status', []);
+        
+        if (!empty($webhook_status['registered']) && $webhook_status['registered'] === 'yes') {
+            return [
+                'registered' => true,
+                'registered_at' => $webhook_status['registered_at'] ?? '',
+                'webhook_url' => $webhook_status['webhook_url'] ?? ''
+            ];
+        }
+        
+        return [
+            'registered' => false,
+            'registered_at' => '',
+            'webhook_url' => ''
+        ];
+    }
+
+    /**
+     * WEBHOOK: Get button label based on registration status
+     * @return string
+     */
+    private function get_webhook_button_label()
+    {
+        $status = $this->get_webhook_registration_status();
+        
+        if ($status['registered']) {
+            return esc_attr__('Webhook Already Registered', 'payment-gateway-pix-for-woocommerce');
+        }
+        
+        return esc_attr__('Register Webhook with Bradesco Bank', 'payment-gateway-pix-for-woocommerce');
+    }
+
+    /**
+     * Show PIX before order table
+     */
+    public function showPixBefore($order)
+    {
+        if (!$order || $order->get_payment_method() !== $this->id) {
+            return;
+        }
+
+        // Only show before if position is set to 'before'
+        if ($this->pix_display_position !== 'before') {
+            return;
+        }
+
+        // Check if Pix should be hidden for completed/processing orders
+        if ($this->hidde_paid_pix === 'yes' && in_array($order->get_status(), array('processing', 'completed'))) {
+            return;
+        }
+
+        $this->displayPixTemplate($order);
+    }
+
+    /**
+     * Show PIX after order table
+     */
+    public function showPixAfter($order)
+    {
+        if (!$order || $order->get_payment_method() !== $this->id) {
+            return;
+        }
+
+        // Only show after if position is set to 'after'
+        if ($this->pix_display_position !== 'after') {
+            return;
+        }
+
+        // Check if Pix should be hidden for completed/processing orders
+        if ($this->hidde_paid_pix === 'yes' && in_array($order->get_status(), array('processing', 'completed'))) {
+            return;
+        }
+
+        $this->displayPixTemplate($order);
+    }
+
+    /**
+     * Display PIX template with correct data (following SICOOB pattern)
+     */
+    private function displayPixTemplate($order)
+    {
+        // Get PIX data from order metadata (same keys as process_payment saves)
+        $pix_code_emv = $order->get_meta('_pix_qrcode_emv');
+        $pix_qr_image_url = $order->get_meta('_pix_qrcode_image_url');
+        $pix_txid = $order->get_meta('_pix_txid');
+        
+        // Only display if we have PIX data
+        if (empty($pix_code_emv)) {
+            return;
+        }
+        
+        // Get timestamps for dates
+        $created_timestamp = $order->get_meta('_bradesco_pix_created');
+        $expiration_timestamp = $order->get_meta('_bradesco_pix_expiration');
+        
+        $created_date_order = !empty($created_timestamp) ? date_i18n('d/m/Y H:i:s', intval($created_timestamp)) : '';
+        $expiration_date = !empty($expiration_timestamp) ? date_i18n('d/m/Y H:i:s', intval($expiration_timestamp)) : '';
+        
+        // Format due date message
+        $due_date_msg = '';
+        if (!empty($expiration_date)) {
+            $due_date_msg = sprintf(
+                // translators: %s is the formatted expiration date and time
+                __('Valid until: %s', 'payment-gateway-pix-for-woocommerce'),
+                $expiration_date
+            );
+        }
+        
+        // Display template with correct variables (following SICOOB pattern)
+        wc_get_template(
+            'pixForWoocommercePaymentQRCodePixBradesco.php',
+            array(
+                'pixCodeBase64'     => '', // Bradesco doesn't generate base64, only URL
+                'pixCodeImageUrl'   => $pix_qr_image_url,
+                'pixCodeEmv'        => $pix_code_emv,
+                'currencyTxt'       => wc_price($order->get_total()),
+                'dueDateMsg'        => $due_date_msg,
+                'expirationPixDate' => $expiration_date,
+                'donationId'        => $order->get_id(),
+            ),
+            'woocommerce/payment/',
+            plugin_dir_path(__FILE__) . 'templates/'
         );
     }
 
     /**
-     * Agenda verificação de status como backup (webhook é o método principal)
+     * Enqueue checkout scripts
+     */
+    public function checkoutScripts()
+    {
+        if (is_admin() || (!is_checkout() && !is_order_received_page())) {
+            return;
+        }
+
+        // Enqueue CSS (following C6 pattern)
+        wp_enqueue_style(
+            'payment-pix-for-woo-bradesco-template',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixBradesco.css',
+            array(),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            'all'
+        );
+
+        wp_enqueue_script(
+            'lkn-payment-pix-bradesco',
+            plugin_dir_url(__FILE__) . '../Public/js/LknPaymentPixForWoocommercePixBradesco.js',
+            array('jquery'),
+            '1.0.0',
+            true
+        );
+
+        // Enqueue QR Code page script (like SICOOB pattern)
+        wp_enqueue_script(
+            'lkn-payment-pix-for-woocommerce-bradesco',
+            plugin_dir_url(__FILE__) . '../Public/js/LknPaymentPixForWoocommerceBradesco.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
+        );
+
+        wp_localize_script('lkn-payment-pix-bradesco', 'lkn_pix_bradesco_ajax', array(
+            'ajax_url' => admin_url('admin-ajax.php'),
+            'nonce' => wp_create_nonce('lkn_pix_bradesco_nonce'),
+        ));
+
+        // Localização específica para BRADESCO QR Code page (seguindo padrão SICOOB)
+        $expiredPaymentMsg = __('PIX payment expired', 'payment-gateway-pix-for-woocommerce');
+        $api_url = rest_url('pixforwoo/verify_bradesco_pix_status');
+
+        wp_localize_script(
+            'lkn-payment-pix-for-woocommerce-bradesco',
+            'phpVarsPixBradesco',
+            array(
+                'nextVerify'        => __('Next verification in (Number of attempts:', 'payment-gateway-pix-for-woocommerce'),
+                'successPayment'    => __('Payment confirmed!', 'payment-gateway-pix-for-woocommerce'),
+                'pixButton'         => __('I have already paid the PIX', 'payment-gateway-pix-for-woocommerce'),
+                'copiedSuccess'     => __('Copied!', 'payment-gateway-pix-for-woocommerce'),
+                'copyError'         => __('Copy error', 'payment-gateway-pix-for-woocommerce'),
+                'expiredPayment'    => $expiredPaymentMsg,
+                'expiredPaymentDate' => __('PIX expired at:', 'payment-gateway-pix-for-woocommerce'),
+                'rejectedPayment'   => __('Payment rejected', 'payment-gateway-pix-for-woocommerce'),
+                'rejectedPaymentDate' => __('Rejected on:', 'payment-gateway-pix-for-woocommerce'),
+                'apiUrl'            => $api_url,
+            )
+        );
+    }
+    
+    /**
+     * SECURITY: Validate certificate file uploads
+     * Prevents upload of malicious files by checking extensions and MIME types
+     */
+    private function validate_certificate_uploads() 
+    {
+        $allowed_extensions = ['pem', 'key', 'crt', 'txt'];
+        
+        // Validate .pem/.crt file if uploaded
+        $cert_filename = sanitize_text_field(wp_unslash($_FILES['certificate_cert']['name'] ?? ''));
+        if (!empty($cert_filename)) {
+            // Create sanitized file data array
+            $cert_file_data = [
+                'size' => intval($_FILES['certificate_cert']['size'] ?? 0),
+                'name' => sanitize_text_field(wp_unslash($_FILES['certificate_cert']['name'] ?? '')),
+                'tmp_name' => sanitize_text_field(wp_unslash($_FILES['certificate_cert']['tmp_name'] ?? ''))
+            ];
+            $this->validate_single_certificate_file(
+                $cert_file_data,
+                'cert',
+                $allowed_extensions
+            );
+        }
+
+        // Validate .key file if uploaded  
+        $key_filename = sanitize_text_field(wp_unslash($_FILES['certificate_key']['name'] ?? ''));
+        if (!empty($key_filename)) {
+            // Create sanitized file data array
+            $key_file_data = [
+                'size' => intval($_FILES['certificate_key']['size'] ?? 0),
+                'name' => sanitize_text_field(wp_unslash($_FILES['certificate_key']['name'] ?? '')),
+                'tmp_name' => sanitize_text_field(wp_unslash($_FILES['certificate_key']['tmp_name'] ?? ''))
+            ];
+            $this->validate_single_certificate_file(
+                $key_file_data,
+                'key',
+                $allowed_extensions
+            );
+        }
+    }
+
+    /**
+     * SECURITY: Validate a single certificate file
+     */
+    private function validate_single_certificate_file($file, $expected_type, $allowed_extensions)
+    {
+        // Check file size limit (2MB max)
+        $max_size = 2 * 1024 * 1024; // 2MB in bytes
+        if ($file['size'] > $max_size) {
+            wp_send_json_error(['message' => __('Certificate file is too large. Maximum size is 2MB.', 'payment-gateway-pix-for-woocommerce')], 400);
+        }
+
+        // Validate file extension (file data already sanitized)
+        $filename = $file['name'];
+        $file_extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        
+        if (!in_array($file_extension, $allowed_extensions)) {
+            wp_send_json_error([
+                'message' => __('Invalid file extension. Only .pem, .crt, .key, and .txt files are allowed.', 'payment-gateway-pix-for-woocommerce')
+            ], 400);
+        }
+
+        // Validate expected type matches extension
+        $valid_extension = false;
+        if ($expected_type === 'cert' && in_array($file_extension, ['pem', 'crt', 'txt'])) {
+            $valid_extension = true;
+        } elseif ($expected_type === 'key' && in_array($file_extension, ['key', 'pem', 'txt'])) {
+            $valid_extension = true;
+        }
+        
+        if (!$valid_extension) {
+            if ($expected_type === 'cert') {
+                wp_send_json_error([
+                    'message' => __('File type mismatch. Expected .pem, .crt or .txt file for certificate.', 'payment-gateway-pix-for-woocommerce')
+                ], 400);
+            } else {
+                wp_send_json_error([
+                    'message' => __('File type mismatch. Expected .key, .pem or .txt file for private key.', 'payment-gateway-pix-for-woocommerce')
+                ], 400);
+            }
+        }
+
+        // Validate filename doesn't contain path traversal attempts
+        if (strpos($filename, '..') !== false || strpos($filename, '/') !== false || strpos($filename, '\\') !== false) {
+            wp_send_json_error(['message' => __('Invalid filename.', 'payment-gateway-pix-for-woocommerce')], 400);
+        }
+
+        // Additional security: Check for PHP code in the file content
+        $file_content = file_get_contents($file['tmp_name']);
+        if ($file_content && preg_match('/<\?php|<\?=/i', $file_content)) {
+            wp_send_json_error([
+                'message' => __('Invalid certificate file content detected.', 'payment-gateway-pix-for-woocommerce')
+            ], 400);
+        }
+    }
+
+    /**
+     * Schedule status check cron for Bradesco PIX (DEPRECATED - usar LknPaymentPixForWoocommercePixBradescoEndpoint::schedule_bradesco_pix_check)
+     * Delegates to endpoint following the same pattern as C6 and SICOOB
      */
     private function schedule_status_check($order_id)
     {
-        // Webhook é o método principal conforme documentação oficial
-        // Apenas agendar backup em caso de falha do webhook (intervalo baixo para segurança)
-        if (!wp_next_scheduled('check_pix_bradesco_status', array($order_id))) {
-            wp_schedule_event(time() + 300, 'every_five_minutes', 'check_pix_bradesco_status', array($order_id));
-        }
-    }
-
-    /**
-     * Página de agradecimento
-     */
-    public function thankyou_page($order_id)
-    {
-        $order = wc_get_order($order_id);
-        $txid = $order->get_meta('_pix_txid');
-        $qr_code = $order->get_meta('_pix_qr_code');
-        $emv = $order->get_meta('_pix_emv');
-
-        if ($txid && $qr_code && $emv) {
-            // Incluir template do QR Code
-            $template_path = dirname(__FILE__) . '/templates/pixForWoocommercePaymentQRCodePixBradesco.php';
-            if (file_exists($template_path)) {
-                include $template_path;
-            }
-        }
-    }
-
-    /**
-     * Mostrar PIX nas páginas do pedido
-     */
-    public function showPix($order_id)
-    {
-        $order = wc_get_order($order_id);
-
-        if ($order->get_payment_method() !== 'lkn_pix_bradesco') {
-            return;
-        }
-
-        // Se o pagamento já foi processado e está configurado para ocultar
-        if (($order->get_status() === 'processing' || $order->get_status() === 'completed') && 
-            $this->get_option('hide_paid_pix') === 'yes') {
-            return;
-        }
-
-        $txid = $order->get_meta('_pix_txid');
-        $qr_code = $order->get_meta('_pix_qr_code');
-        $emv = $order->get_meta('_pix_emv');
-        $expires_at = $order->get_meta('_pix_expires_at');
-
-        // Se possui dados PIX, mostrar
-        if ($txid && $qr_code && $emv) {
-            // Verificar se deve gerar novo PIX após expiração
-            if ($this->generate_new_pix_after_expiration === 'yes' &&
-                in_array($order->get_status(), ['cancelled', 'failed']) &&
-                $expires_at && time() > strtotime($expires_at)) {
-                
-                // Gerar novo PIX
-                $this->generate_new_pix_for_order($order);
-                
-                // Recarregar dados atualizados
-                $txid = $order->get_meta('_pix_txid');
-                $qr_code = $order->get_meta('_pix_qr_code');
-                $emv = $order->get_meta('_pix_emv');
-            }
-
-            // Carregar template
-            wc_get_template(
-                'pixForWoocommercePaymentQRCodePixBradesco.php',
-                array(
-                    'order' => $order,
-                    'txid' => $txid,
-                    'qr_code' => $qr_code,
-                    'emv' => $emv,
-                    'expires_at' => $expires_at,
-                    'gateway' => $this
-                ),
-                '',
-                dirname(__FILE__) . '/templates/'
-            );
-        }
-    }
-
-    /**
-     * Gerar novo PIX após expiração
-     */
-    private function generate_new_pix_for_order($order)
-    {
-        try {
-            // Mudar status para pendente
-            $order->update_status('pending', __('Gerando novo PIX após expiração.', 'payment-pix-for-woocommerce'));
-
-            // Criar nova cobrança
-            $result = $this->create_pix_charge($order);
-
-            if ($result['success']) {
-                // Salvar novos dados
-                $order->update_meta_data('_pix_txid', $result['txid']);
-                $order->update_meta_data('_pix_qr_code', $result['qr_code']);
-                $order->update_meta_data('_pix_emv', $result['emv']);
-                $order->update_meta_data('_pix_expires_at', $result['expires_at']);
-                $order->save();
-
-                // Agendar nova verificação
-                $this->schedule_status_check($order->get_id());
-
-                $order->add_order_note(__('[bradesco] Novo PIX gerado após expiração.', 'payment-pix-for-woocommerce'));
-            } else {
-                $order->add_order_note(__('[bradesco] Erro ao gerar novo PIX: ', 'payment-pix-for-woocommerce') . $result['message']);
-            }
-        } catch (Exception $e) {
-            $order->add_order_note(__('[bradesco] Erro ao gerar novo PIX: ', 'payment-pix-for-woocommerce') . $e->getMessage());
-            $this->log('Erro ao gerar novo PIX: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Valida CPF/CNPJ
-     */
-    private function validate_cpf_cnpj($value)
-    {
-        $value = preg_replace('/[^0-9]/', '', $value);
-
-        if (strlen($value) == 11) {
-            return $this->validate_cpf($value);
-        } elseif (strlen($value) == 14) {
-            return $this->validate_cnpj($value);
-        }
-
-        return false;
-    }
-
-    /**
-     * Valida CPF
-     */
-    private function validate_cpf($cpf)
-    {
-        if (strlen($cpf) != 11 || preg_match('/(\d)\1{10}/', $cpf)) {
-            return false;
-        }
-
-        for ($t = 9; $t < 11; $t++) {
-            for ($d = 0, $c = 0; $c < $t; $c++) {
-                $d += $cpf[$c] * (($t + 1) - $c);
-            }
-            $d = ((10 * $d) % 11) % 10;
-            if ($cpf[$c] != $d) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * Valida CNPJ
-     */
-    private function validate_cnpj($cnpj)
-    {
-        if (strlen($cnpj) != 14) {
-            return false;
-        }
-
-        for ($i = 0, $j = 5, $soma = 0; $i < 12; $i++) {
-            $soma += $cnpj[$i] * $j;
-            $j = ($j == 2) ? 9 : $j - 1;
-        }
-
-        $resto = $soma % 11;
-
-        if ($cnpj[12] != ($resto < 2 ? 0 : 11 - $resto)) {
-            return false;
-        }
-
-        for ($i = 0, $j = 6, $soma = 0; $i < 13; $i++) {
-            $soma += $cnpj[$i] * $j;
-            $j = ($j == 2) ? 9 : $j - 1;
-        }
-
-        $resto = $soma % 11;
-
-        return $cnpj[13] == ($resto < 2 ? 0 : 11 - $resto);
-    }
-
-    /**
-     * Callback AJAX para teste de integração
-     */
-    public function test_integration_callback()
-    {
-        if (!current_user_can('manage_woocommerce')) {
-            wp_die(__('Você não tem permissão para esta ação.', 'payment-pix-for-woocommerce'));
-        }
-
-        if (!wp_verify_nonce($_POST['pixforwoo_nonce'], 'pixforwoo_test_bradesco_integration')) {
-            wp_die(__('Nonce inválido.', 'payment-pix-for-woocommerce'));
-        }
-
-        try {
-            $endpoint = new LknPaymentPixForWoocommercePixBradescoEndpoint();
-            $result = $endpoint->test_integration($this->get_gateway_settings());
-
-            wp_send_json_success($result);
-        } catch (Exception $e) {
-            wp_send_json_error(array('message' => $e->getMessage()));
-        }
-    }
-
-    /**
-     * Callback AJAX para registrar webhook
-     */
-    public function register_webhook_callback()
-    {
-        if (!current_user_can('manage_woocommerce')) {
-            wp_die(__('Você não tem permissão para esta ação.', 'payment-pix-for-woocommerce'));
-        }
-
-        if (!wp_verify_nonce($_POST['pixforwoo_nonce'], 'pixforwoo_register_bradesco_webhook')) {
-            wp_die(__('Nonce inválido.', 'payment-pix-for-woocommerce'));
-        }
-
-        try {
-            $endpoint = new LknPaymentPixForWoocommercePixBradescoEndpoint();
-            $result = $endpoint->register_webhook(
-                $this->get_gateway_settings(),
-                $this->webhook_url
-            );
-
-            wp_send_json_success($result);
-        } catch (Exception $e) {
-            wp_send_json_error(array('message' => $e->getMessage()));
-        }
-    }
-
-    /**
-     * Log de debug
-     */
-    public function log($message)
-    {
-        if ($this->debug && $this->logger) {
-            $this->logger->debug($message, array('source' => 'pix-bradesco'));
-        }
+        // Redirecionar para nova função estática robusta
+        return LknPaymentPixForWoocommercePixBradescoEndpoint::schedule_bradesco_pix_check($order_id);
     }
 }
