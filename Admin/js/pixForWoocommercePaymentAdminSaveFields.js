@@ -26,7 +26,7 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
     var gatewayId = '';
     var actionSuffix = '';
 
-    // Verifica se é C6, Cielo, Rede ou SICOOB baseado nos campos existentes
+    // Verifica se é C6, Cielo, Rede, SICOOB ou Bradesco baseado nos campos existentes
     if (jQuery('[name^="woocommerce_lkn_pix_for_woocommerce_c6_"]').length > 0) {
         gatewayId = 'lkn_pix_for_woocommerce_c6';
         actionSuffix = 'c6';
@@ -39,6 +39,9 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
     } else if (jQuery('[name^="woocommerce_lkn_pix_for_woocommerce_sicoob_"]').length > 0) {
         gatewayId = 'lkn_pix_for_woocommerce_sicoob';
         actionSuffix = 'sicoob';
+    } else if (jQuery('[name^="woocommerce_lkn_pix_bradesco_"]').length > 0) {
+        gatewayId = 'lkn_pix_bradesco';
+        actionSuffix = 'bradesco';
     }
 
     if (!gatewayId) {
@@ -95,6 +98,8 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
         nonce = pixCieloAdminNonces.save_settings;
     } else if (actionSuffix === 'sicoob' && typeof pixSicoobAdminNonces !== 'undefined' && pixSicoobAdminNonces.save_settings) {
         nonce = pixSicoobAdminNonces.save_settings;
+    } else if (actionSuffix === 'bradesco' && typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.save_settings) {
+        nonce = pixBradescoAdminNonces.save_settings;
     }
     
     if (!nonce) {
@@ -118,8 +123,8 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
         if (response.success) {
             alert(response.data.message || 'Configurações salvas com sucesso!');
             
-            // WEBHOOK: Refresh webhook status indicator after save (C6 and SICOOB)
-            if ((actionSuffix === 'c6' || actionSuffix === 'sicoob') && typeof updateWebhookStatusFromServer === 'function') {
+            // WEBHOOK: Refresh webhook status indicator after save (C6, SICOOB and Bradesco)
+            if ((actionSuffix === 'c6' || actionSuffix === 'sicoob' || actionSuffix === 'bradesco') && typeof updateWebhookStatusFromServer === 'function') {
                 updateWebhookStatusFromServer();
             }
         } else {

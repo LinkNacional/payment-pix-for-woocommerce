@@ -3,11 +3,6 @@ jQuery(document).ready(function ($) {
     // WEBHOOK: Initialize webhook status indicator system
     initializeWebhookStatusSystem();
 
-    // Load Bradesco admin functionality if present
-    if (typeof initBradescoAdminFunctions === 'function') {
-        initBradescoAdminFunctions();
-    }
-
     // Test Integration functionality
     $('#test_integration').on('click', function (e) {
         e.preventDefault();
@@ -48,6 +43,10 @@ jQuery(document).ready(function ($) {
             nonce = pixRedeAdminNonces.test_integration;
             action = 'pixforwoo_test_rede_pix_charge';
             gatewayType = 'rede';
+        } else if (typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.test_integration) {
+            nonce = pixBradescoAdminNonces.test_integration;
+            action = 'pixforwoo_test_bradesco_pix_charge';
+            gatewayType = 'bradesco';
         }
         
         if (!nonce || !action) {
@@ -71,6 +70,9 @@ jQuery(document).ready(function ($) {
             requestData.client_id = client_id;
             // SICOOB uses access_token instead of client_secret
             requestData.access_token = $('#access_token').val();
+        } else if (gatewayType === 'bradesco') {
+            requestData.client_id = client_id;
+            requestData.client_secret = client_secret;
         }
 
         // Faz a requisição AJAX principal com o nonce seguro
@@ -153,6 +155,9 @@ jQuery(document).ready(function ($) {
             } else if (typeof pixRedeAdminNonces !== 'undefined' && pixRedeAdminNonces.register_webhook) {
                 nonce = pixRedeAdminNonces.register_webhook;
                 action = 'pixforwoo_register_rede_webhook';
+            } else if (typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.register_webhook) {
+                nonce = pixBradescoAdminNonces.register_webhook;
+                action = 'pixforwoo_register_bradesco_webhook';
             }
             
             if (!nonce || !action) {
@@ -366,6 +371,9 @@ jQuery(document).ready(function ($) {
         } else if (typeof pixSicoobAdminNonces !== 'undefined' && pixSicoobAdminNonces.webhook_status) {
             webhookStatus = pixSicoobAdminNonces.webhook_status;
             bankName = 'SICOOB Bank';
+        } else if (typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.webhook_status) {
+            webhookStatus = pixBradescoAdminNonces.webhook_status;
+            bankName = 'Bradesco Bank';
         } else if (typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.webhook_status) {
             webhookStatus = pixCieloAdminNonces.webhook_status;
             bankName = 'Cielo';

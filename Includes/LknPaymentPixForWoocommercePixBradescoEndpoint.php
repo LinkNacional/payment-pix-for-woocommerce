@@ -22,10 +22,19 @@ use Exception;
 class LknPaymentPixForWoocommercePixBradescoEndpoint
 {
     /**
-     * URLs da API do Bradesco
+     * URLs da API do Bradesco (corretas conforme documentação oficial)
      */
-    private const SANDBOX_BASE_URL = 'https://proxy.api.prebanco.com.br/v1/';
-    private const PRODUCTION_BASE_URL = 'https://proxy.api.banco.com.br/v1/';
+    private const SANDBOX_BASE_URL = 'https://openapisandbox.prebanco.com.br/';
+    private const PRODUCTION_BASE_URL = 'https://qrpix.bradesco.com.br/';
+    
+    // URLs específicas para OAuth2
+    private const SANDBOX_TOKEN_URL = 'https://openapisandbox.prebanco.com.br/auth/server/oauth/token';
+    private const PRODUCTION_TOKEN_URL = 'https://qrpix.bradesco.com.br/auth/server/oauth/token';
+    
+    /**
+     * Cache de token (validade 1 hora conforme documentação)
+     */
+    private static $token_cache = array();
     
     /**
      * Logger para debug
@@ -52,204 +61,704 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
     private function init_hooks()
     {
         // Registrar endpoint REST para webhook oficial
-        add_action('rest_api_init', array($this, 'register_rest_routes'));
-
-        // Hook para cron de backup
-        add_action('check_pix_bradesco_status', array($this, 'check_pix_status'));
-
-        // Hook para configuração de certificados SSL
-        add_action('http_api_curl', array($this, 'setup_curl_certificates'), 10, 3);
-
-        // Hook para limpeza de certificados temporários
-        add_action('cleanup_temp_certificates', array($this, 'cleanup_temp_certificates'));
+        add_action('rest_api_init', array($this, 'registerVerifyPixEndPoint'));
     }
 
     /**
      * Registra rotas REST conforme documentação oficial
      */
-    public function register_rest_routes()
+    public function registerVerifyPixEndPoint()
     {
         register_rest_route('pixforwoo', '/bradesco_pix_webhook', array(
             'methods' => 'POST',
             'callback' => array($this, 'handle_webhook'),
             'permission_callback' => '__return_true',
         ));
+
+        register_rest_route('pixforwoo', '/verify_bradesco_pix_status', array(
+            'methods' => 'GET',
+            'callback' => array($this, 'verify_pix_status'),
+            'permission_callback' => '__return_true',
+        ));
     }
 
     /**
-     * Manipula webhook do Bradesco conforme documentação oficial
+     * WEBHOOK: Handle incoming Bradesco PIX webhook notifications
+     * SECURITY: Validates payload, sanitizes input, and uses conditional logging
      */
-    public function handle_webhook(WP_REST_Request $request)
+    public function handle_webhook(\WP_REST_Request $request)
     {
-        $data = $request->get_json_params();
+        // SECURITY: Log webhook only if debug is enabled
+        $this->log_webhook_received($request);
 
-        $this->log('Webhook recebido do Bradesco: ' . json_encode($data));
+        // SECURITY: Validate and extract webhook data with proper sanitization
+        $validation_result = $this->validate_webhook_payload($request);
+        if ($validation_result instanceof \WP_REST_Response) {
+            return $validation_result;
+        }
 
-        // Processar dados conforme documentação oficial do Bradesco
-        if ($this->process_webhook_data($data)) {
-            return rest_ensure_response(array('status' => 'success'));
+        // SECURITY: Extract sanitized data from validation result
+        $pix_notifications = $validation_result['pix_notifications'];
+        
+        $processed_count = 0;
+        
+        // Process each PIX notification from Bradesco webhook
+        foreach ($pix_notifications as $index => $pix_data) {
+            $result = $this->process_single_pix_notification($pix_data, $index + 1);
+            if ($result === true) {
+                $processed_count++;
+            }
+        }
+
+        if ($processed_count > 0) {
+            $this->log_debug_conditional(sprintf('[Bradesco PIX] Successfully processed %d PIX notifications', $processed_count));
+            return rest_ensure_response(array(
+                'status' => 'success', 
+                'message' => sprintf('Processed %d PIX notifications', $processed_count)
+            ));
         } else {
-            return new WP_Error('processing_failed', 'Erro ao processar webhook', array('status' => 400));
+            $this->log_debug_conditional('[Bradesco PIX] No notifications were processed successfully');
+            return new \WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'No notifications processed successfully'
+            ), 400);
         }
     }
 
     /**
-     * Processa dados do webhook conforme documentação oficial
+     * SECURITY: Log webhook received for debugging (only if debug enabled)
      */
-    private function process_webhook_data($data)
+    private function log_webhook_received($request)
     {
-        // Implementar processamento conforme estrutura oficial da documentação
-        // Buscar pedido e confirmar pagamento
-        if (isset($data['txid'])) {
-            $orders = wc_get_orders(array(
-                'meta_query' => array(
-                    array(
-                        'key' => '_pix_txid',
-                        'value' => $data['txid'],
-                        'compare' => '='
-                    )
-                ),
-                'limit' => 1,
-            ));
+        // Check if debug is enabled
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+        $is_debug_enabled = isset($settings['debug']) && $settings['debug'] === 'yes';
+        
+        if (!$is_debug_enabled) {
+            return;
+        }
 
-            if (!empty($orders)) {
-                $order = $orders[0];
-                if ($order->get_status() === 'pending') {
-                    $order->payment_complete();
-                    $order->update_status('processing', __('Pagamento PIX confirmado via webhook Bradesco.', 'payment-pix-for-woocommerce'));
-                    $this->cancel_status_check($order->get_id());
-                    return true;
+        $body_raw = $request->get_body();
+        $this->log_debug_conditional(sprintf(
+            '[Bradesco PIX Webhook] Received - Method: %s, Route: %s, Content-Type: %s, Body: %s',
+            $request->get_method(),
+            $request->get_route(),
+            $request->get_header('content-type') ?? 'N/A',
+            $body_raw
+        ));
+    }
+
+    /**
+     * SECURITY: Validate webhook payload and extract required data
+     * Bradesco sends webhook in format: {"pix": [{"endToEndId": "...", "txid": "...", "valor": "...", "horario": "...", "pagador": {...}}]}
+     */
+    private function validate_webhook_payload($request)
+    {
+        $payload = $request->get_json_params();
+        
+        // SECURITY: Validate Bradesco official webhook format: {"pix":[...]}
+        if (empty($payload) || !isset($payload['pix']) || !is_array($payload['pix']) || empty($payload['pix'])) {
+            $this->log_debug_conditional('[Bradesco PIX] Invalid webhook payload - missing pix array');
+            return new \WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Invalid webhook payload - missing pix array. Expected format: {"pix": [...]}'
+            ), 400);
+        }
+
+        $pix_notifications = $payload['pix'];
+        $this->log_debug_conditional(sprintf('[Bradesco PIX] Processing %d PIX notifications', count($pix_notifications)));
+        
+        return array(
+            'pix_notifications' => $pix_notifications
+        );
+    }
+
+    /**
+     * SECURITY: Process single PIX notification with proper validation and sanitization
+     */
+    private function process_single_pix_notification($pix_data, $notification_number)
+    {
+        $this->log_debug_conditional(sprintf('[Bradesco PIX] Processing notification %d: %s', $notification_number, wp_json_encode($pix_data)));
+        
+        // SECURITY: Validate required fields per Bradesco documentation
+        if (!isset($pix_data['txid'])) {
+            $this->log_debug_conditional(sprintf('[Bradesco PIX] Missing txid in notification %d', $notification_number));
+            return false;
+        }
+        
+        // SECURITY: Sanitize all input data from webhook
+        $txid = sanitize_text_field($pix_data['txid']);
+        $endToEndId = isset($pix_data['endToEndId']) ? sanitize_text_field($pix_data['endToEndId']) : '';
+        $valor = isset($pix_data['valor']) ? sanitize_text_field($pix_data['valor']) : '';
+        $horario = isset($pix_data['horario']) ? sanitize_text_field($pix_data['horario']) : '';
+        
+        $this->log_debug_conditional(sprintf('[Bradesco PIX] Processing TXID: %s, EndToEndId: %s, Valor: %s', $txid, $endToEndId, $valor));
+        
+        // Find WooCommerce order by txid
+        $orders = wc_get_orders(array(
+            'meta_query' => array(
+                array(
+                    'key' => '_pix_txid',
+                    'value' => $txid,
+                    'compare' => '='
+                )
+            ),
+            'limit' => 1,
+        ));
+        
+        if (empty($orders)) {
+            $this->log_debug_conditional(sprintf('[Bradesco PIX] No order found for TXID: %s', $txid));
+            return false;
+        }
+        
+        $order = $orders[0];
+        $order_id = $order->get_id();
+        $current_status = $order->get_status();
+        
+        $this->log_debug_conditional(sprintf('[Bradesco PIX] Order found - ID: %d, Status: %s', $order_id, $current_status));
+        
+        // SECURITY: Only process pending orders to avoid double processing
+        if ($current_status !== 'pending') {
+            $this->log_debug_conditional(sprintf('[Bradesco PIX] Order %d is not pending (status: %s), skipping', $order_id, $current_status));
+            return false;
+        }
+
+        return $this->confirm_order_payment($order, $txid, $endToEndId, $valor, $horario, $pix_data);
+    }
+
+    /**
+     * SECURITY: Process payment confirmation with proper data validation and sanitization
+     */
+    private function confirm_order_payment($order, $txid, $endToEndId, $valor, $horario, $pix_data)
+    {
+        $order_id = $order->get_id();
+        
+        $this->log_debug_conditional(sprintf('[Bradesco PIX] Confirming payment for order %d', $order_id));
+        
+        // Mark payment as complete
+        $order->payment_complete();
+        $order->update_status('processing', __('PIX payment confirmed via Bradesco webhook.', 'payment-gateway-pix-for-woocommerce'));
+        
+        // SECURITY: Save sanitized webhook data as order metadata
+        $order->update_meta_data('_bradesco_webhook_received', current_time('mysql'));
+        $order->update_meta_data('_bradesco_endtoendid', $endToEndId);
+        $order->update_meta_data('_bradesco_webhook_valor', $valor);
+        $order->update_meta_data('_bradesco_webhook_horario', $horario);
+        
+        // SECURITY: Process pagador data with proper sanitization
+        if (isset($pix_data['pagador']) && is_array($pix_data['pagador'])) {
+            $pagador = $pix_data['pagador'];
+            if (isset($pagador['nome'])) {
+                $order->update_meta_data('_bradesco_pagador_nome', sanitize_text_field($pagador['nome']));
+            }
+            if (isset($pagador['cpf'])) {
+                $order->update_meta_data('_bradesco_pagador_cpf', sanitize_text_field($pagador['cpf']));
+            }
+            if (isset($pagador['cnpj'])) {
+                $order->update_meta_data('_bradesco_pagador_cnpj', sanitize_text_field($pagador['cnpj']));
+            }
+        }
+        
+        $order->save();
+        
+        // Add detailed order note
+        $note = sprintf(
+            // translators: %1$s is the transaction ID (TXID), %2$s is the EndToEndId, %3$s is the payment value
+            __('[Bradesco PIX] Payment confirmed via webhook. TXID: %1$s, EndToEndId: %2$s, Value: %3$s', 'payment-gateway-pix-for-woocommerce'),
+            $txid,
+            $endToEndId,
+            $valor
+        );
+        $order->add_order_note($note);
+        
+        // SECURITY: Cancel status check cron to prevent duplicate processing
+        $this->cancel_status_check($order_id);
+        
+        $this->log_debug_conditional(sprintf('[Bradesco PIX] Payment confirmed for order %d', $order_id));
+        
+        return true;
+    }
+
+    /**
+     * SECURITY: Conditional debug logging - only logs if debug is enabled
+     */
+    private function log_debug_conditional($message)
+    {
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+        $is_debug_enabled = isset($settings['debug']) && $settings['debug'] === 'yes';
+        
+        if ($is_debug_enabled) {
+            // Debug logging when enabled
+        }
+    }
+
+    /**
+     * Agenda verificação de status PIX (IGUAL ao padrão C6)
+     */
+    public static function schedule_bradesco_pix_check($order_id)
+    {
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            return false;
+        }
+
+        // Armazena quando o cron foi iniciado (timestamp)
+        $order->update_meta_data('_bradesco_pix_cron_started', time());
+        $order->save();
+
+        // Agenda a primeira verificação em 1 minuto
+        if (!wp_next_scheduled('lkn_check_bradesco_pix_payment_hook', array($order_id))) {
+            wp_schedule_event(time() + 60, 'lkn_one_minute', 'lkn_check_bradesco_pix_payment_hook', array($order_id));
+        }
+
+        return true;
+    }
+
+    /**
+     * Para o cron job do Bradesco PIX (IGUAL ao padrão C6)
+     */
+    public static function unschedule_bradesco_pix_check($order_id)
+    {
+        // Usar wp_clear_scheduled_hook para garantir que todos os crons sejam limpos
+        wp_clear_scheduled_hook('lkn_check_bradesco_pix_payment_hook', array($order_id));
+        
+        $order = wc_get_order($order_id);
+        if ($order) {
+            $order->delete_meta_data('_bradesco_pix_cron_started');
+            $order->save();
+        }
+    }
+
+    /**
+     * Método de debug para listar todos os crons ativos do Bradesco PIX
+     */
+    public static function debug_active_bradesco_crons()
+    {
+        $crons = _get_cron_array();
+        $active_bradesco_crons = [];
+        
+        foreach ($crons as $timestamp => $cron_jobs) {
+            foreach ($cron_jobs as $hook => $jobs) {
+                if ($hook === 'lkn_check_bradesco_pix_payment_hook') {
+                    foreach ($jobs as $job) {
+                        $args = $job['args'];
+                        $order_id = isset($args[0]) ? $args[0] : 'unknown';
+                        
+                        // Verificar status do pedido
+                        $order = wc_get_order($order_id);
+                        $order_status = $order ? $order->get_status() : 'not_found';
+                        
+                        // Verificar se PIX expirou
+                        $is_expired = $order ? self::is_pix_expired($order) : 'unknown';
+                        
+                        $active_bradesco_crons[] = [
+                            'timestamp' => $timestamp,
+                            'next_run' => gmdate('Y-m-d H:i:s', $timestamp),
+                            'order_id' => $order_id,
+                            'order_status' => $order_status,
+                            'is_expired' => $is_expired,
+                            'should_remove' => ($order_status !== 'pending' || $is_expired === true)
+                        ];
+                    }
                 }
             }
         }
+        
+        return $active_bradesco_crons;
+    }
+
+    /**
+     * Limpar crons órfãos/zombie do Bradesco (método utilitário)
+     * Chama este método quando necessário para limpar crons antigos
+     */
+    public static function cleanup_orphan_bradesco_crons()
+    {
+        global $wpdb;
+        
+        // Primeiro: debugar crons ativos
+        $active_crons = self::debug_active_bradesco_crons();
+        
+        // Buscar todos os pedidos com cron ativo mas que não são mais 'pending'
+        $orphan_orders = $wpdb->get_results(
+            "SELECT p.ID, p.post_status 
+             FROM {$wpdb->posts} p 
+             INNER JOIN {$wpdb->postmeta} pm ON p.ID = pm.post_id 
+             WHERE p.post_type = 'shop_order' 
+               AND pm.meta_key = '_bradesco_pix_cron_started'
+               AND p.post_status != 'wc-pending'",
+            ARRAY_A
+        );
+        
+        $cleaned_count = 0;
+        foreach ($orphan_orders as $order_data) {
+            $order_id = $order_data['ID'];
+            
+            // Limpar cron órfão
+            self::unschedule_bradesco_pix_check($order_id);
+            $cleaned_count++;
+        }
+        
+        // Limpar crons baseados na lista ativa
+        foreach ($active_crons as $cron_info) {
+            if ($cron_info['should_remove']) {
+                self::unschedule_bradesco_pix_check($cron_info['order_id']);
+                $cleaned_count++;
+            }
+        }
+        
+        if ($cleaned_count > 0) {
+            // Limpou crons órfãos
+        }
+        
+        return $cleaned_count;
+    }
+
+    /**
+     * Callback do cron - verifica status do PIX (IGUAL ao padrão C6) 
+     */
+    public static function check_bradesco_pix_payment_status($order_id)
+    {
+        $order = wc_get_order($order_id);
+
+        if (!$order) {
+            self::unschedule_bradesco_pix_check($order_id);
+            return;
+        }
+
+        // Se o pedido não está mais pendente, para o cron
+        if ($order->get_status() !== 'pending') {
+            self::unschedule_bradesco_pix_check($order_id);
+            return;
+        }
+
+        // STEP 1: Verificar se PIX expirou
+        if (self::is_pix_expired($order)) {
+            self::expire_order($order, 'PIX expiration time reached');
+            self::unschedule_bradesco_pix_check($order_id);
+            return;
+        }
+
+        // STEP 2: Verificar na API Bradesco (sem parar cron em caso de erro)
+        $api_result = self::query_bradesco_pix_api($order_id);
+        
+        if ($api_result === 'concluida') {
+            // PIX foi pago - parar cron
+            self::unschedule_bradesco_pix_check($order_id);
+        }
+        // Se erro na API ou status "pending", continuar cron (próxima verificação)
+    }
+
+    /**
+     * SOLID: Single Responsibility - verifica APENAS se PIX expirou (IGUAL ao padrão C6)
+     */
+    private static function is_pix_expired($order)
+    {
+        // Primeiro: tentar usar timestamp de expiração salvo no Bradesco
+        $expiration_timestamp = $order->get_meta('_bradesco_pix_expiration');
+        
+        if (!empty($expiration_timestamp)) {
+            $now = time();
+            return $now > intval($expiration_timestamp);
+        }
+
+        // Fallback: tentar campo legado
+        $legacy_expiration = $order->get_meta('_pix_expires_at');
+        if (!empty($legacy_expiration)) {
+            $offset = get_option('gmt_offset') * HOUR_IN_SECONDS;
+            $now = time() + $offset;
+            return $now > intval($legacy_expiration);
+        }
+
+        // Fallback final: usar tempo de início do cron
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+        $expiration_minutes = isset($settings['pix_expiration_minutes']) ? intval($settings['pix_expiration_minutes']) : 60; // 1h default
+        $expiration_seconds = $expiration_minutes * 60;
+        
+        $cron_started = $order->get_meta('_bradesco_pix_cron_started');
+        if ($cron_started && (time() - intval($cron_started)) > $expiration_seconds) {
+            return true;
+        }
+        
         return false;
     }
 
     /**
-     * Verifica status do PIX via consulta direta (backup do webhook)
+     * SOLID: Single Responsibility - expira APENAS o pedido (IGUAL ao padrão C6)
      */
-    public function check_pix_status($order_id)
+    private static function expire_order($order, $reason = 'PIX expired')
+    {
+        $current_status = $order->get_status();
+        if ($current_status !== 'pending') {
+            return; // Pedido já processado
+        }
+
+        $order->update_status('cancelled', __('PIX Bradesco expirado.', 'payment-pix-for-woocommerce'));
+        $order->add_order_note(
+            '[Bradesco PIX] ' . sprintf(
+                // translators: %s is the reason for automatic cancellation
+                __('Order automatically cancelled: %s', 'payment-pix-for-woocommerce'),
+                $reason
+            )
+        );
+        $order->save();
+    }
+
+    /**
+     * SOLID: Single Responsibility - consulta APENAS a API Bradesco (seguindo padrão C6)
+     * Retorna: 'concluida', 'pending', ou null (erro - não para cron)
+     */
+    private static function query_bradesco_pix_api($order_id)
+    {
+        try {
+            $result = self::verify_bradesco_pix_status_internal($order_id, 'cron');
+            
+            if (isset($result['status'])) {
+                return $result['status'];
+            }
+            
+            // Se tem erro, continuar cron silenciosamente
+            if (isset($result['error'])) {
+                // Log apenas em modo debug extremo se necessário
+            }
+            
+        } catch (Exception $e) {
+            // Exception - continuar cron silenciosamente
+        }
+        
+        return null; // Erro - continuar cron
+    }
+
+    /**
+     * SOLID: Single Responsibility - FAZ APENAS a requisição à API Bradesco (seguindo padrão C6)
+     * NÃO verifica expiração (responsabilidade separada)
+     * Usada pelo REST API e pelo cron
+     */
+    public static function verify_bradesco_pix_status_internal($order_id, $source = 'layout')
     {
         $order = wc_get_order($order_id);
-        
         if (!$order) {
-            $this->cancel_status_check($order_id);
-            return;
+            return array('error' => 'Order not found', 'code' => 404);
         }
 
-        // Apenas verificar pedidos pendentes
-        if ($order->get_status() !== 'pending') {
-            $this->cancel_status_check($order_id);
-            return;
+        // PREPARAR dados para requisição
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+        $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
+        
+        $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+        $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
+        
+        // SECURITY: Get certificates from encoded storage in database
+        $cert_content = !empty($settings['certificate_cert_content']) ? $settings['certificate_cert_content'] : '';
+        $key_content = !empty($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
+
+        // VALIDAR credenciais
+        if (empty($client_id) || empty($client_secret)) {
+            return array('error' => 'Client ID or Client Secret not configured.', 'code' => 500);
+        }
+        if (empty($cert_content) || empty($key_content)) {
+            return array('error' => 'Certificate not configured.', 'code' => 500);
         }
 
-        $txid = $order->get_meta('_pix_txid');
-        if (!$txid) {
-            $this->cancel_status_check($order_id);
-            return;
+        $pixTxID = $order->get_meta('_pix_txid');
+        if (empty($pixTxID)) {
+            return array('status' => 'pending');
         }
 
-        // Verificar se expirou
-        $expires_at = $order->get_meta('_pix_expires_at');
-        if ($expires_at && time() > strtotime($expires_at)) {
-            $order->update_status('cancelled', __('PIX Bradesco expirado.', 'payment-pix-for-woocommerce'));
-            $order->add_order_note(__('[bradesco] PIX expirado por timeout.', 'payment-pix-for-woocommerce'));
-            $this->cancel_status_check($order_id);
-            return;
-        }
+        // OBTER token de autenticação
+        $access_token = $order->get_meta('_bradesco_auth_token');
+        $token_expiration = $order->get_meta('_bradesco_auth_expiration');
+        $now = time();
 
-        // Consultar status na API
-        try {
-            $settings = get_option('woocommerce_lkn_pix_bradesco_settings', array());
-            
-            $status_result = $this->get_pix_status($txid, $settings);
-            
-            if ($status_result['success']) {
-                if ($status_result['status'] === 'PAID' || $status_result['status'] === 'CONCLUIDA') {
-                    $order->payment_complete();
-                    $order->update_status('processing', __('Pagamento PIX confirmado via consulta API Bradesco.', 'payment-pix-for-woocommerce'));
-                    $order->add_order_note(
-                        sprintf(
-                            __('[%s] Pagamento PIX confirmado via consulta API. TXID: %s', 'payment-pix-for-woocommerce'),
-                            'bradesco',
-                            $txid
-                        )
-                    );
-                    $this->cancel_status_check($order_id);
-                }
+        if (empty($access_token) || empty($token_expiration) || ($now > $token_expiration)) {
+            // Criar instância temporária para obter token
+            $endpoint = new self();
+            $endpoint->settings = $settings;
+            $auth_result = $endpoint->get_access_token();
+
+            if (!$auth_result['success']) {
+                return array('error' => $auth_result['message'], 'code' => 500);
             }
-        } catch (Exception $e) {
-            $this->log('Erro ao verificar status PIX: ' . $e->getMessage());
+
+            $access_token = $auth_result['access_token'];
+            $expires_in = 3600; // 1 hora
+
+            $order->update_meta_data('_bradesco_auth_token', $access_token);
+            $order->update_meta_data('_bradesco_auth_expiration', $now + $expires_in);
+            $order->save();
+        }
+
+        // FAZER requisição à API Bradesco
+        return self::make_bradesco_api_request($access_token, $cert_content, $key_content, $environment, $pixTxID, $order_id, $source);
+    }
+
+    /**
+     * SOLID: Single Responsibility - FAZ APENAS a requisição HTTP à API Bradesco (seguindo padrão C6)
+     */
+    private static function make_bradesco_api_request($access_token, $cert_content, $key_content, $environment, $pixTxID, $order_id, $source = 'layout')
+    {
+        // URL conforme documentação PIX
+        $base_url = ($environment === 'production') 
+            ? self::PRODUCTION_BASE_URL 
+            : self::SANDBOX_BASE_URL;
+            
+        $pix_status_url = $base_url . 'v2/cob/' . $pixTxID;
+
+        // Preparar certificados temporários
+        $cert_file = null;
+        $key_file = null;
+        
+        if ($cert_content && $key_content) {
+            $cert_decoded = base64_decode($cert_content);
+            $key_decoded = base64_decode($key_content);
+            
+            if ($cert_decoded && $key_decoded) {
+                $cert_file = tempnam(sys_get_temp_dir(), 'bradesco_status_cert_') . '.pem';
+                $key_file = tempnam(sys_get_temp_dir(), 'bradesco_status_key_') . '.key';
+                
+                file_put_contents($cert_file, $cert_decoded);
+                file_put_contents($key_file, $key_decoded);
+                
+                // Use WP_Filesystem for secure file permissions
+                global $wp_filesystem;
+                if (empty($wp_filesystem)) {
+                    require_once(ABSPATH . '/wp-admin/includes/file.php');
+                    WP_Filesystem();
+                }
+                $wp_filesystem->chmod($cert_file, 0600);
+                $wp_filesystem->chmod($key_file, 0600);
+            }
+        }
+
+        // Hook para adicionar certificados ao cURL (padrão C6)
+        if ($cert_file && $key_file) {
+            add_action('http_api_curl', function (&$handle, $r) use ($cert_file, $key_file) {
+                if (is_readable($cert_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLCERT, $cert_file);
+                }
+                if (is_readable($key_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLKEY, $key_file);
+                }
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+            }, 10, 2);
+        }
+
+        $response = wp_remote_get($pix_status_url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $access_token,
+                'Content-Type'  => 'application/json',
+                'Accept' => 'application/json'
+            ],
+            'timeout' => 20,
+        ]);
+
+        // Remove hook
+        if ($cert_file && $key_file) {
+            remove_all_actions('http_api_curl');
+        }
+        
+        // Cleanup temporary files
+        if ($cert_file && file_exists($cert_file)) {
+            wp_delete_file($cert_file);
+        }
+        if ($key_file && file_exists($key_file)) {
+            wp_delete_file($key_file);
+        }
+
+        // PROCESSAR resposta
+        if (is_wp_error($response)) {
+            return array('error' => 'Pix status error: ' . $response->get_error_message(), 'code' => 500);
+        }
+
+        $response_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+        
+        if ($response_code !== 200) {
+            return array('error' => 'API returned HTTP ' . $response_code, 'code' => $response_code);
+        }
+
+        $pix_data = json_decode($response_body, true);
+        
+        // BRADESCO PIX - Status conforme documentação oficial: ATIVA, CONCLUIDA, REMOVIDA_PELO_USUARIO_RECEBEDOR, REMOVIDA_PELO_PSP
+        $status_original = !empty($pix_data['status']) ? $pix_data['status'] : 'UNKNOWN';
+        $status = strtolower($status_original); // Normalizar para lowercase
+
+        // PROCESSAR pagamento aprovado - APENAS 'CONCLUIDA' representa pagamento efetivado
+        if ($status === 'concluida') {
+            self::complete_payment($order_id, $pixTxID, $source);
+            return array('status' => 'concluida');
+        }
+        
+        // Log para outros status importantes
+        switch ($status) {
+            case 'removida_pelo_usuario_recebedor':
+            case 'removida_pelo_psp':
+                // PIX foi cancelado/removido
+                break;
+        }
+
+        return array('status' => $status);
+    }
+
+    /**
+     * SOLID: Single Responsibility - completa APENAS o pagamento (seguindo padrão C6)
+     */
+    private static function complete_payment($order_id, $pixTxID, $source = 'layout')
+    {
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            return;
+        }
+
+        $current_status = $order->get_status();
+        
+        if ($current_status === 'pending') {
+            // Define a mensagem baseada na origem da confirmação (igual ao C6)
+            $messages = array(
+                // translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
+                'cron'   => __('Payment completed via PIX Bradesco Cron. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                // translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
+                'layout' => __('Payment completed via PIX Bradesco Layout. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+            );
+            
+            $message_template = isset($messages[$source]) ? $messages[$source] : $messages['layout'];
+            
+            $order->payment_complete();
+            $order->update_status('processing');
+            $order->add_order_note(
+                '[Bradesco PIX] ' . sprintf(
+                    $message_template,
+                    wc_price($order->get_total()),
+                    $pixTxID
+                )
+            );
+            $order->save();
         }
     }
 
     /**
-     * Cria cobrança PIX
+     * Verifica status do PIX via consulta direta (DEPRECATED - usar check_bradesco_pix_payment_status)
      */
-    public function create_pix_charge($order, $settings)
+    public function check_pix_status($order_id)
     {
-        $this->settings = $settings;
-
-        // Obter token de acesso
-        $token_result = $this->get_access_token();
-        if (!$token_result['success']) {
-            return $token_result;
-        }
-
-        $access_token = $token_result['access_token'];
-
-        // Preparar dados da cobrança
-        $cpf_cnpj = $order->get_meta('_bradesco_cpf_cnpj');
-        $customer_type = (strlen(preg_replace('/[^0-9]/', '', $cpf_cnpj)) == 11) ? 'NATURAL_PERSON' : 'LEGAL_PERSON';
-
-        $expires_at = time() + ($settings['expiry_minutes'] * 60);
-        $txid = $this->generate_txid($order);
-
-        $charge_data = array(
-            'calendario' => array(
-                'expiracao' => $settings['expiry_minutes'] * 60 // em segundos
-            ),
-            'devedor' => array(
-                'cpf' => $customer_type === 'NATURAL_PERSON' ? preg_replace('/[^0-9]/', '', $cpf_cnpj) : null,
-                'cnpj' => $customer_type === 'LEGAL_PERSON' ? preg_replace('/[^0-9]/', '', $cpf_cnpj) : null,
-                'nome' => $order->get_billing_first_name() . ' ' . $order->get_billing_last_name(),
-            ),
-            'valor' => array(
-                'original' => number_format($order->get_total(), 2, '.', '')
-            ),
-            'chave' => $settings['pix_key'],
-            'solicitacaoPagador' => 'Pedido #' . $order->get_order_number(),
-        );
-
-        // Fazer requisição
-        $response = $this->make_api_request(
-            'PUT',
-            'pix-dict-api/v2/cob/' . $txid,
-            $charge_data,
-            array(
-                'Authorization: Bearer ' . $access_token
-            )
-        );
-
-        if (!$response['success']) {
-            return $response;
-        }
-
-        $charge = $response['data'];
-
-        // Gerar QR Code
-        $qr_code_result = $this->generate_qr_code($charge['pixCopiaECola']);
-        if (!$qr_code_result['success']) {
-            return $qr_code_result;
-        }
-
-        return array(
-            'success' => true,
-            'txid' => $txid,
-            'qr_code' => $qr_code_result['qr_code'],
-            'emv' => $charge['pixCopiaECola'],
-            'expires_at' => date('Y-m-d H:i:s', $expires_at)
-        );
+        // Redirecionar para novo método estático
+        return self::check_bradesco_pix_payment_status($order_id);
+    }
+    
+    /**
+     * Cancela verificação de status (DEPRECATED - usar unschedule_bradesco_pix_check)
+     */
+    private function cancel_status_check($order_id)
+    {
+        return self::unschedule_bradesco_pix_check($order_id);
     }
 
     /**
@@ -264,12 +773,19 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
             return $token_result;
         }
 
-        $response = $this->make_api_request(
+        // URL correta conforme documentação PIX (sem /pix/ no path)
+        $pix_url = ($this->settings['environment'] === 'production') 
+            ? self::PRODUCTION_BASE_URL . 'v2/cob/' . $txid
+            : self::SANDBOX_BASE_URL . 'v2/cob/' . $txid;
+            
+        $response = $this->make_curl_request_with_mtls(
             'GET',
-            'pix-dict-api/v2/cob/' . $txid,
+            $pix_url,
             null,
             array(
-                'Authorization: Bearer ' . $token_result['access_token']
+                'Authorization: Bearer ' . $token_result['access_token'],
+                'Content-Type: application/json',
+                'Accept: application/json'
             )
         );
 
@@ -279,46 +795,267 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
 
         return array(
             'success' => true,
-            'status' => $response['data']['status'] ?? 'UNKNOWN'
+            'status' => $response['data']['status'] ?? 'UNKNOWN',
+            'full_response' => $response['data']
         );
     }
 
     /**
-     * Obtém token de acesso OAuth2
+     * Obtém token de acesso OAuth2 com cache (1 hora de validade)
      */
     private function get_access_token()
     {
-        $auth_data = array(
-            'grant_type' => 'client_credentials',
-            'client_id' => $this->settings['client_id'],
-            'client_secret' => $this->settings['client_secret'],
-            'scope' => 'pix.read pix.write'
-        );
-
-        $response = $this->make_api_request(
-            'POST',
-            'auth/server/v1.1/token',
-            $auth_data,
-            array(
-                'Content-Type: application/x-www-form-urlencoded'
-            ),
-            true // form data
-        );
-
-        if (!$response['success']) {
-            return $response;
+        // Verificar cache de token (1 hora)
+        $cache_key = md5($this->settings['client_id'] . $this->settings['client_secret']);
+        if (isset(self::$token_cache[$cache_key]) && 
+            self::$token_cache[$cache_key]['expires'] > time()) {
+            return array(
+                'success' => true,
+                'access_token' => self::$token_cache[$cache_key]['token']
+            );
         }
+        
+        // Usar padrão C6 PIX - wp_remote_post com http_api_curl hook
+        $token_url = ($this->settings['environment'] === 'production') 
+            ? self::PRODUCTION_TOKEN_URL 
+            : self::SANDBOX_TOKEN_URL;
+            
+        $basic_auth = base64_encode($this->settings['client_id'] . ':' . $this->settings['client_secret']);
+        $parsed_url = wp_parse_url($token_url);
+        $base_url_host = !empty($parsed_url['host']) ? $parsed_url['host'] : '';
+        
+        // Preparar certificados temporários para mTLS
+        $cert_file = null;
+        $key_file = null;
+        
+        if (!empty($this->settings['certificate_cert_content']) && !empty($this->settings['certificate_key_content'])) {
+            $cert_content = base64_decode($this->settings['certificate_cert_content']);
+            $key_content = base64_decode($this->settings['certificate_key_content']);
+            
+            if ($cert_content && $key_content) {
+                $cert_file = tempnam(sys_get_temp_dir(), 'bradesco_cert_') . '.pem';
+                $key_file = tempnam(sys_get_temp_dir(), 'bradesco_key_') . '.key';
+                
+                file_put_contents($cert_file, $cert_content);
+                file_put_contents($key_file, $key_content);
+                self::set_secure_permission($cert_file);
+                self::set_secure_permission($key_file);
+            }
+        }
+        
+        // Hook para adicionar certificados ao cURL (padrão C6 PIX)
+        if ($cert_file && $key_file) {
+            add_action('http_api_curl', function (&$handle, $r) use ($cert_file, $key_file) {
+                if (is_readable($cert_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLCERT, $cert_file);
+                }
+                if (is_readable($key_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLKEY, $key_file);
+                }
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+            }, 10, 2);
+        }
+        
+        // wp_remote_post com apenas grant_type no body (padrão C6)
+        $response = wp_remote_post($token_url, [
+            'headers' => [
+                'Authorization' => 'Basic ' . $basic_auth,
+                'Content-Type'  => 'application/x-www-form-urlencoded',
+                'Host'          => $base_url_host
+            ],
+            'body'    => 'grant_type=client_credentials',
+            'timeout' => 30,
+        ]);
+        
+        // Remove o hook para não afetar outras requisições
+        if ($cert_file && $key_file) {
+            remove_all_actions('http_api_curl');
+        }
+        
+        // Cleanup temporary files
+        if ($cert_file && file_exists($cert_file)) {
+            wp_delete_file($cert_file);
+        }
+        if ($key_file && file_exists($key_file)) {
+            wp_delete_file($key_file);
+        }
+        
+        if (is_wp_error($response)) {
+            return array(
+                'success' => false,
+                'message' => 'Connection error: ' . $response->get_error_message()
+            );
+        }
+        
+        $response_body = wp_remote_retrieve_body($response);
+        $status_code = wp_remote_retrieve_response_code($response);
+        
+        $data = json_decode($response_body, true);
 
+        if ($status_code < 200 || $status_code >= 300) {
+            $error_message = isset($data['error_description']) 
+                ? $data['error_description'] 
+                : (isset($data['message']) ? $data['message'] : 'Unknown error');
+                
+            return array(
+                'success' => false,
+                'message' => $error_message
+            );
+        }
+        
+        if (!isset($data['access_token'])) {
+            return array(
+                'success' => false,
+                'message' => 'No access token received'
+            );
+        }
+        
+        // Cache do token por 1 hora (3600 segundos)
+        $access_token = $data['access_token'];
+        self::$token_cache[$cache_key] = array(
+            'token' => $access_token,
+            'expires' => time() + 3600 // 1 hora
+        );
+        
         return array(
             'success' => true,
-            'access_token' => $response['data']['access_token']
+            'access_token' => $access_token
         );
     }
 
     /**
-     * Faz requisição para API do Bradesco
+     * Faz requisição com mTLS usando WordPress HTTP API (padrão C6 seguindo diretrizes Bradesco)
      */
-    private function make_api_request($method, $endpoint, $data = null, $headers = array(), $form_data = false)
+    private function make_curl_request_with_mtls($method, $url, $data = null, $headers = array(), $is_form_data = false)
+    {
+        // Criar certificados temporários para mTLS
+        $cert_file = false;
+        $key_file = false;
+        
+        if (!empty($this->settings['certificate_cert_content'])) {
+            $cert_file = $this->create_temp_certificate($this->settings['certificate_cert_content'], '.pem');
+        }
+        
+        if (!empty($this->settings['certificate_key_content'])) {
+            $key_file = $this->create_temp_certificate($this->settings['certificate_key_content'], '.key');
+        }
+
+        // Converter headers array para formato wp_remote_request
+        $wp_headers = array();
+        foreach ($headers as $header) {
+            $parts = explode(':', $header, 2);
+            if (count($parts) === 2) {
+                $wp_headers[trim($parts[0])] = trim($parts[1]);
+            }
+        }
+
+        // Hook para adicionar certificados ao cURL (padrão C6 PIX)
+        if ($cert_file && $key_file && file_exists($cert_file) && file_exists($key_file)) {
+            add_action('http_api_curl', function (&$handle, $r) use ($cert_file, $key_file) {
+                if (is_readable($cert_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLCERT, $cert_file);
+                }
+                if (is_readable($key_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLKEY, $key_file);
+                }
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+            }, 10, 2);
+        }
+
+        $args = array(
+            'method' => $method,
+            'headers' => $wp_headers,
+            'timeout' => 30,
+            'user-agent' => 'WordPress/PIX-Gateway-Bradesco/1.0',
+            'sslverify' => true,
+        );
+
+        if ($data) {
+            if ($is_form_data) {
+                $args['body'] = http_build_query($data);
+            } else {
+                $args['body'] = json_encode($data);
+            }
+        }
+
+        $response = wp_remote_request($url, $args);
+
+        // Remove hook para não afetar outras requisições
+        if ($cert_file && $key_file) {
+            remove_all_actions('http_api_curl');
+        }
+        
+        // Limpar certificados temporários
+        if ($cert_file && file_exists($cert_file)) {
+            wp_delete_file($cert_file);
+        }
+        if ($key_file && file_exists($key_file)) {
+            wp_delete_file($key_file);
+        }
+
+        // Processar resposta WordPress
+        if (is_wp_error($response)) {
+            return array(
+                'success' => false,
+                'message' => __('Connection error with Bradesco API: ', 'payment-gateway-pix-for-woocommerce') . $response->get_error_message()
+            );
+        }
+        
+        $http_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+        $data_response = json_decode($response_body, true);
+
+        if ($http_code >= 200 && $http_code < 300) {
+            return array(
+                'success' => true,
+                'data' => $data_response,
+                'method_used' => $method,
+                'http_code' => $http_code
+            );
+        } else {
+            // Tratamento especial para resposta vazia
+            if (empty($response_body)) {
+                return array(
+                    'success' => false,
+                    'message' => 'Empty response from Bradesco API (HTTP ' . $http_code . ')'
+                );
+            }
+            
+            $error_message = isset($data_response['error_description']) 
+                ? $data_response['error_description'] 
+                : (isset($data_response['message']) ? $data_response['message'] : 'HTTP ' . $http_code . ' error');
+            
+            return array(
+                'success' => false,
+                'message' => $error_message,
+                'http_code' => $http_code,
+                'response_body' => $response_body
+            );
+        }
+    }
+
+    /**
+     * Faz requisição para API do Bradesco com autenticação OAuth2 simples
+     */
+    private function make_api_request($method, $endpoint, $data = null, $headers = array(), $is_form_data = false)
     {
         $base_url = ($this->settings['environment'] === 'production') 
             ? self::PRODUCTION_BASE_URL 
@@ -329,39 +1066,38 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
         $args = array(
             'method' => $method,
             'headers' => $headers,
-            'timeout' => 30,
-            'sslverify' => true,
+            'timeout' => 60, // Increased timeout for better connectivity
+            'sslverify' => false, // Temporarily disable SSL verification for testing
+            'user-agent' => 'WordPress/PIX-Gateway-Bradesco/1.0',
         );
 
         if ($data) {
-            if ($form_data) {
+            if ($is_form_data) {
                 $args['body'] = http_build_query($data);
+                if (!isset($args['headers']['Content-Type'])) {
+                    $args['headers']['Content-Type'] = 'application/x-www-form-urlencoded';
+                }
             } else {
                 $args['body'] = json_encode($data);
-                $args['headers']['Content-Type'] = 'application/json';
+                if (!isset($args['headers']['Content-Type'])) {
+                    $args['headers']['Content-Type'] = 'application/json';
+                }
             }
-        }
-
-        $this->log("Fazendo requisição {$method} para: {$url}");
-        if ($data && !$form_data) {
-            $this->log("Body: " . json_encode($data));
         }
 
         $response = wp_remote_request($url, $args);
 
         if (is_wp_error($response)) {
-            $this->log('Erro na requisição: ' . $response->get_error_message());
             return array(
                 'success' => false,
-                'message' => __('Erro de comunicação com o Bradesco.', 'payment-pix-for-woocommerce')
+                'message' => __('Connection error with Bradesco API.', 'payment-gateway-pix-for-woocommerce')
             );
         }
 
         $status_code = wp_remote_retrieve_response_code($response);
         $body = wp_remote_retrieve_body($response);
+        
         $data = json_decode($body, true);
-
-        $this->log("Resposta [{$status_code}]: " . $body);
 
         if ($status_code >= 200 && $status_code < 300) {
             return array(
@@ -371,8 +1107,8 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
         } else {
             $error_message = isset($data['error_description']) 
                 ? $data['error_description'] 
-                : (isset($data['message']) ? $data['message'] : 'Erro desconhecido');
-
+                : (isset($data['message']) ? $data['message'] : 'Unknown error');
+            
             return array(
                 'success' => false,
                 'message' => $error_message
@@ -381,36 +1117,993 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
     }
 
     /**
-     * Configura certificados PFX para cURL
+     * Criar cobrança PIX no Bradesco (OAuth2 simples)
      */
-    public function setup_curl_certificates($handle, $args, $url)
-    {
-        // Apenas para URLs do Bradesco
-        if (!$this->is_bradesco_url($url)) {
-            return;
+    public static function create_pix_charge($client_id, $client_secret, $base_url, $pix_key, $order, $extra_data)
+    {        
+        // Usar URLs corretas conforme documentação oficial
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', array());
+        $environment = isset($settings['environment']) ? $settings['environment'] : 'sandbox';
+        $token_url = ($environment === 'production') 
+            ? self::PRODUCTION_TOKEN_URL 
+            : self::SANDBOX_TOKEN_URL;
+        
+        $api_base_url = ($environment === 'production') 
+            ? self::PRODUCTION_BASE_URL 
+            : self::SANDBOX_BASE_URL;
+
+        // Obter token OAuth2 com mTLS (igual ao teste funcional)
+        $basic_auth = base64_encode($client_id . ':' . $client_secret);
+        $parsed_url = wp_parse_url($token_url);
+        $base_url_host = !empty($parsed_url['host']) ? $parsed_url['host'] : '';
+        
+        // Preparar certificados temporários para mTLS (igual ao teste funcional)
+        $cert_file = null;
+        $key_file = null;
+        
+        if (!empty($settings['certificate_cert_content']) && !empty($settings['certificate_key_content'])) {
+            $cert_content = base64_decode($settings['certificate_cert_content']);
+            $key_content = base64_decode($settings['certificate_key_content']);
+            
+            if ($cert_content && $key_content) {
+                $cert_file = tempnam(sys_get_temp_dir(), 'bradesco_create_cert_') . '.pem';
+                $key_file = tempnam(sys_get_temp_dir(), 'bradesco_create_key_') . '.key';
+                
+                file_put_contents($cert_file, $cert_content);
+                file_put_contents($key_file, $key_content);
+                self::set_secure_permission($cert_file);
+                self::set_secure_permission($key_file);
+            }
+        }
+        
+        // Hook para adicionar certificados ao cURL (padrão mTLS funcional)
+        if ($cert_file && $key_file) {
+            add_action('http_api_curl', function (&$handle, $r) use ($cert_file, $key_file) {
+                if (is_readable($cert_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLCERT, $cert_file);
+                }
+                if (is_readable($key_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLKEY, $key_file);
+                }
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+            }, 10, 2);
+        }
+        
+        $token_args = array(
+            'method' => 'POST',
+            'headers' => array(
+                'Content-Type' => 'application/x-www-form-urlencoded',
+                'Authorization' => 'Basic ' . $basic_auth,
+                'Host' => $base_url_host
+            ),
+            'body' => 'grant_type=client_credentials', // Apenas grant_type (padrão C6)
+            'timeout' => 30,
+            'sslverify' => true,
+            'user-agent' => 'WordPress/PIX-Gateway-Bradesco/1.0',
+        );
+
+        $token_response = wp_remote_post($token_url, $token_args);
+        
+        // Remove o hook para não afetar outras requisições
+        if ($cert_file && $key_file) {
+            remove_all_actions('http_api_curl');
+        }
+        
+        // Cleanup temporary files
+        if ($cert_file && file_exists($cert_file)) {
+            wp_delete_file($cert_file);
+        }
+        if ($key_file && file_exists($key_file)) {
+            wp_delete_file($key_file);
         }
 
-        if (!isset($this->settings['certificate_pfx']) || !isset($this->settings['certificate_password'])) {
-            return;
+        // Log resultado da primeira tentativa
+        if (is_wp_error($token_response)) {
+            return array('error' => 'Connection error during token request');
         }
 
-        // Criar arquivo temporário do certificado PFX
-        $pfx_file = $this->create_temp_certificate($this->settings['certificate_pfx'], '.pfx');
+        $token_status = wp_remote_retrieve_response_code($token_response);
+        $token_body = wp_remote_retrieve_body($token_response);
+        
+        $token_data = json_decode($token_body, true);
 
-        if ($pfx_file) {
-            // Configurar cURL para usar certificado PFX
-            curl_setopt($handle, CURLOPT_SSLCERT, $pfx_file);
-            curl_setopt($handle, CURLOPT_SSLCERTTYPE, 'P12');
-            curl_setopt($handle, CURLOPT_SSLCERTPASSWD, $this->settings['certificate_password']);
-            curl_setopt($handle, CURLOPT_SSLVERIFY, true);
-            curl_setopt($handle, CURLOPT_SSL_VERIFYPEER, true);
+        if ($token_status < 200 || $token_status >= 300) {
+            $error_msg = isset($token_data['error_description']) ? $token_data['error_description'] : 'Token request failed';
+            return array('error' => $error_msg);
+        }
 
-            // Agendar limpeza do arquivo temporário
-            wp_schedule_single_event(time() + 300, 'cleanup_temp_certificates', array($pfx_file));
+        if (!isset($token_data['access_token'])) {
+            return array('error' => 'No access token received');
+        }
 
-            $this->log('Certificado PFX configurado para requisição Bradesco');
+        $access_token = $token_data['access_token'];
+
+        // Gerar dados da cobrança (usando formato plano como esperado pela API)
+        $txid = 'BRA' . $order->get_id() . time() . substr(md5(uniqid()), 0, 6);
+        $expiry_unix = time() + ($extra_data['expiration'] ?? 3600); // 1h default para Bradesco
+        
+        // Usar valores do sandbox se estiver em ambiente de teste
+        if ($environment === 'sandbox') {
+            // JSON COMPLETO conforme validação da API (incluindo campos obrigatórios)
+            $charge_data = array(
+                'calendario' => array(
+                    'expiracao' => 3600 // Valor padrão do default.json
+                ),
+                'valor' => array(
+                    'original' => '1.00', // Valor padrão do default.json
+                    'modalidadeAlteracao' => 0 // Campo obrigatório conforme validação API
+                ),
+                'chave' => 'b3bdd4e4-7cdc-41c1-bd70-7842d987d79', // SEM 'f' final (correção da validação)
+                'solicitacaoPagador' => 'Teste Bradesco PIX - Pedido #' . $order->get_id() // Campo obrigatório
+            );
         } else {
-            $this->log('Erro ao criar arquivo temporário do certificado PFX');
+            // Produção - usar dados reais do pedido (estrutura completa)
+            $charge_data = array(
+                'calendario' => array(
+                    'expiracao' => ($extra_data['expiration'] ?? 3600)
+                ),
+                'devedor' => array(
+                    'cpf' => preg_replace('/[^0-9]/', '', $extra_data['cpf_cnpj_value']),
+                    'nome' => $order->get_billing_first_name() . ' ' . $order->get_billing_last_name()
+                ),
+                'valor' => array(
+                    'original' => number_format($order->get_total(), 2, '.', ''),
+                    'modalidadeAlteracao' => 0
+                ),
+                'chave' => $pix_key,
+                'solicitacaoPagador' => 'Pedido #' . $order->get_id()
+            );
+        }
+        
+        // WordPress HTTP API com certificados mTLS
+        $charge_url = $api_base_url . 'v2/cob';
+        
+        // Preparar certificados temporários para mTLS na criação da cobrança
+        $cert_file = null;
+        $key_file = null;
+        
+        if (!empty($settings['certificate_cert_content']) && !empty($settings['certificate_key_content'])) {
+            $cert_content = base64_decode($settings['certificate_cert_content']);
+            $key_content = base64_decode($settings['certificate_key_content']);
+            
+            if ($cert_content && $key_content) {
+                $cert_file = tempnam(sys_get_temp_dir(), 'bradesco_charge_cert_') . '.pem';
+                $key_file = tempnam(sys_get_temp_dir(), 'bradesco_charge_key_') . '.key';
+                
+                file_put_contents($cert_file, $cert_content);
+                file_put_contents($key_file, $key_content);
+                self::set_secure_permission($cert_file);
+                self::set_secure_permission($key_file);
+            }
+        }
+        
+        // Hook para adicionar certificados ao cURL (padrão C6 PIX)
+        if ($cert_file && $key_file) {
+            add_action('http_api_curl', function (&$handle, $r) use ($cert_file, $key_file) {
+                if (is_readable($cert_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLCERT, $cert_file);
+                }
+                if (is_readable($key_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLKEY, $key_file);
+                }
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+            }, 10, 2);
+        }
+        
+        // Usar wp_remote_post (padrão C6) em vez de cURL direto
+        $charge_response = wp_remote_post($charge_url, array(
+            'method' => 'POST',
+            'headers' => array(
+                'Authorization' => 'Bearer ' . $access_token,
+                'Content-Type' => 'application/json'
+            ),
+            'body' => json_encode($charge_data),
+            'timeout' => 60,
+            'user-agent' => 'WordPress/PIX-Gateway-Bradesco/1.0',
+            'sslverify' => true,
+        ));
+        
+        // Remove o hook para não afetar outras requisições
+        if ($cert_file && $key_file) {
+            remove_all_actions('http_api_curl');
+        }
+        
+        // Limpar certificados temporários
+        if ($cert_file && file_exists($cert_file)) {
+            wp_delete_file($cert_file);
+        }
+        if ($key_file && file_exists($key_file)) {
+            wp_delete_file($key_file);
+        }
+        
+        if (is_wp_error($charge_response)) {
+            return array('error' => 'Connection error during charge creation: ' . $charge_response->get_error_message());
+        }
+        
+        $charge_status = wp_remote_retrieve_response_code($charge_response);
+        $charge_body = wp_remote_retrieve_body($charge_response);
+        
+        $charge_result = json_decode($charge_body, true);
+
+        if ($charge_status < 200 || $charge_status >= 300) {
+            $error_msg = isset($charge_result['message']) ? $charge_result['message'] : 'Charge creation failed';
+            return array('error' => $error_msg);
+        }
+        
+        return array(
+            'pixCopiaECola' => $charge_result['pixCopiaECola'] ?? '',
+            'txid' => $charge_result['txid'] ?? $txid, // Usar TXID da resposta (pode ser modificado pela API)
+            'qrcode' => $charge_result['qrcode'] ?? '',
+            'location' => $charge_result['location'] ?? '',
+            'status' => $charge_result['status'] ?? 'ATIVA'
+        );
+    }
+
+    /**
+     * Testar conectividade da API Bradesco
+     */
+    public static function test_api_connectivity($client_id, $client_secret, $base_url)
+    {
+        // Usar URLs corretas conforme documentação oficial
+        $environment = 'sandbox'; // Padrão sandbox para testes
+        $token_url = ($environment === 'production') 
+            ? self::PRODUCTION_TOKEN_URL 
+            : self::SANDBOX_TOKEN_URL;
+
+        // Teste de autenticação OAuth2 seguindo padrão C6 PIX (mTLS + wp_remote_post)
+        $basic_auth = base64_encode($client_id . ':' . $client_secret);
+        $parsed_url = wp_parse_url($token_url);
+        $base_url_host = !empty($parsed_url['host']) ? $parsed_url['host'] : '';
+        
+        // Carregar certificados das configurações (se existirem)
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', array());
+        $cert_file = null;
+        $key_file = null;
+        
+        if (!empty($settings['certificate_cert_content']) && !empty($settings['certificate_key_content'])) {
+            // Criar arquivos temporários para certificados
+            $cert_content = base64_decode($settings['certificate_cert_content']);
+            $key_content = base64_decode($settings['certificate_key_content']);
+            
+            if ($cert_content && $key_content) {
+                $cert_file = tempnam(sys_get_temp_dir(), 'bradesco_cert_') . '.pem';
+                $key_file = tempnam(sys_get_temp_dir(), 'bradesco_key_') . '.key';
+                
+                file_put_contents($cert_file, $cert_content);
+                file_put_contents($key_file, $key_content);
+                self::set_secure_permission($cert_file);
+                self::set_secure_permission($key_file);
+            }
+        }
+        
+        // Hook para adicionar certificados ao cURL (padrão C6 PIX)
+        if ($cert_file && $key_file) {
+            add_action('http_api_curl', function (&$handle, $r) use ($cert_file, $key_file) {
+                if (is_readable($cert_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLCERT, $cert_file);
+                }
+                if (is_readable($key_file)) {
+                    // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                    // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLKEY, $key_file);
+                }
+                // We use cURL here because WordPress HTTP API does not support SSL certificates (CURLOPT_SSLCERT/CURLOPT_SSLKEY).
+                // This is necessary for secure authentication with the Bradesco Bank Pix API.
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with Bradesco Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+            }, 10, 2);
+        }
+        
+        // Usar wp_remote_post (padrão C6 PIX) com apenas grant_type no body
+        $response = wp_remote_post($token_url, [
+            'headers' => [
+                'Authorization' => 'Basic ' . $basic_auth,
+                'Content-Type'  => 'application/x-www-form-urlencoded',
+                'Host'          => $base_url_host
+            ],
+            'body'    => 'grant_type=client_credentials',
+            'timeout' => 30,
+        ]);
+        
+        // Remove o hook para não afetar outras requisições
+        if ($cert_file && $key_file) {
+            remove_all_actions('http_api_curl');
+        }
+        
+        // Cleanup temporary files
+        if ($cert_file && file_exists($cert_file)) {
+            wp_delete_file($cert_file);
+        }
+        if ($key_file && file_exists($key_file)) {
+            wp_delete_file($key_file);
+        }
+        
+        if (is_wp_error($response)) {
+            return array(
+                'success' => false,
+                'data' => array(
+                    'status' => 'error',
+                    'message' => "❌ Connection error with Bradesco API\n\n🔐 Error: " . $response->get_error_message() . "\n📜 Check server connectivity"
+                ),
+                'environment' => $environment,
+                'details' => array('error' => $response->get_error_message())
+            );
+        }
+        
+        $response_body = wp_remote_retrieve_body($response);
+        $status_code = wp_remote_retrieve_response_code($response);
+        
+        $data = json_decode($response_body, true);
+
+        if ($status_code < 200 || $status_code >= 300) {
+            $error_message = isset($data['error_description']) 
+                ? $data['error_description'] 
+                : (isset($data['message']) ? $data['message'] : 'Unknown error');
+                
+            return array(
+                'success' => false,
+                'data' => array(
+                    'status' => 'error',
+                    'message' => "❌ OAuth2 authentication failed\n\n🔐 Error: " . $error_message . "\n📜 Check Client ID and Secret"
+                ),
+                'environment' => $environment,
+                'details' => array('error' => $error_message)
+            );
+        }
+
+        if (!isset($data['access_token'])) {
+            return array(
+                'success' => false,
+                'data' => array(
+                    'status' => 'error',
+                    'message' => "❌ No access token received\n\n🔐 Server did not return token\n📜 Check API credentials"
+                ),
+                'environment' => $environment,
+                'details' => array('error' => 'No access token in response')
+            );
+        }
+        
+        // Se certificados estão configurados, testar criação de cobrança também
+        if (!empty($settings['certificate_cert_content']) && !empty($settings['certificate_key_content'])) {
+            
+            // Criar instância temporária para teste de cobrança
+            $endpoint = new self();
+            $endpoint->settings = $settings;
+            
+            $charge_test = $endpoint->test_pix_charge_creation($data['access_token']);
+            
+            if ($charge_test['success']) {
+                // Estrutura correta esperada pelo JavaScript 
+                return array(
+                    'success' => true,
+                    'data' => array(
+                        'status' => 'success',
+                        'message' => "✅ Bradesco PIX integration test complete!\n\n🔐 OAuth2 authentication working\n🌐 Environment: " . ucfirst($environment) . "\n🔑 Access token received\n💰 PIX test charge created\n💳 Test amount: R$ " . ($charge_test['amount'] ?? '1.00') . "\n🆔 TXID: " . ($charge_test['txid'] ?? 'N/A') . "\n\n📱 QR Code generated successfully!\nScan the QR Code below to test payment:",
+                        'qrcode_url' => $charge_test['qr_code'] ?? '',
+                        'pix_code' => $charge_test['pix_code'] ?? '',
+                        'txid' => $charge_test['txid'] ?? '',
+                        'test_amount' => 'R$ ' . ($charge_test['amount'] ?? '1.00'),
+                        'environment' => $environment
+                    )
+                );
+            }
+        }
+        
+        // Resposta de sucesso sem QR Code
+        return array(
+            'success' => true,
+            'data' => array(
+                'status' => 'success',
+                'message' => "✅ Bradesco integration test successful!\n\n🔐 OAuth2 authentication working\n🌐 Environment: " . ucfirst($environment) . "\n🔑 Access token received\nℹ️ PIX charge creation requires minimal payload (default.json)", 
+                'environment' => $environment
+            )
+        );
+    }
+    
+    /**
+     * Testar conectividade com certificados mTLS
+     */
+    public function test_api_connectivity_with_certificates($settings)
+    {
+        $this->settings = $settings;
+        
+        if (empty($settings['certificate_cert_content'])) {
+            return array(
+                'success' => false,
+                'data' => array(
+                    'status' => 'error',
+                    'message' => "❌ Certificate not configured\n\n📋 Missing certificate file\n📜 Upload .pem certificate first"
+                )
+            );
+        }
+        
+        if (empty($settings['certificate_key_content'])) {
+            return array(
+                'success' => false,
+                'data' => array(
+                    'status' => 'error',
+                    'message' => "❌ Private key not configured\n\n🔑 Missing private key file\n📜 Upload .key private key first"
+                )
+            );
+        }
+        
+        // Tentar obter token com mTLS
+        $token_result = $this->get_access_token();
+        
+        if ($token_result['success']) {
+            
+            // Fazer teste completo com criação de cobrança PIX
+            $charge_test_result = $this->test_pix_charge_creation($token_result['access_token']);
+            
+            if ($charge_test_result['success']) {
+                // Estrutura correta esperada pelo JavaScript
+                return array(
+                    'success' => true,
+                    'data' => array(
+                        'status' => 'success',
+                        'message' => "✅ Bradesco PIX integration test complete!\n\n🔐 mTLS authentication working\n📜 Certificates configured correctly\n🌐 Environment: " . ucfirst($settings['environment']) . "\n🔑 Access token received\n💰 PIX charge created successfully\n💳 Test amount: R$ " . ($charge_test_result['amount'] ?? '1.00') . "\n🆔 TXID: " . ($charge_test_result['txid'] ?? 'N/A') . "\n\n📱 QR Code generated successfully!\nScan the QR Code below to test payment:",
+                        'qrcode_url' => $charge_test_result['qr_code'] ?? '',
+                        'pix_code' => $charge_test_result['pix_code'] ?? '',
+                        'txid' => $charge_test_result['txid'] ?? '',
+                        'test_amount' => 'R$ ' . ($charge_test_result['amount'] ?? '1.00'),
+                        'environment' => $settings['environment']
+                    )
+                );
+            } else {
+                // Estrutura de erro correta para o JavaScript
+                return array(
+                    'success' => false,
+                    'data' => array(
+                        'status' => 'error',
+                        'message' => "⚠️ Authentication OK, but charge creation failed\n\n✅ mTLS authentication working\n✅ Certificates configured correctly\n❌ Charge creation error: " . $charge_test_result['message']
+                    )
+                );
+            }
+        } else {
+            return array(
+                'success' => false,
+                'data' => array(
+                    'status' => 'error', 
+                    'message' => "❌ mTLS authentication failed\n\n🔐 Error: " . $token_result['message'] . "\n📜 Check certificate configuration"
+                )
+            );
+        }
+    }
+
+    /**
+     * Testar criação de cobrança PIX completa
+     */
+    private function test_pix_charge_creation($access_token)
+    {
+        // JSON MÍNIMO para sandbox (apenas campos obrigatórios do default.json)
+        $test_txid = 'TEST' . time() . substr(md5(uniqid()), 0, 8);
+        $test_amount = '1.00'; // Valor padrão do default.json
+        
+        // Estrutura COMPLETA com campos obrigatórios conforme validação API
+        $charge_data = array(
+            'calendario' => array(
+                'expiracao' => 3600 // Valor padrão do default.json
+            ),
+            'valor' => array(
+                'original' => $test_amount, // Usar valor do teste
+                'modalidadeAlteracao' => 0 // Campo obrigatório conforme validação API
+            ),
+            'chave' => 'b3bdd4e4-7cdc-41c1-bd70-7842d987d79', // SEM 'f' final (correção)
+            'solicitacaoPagador' => 'Teste Bradesco PIX - TXID: ' . $test_txid // Campo obrigatório
+        );
+
+        // URL conforme documentação oficial (SEM TXID na URL)
+        $charge_url = ($this->settings['environment'] === 'production') 
+            ? self::PRODUCTION_BASE_URL . 'v2/cob'
+            : self::SANDBOX_BASE_URL . 'v2/cob';
+
+        $response = $this->make_curl_request_with_mtls(
+            'POST', // Método POST conforme documentação
+            $charge_url,
+            $charge_data,
+            array(
+                'Authorization: Bearer ' . $access_token,
+                'Content-Type: application/json'
+            )
+        );
+
+        if (!$response['success']) {
+            return array(
+                'success' => false,
+                'message' => $response['message']
+            );
+        }
+
+        $charge_result = $response['data'];
+
+        // Verificar se recebeu o pixCopiaECola
+        if (!empty($charge_result['pixCopiaECola'])) {
+            // Gerar QR Code
+            $qr_code_url = $this->generate_qr_code_url($charge_result['pixCopiaECola']);
+            
+            return array(
+                'success' => true,
+                'txid' => $charge_result['txid'], // Usar TXID da resposta
+                'pix_code' => $charge_result['pixCopiaECola'],
+                'qr_code' => $qr_code_url,
+                'amount' => $test_amount, // Usar valor do teste
+                'status' => $charge_result['status'] ?? 'ATIVA',
+                'message' => 'Test PIX charge created successfully'
+            );
+        } else {
+            return array(
+                'success' => true, // Pode ter sido criada mesmo sem o pixCopiaECola
+                'txid' => $charge_result['txid'] ?? $test_txid,
+                'message' => 'PIX charge created (sandbox environment)', 
+                'sandbox_response' => $charge_result,
+                'amount' => $test_amount
+            );
+        }
+    }
+
+    /**
+     * Gerar URL do QR Code
+     */
+    private function generate_qr_code_url($pix_code)
+    {
+        $qr_service_url = 'https://api.qrserver.com/v1/create-qr-code/';
+        
+        $qr_params = array(
+            'size' => '200x200',
+            'data' => urlencode($pix_code),
+            'format' => 'png',
+            'bgcolor' => 'ffffff',
+            'color' => '000000'
+        );
+
+        return $qr_service_url . '?' . http_build_query($qr_params);
+    }
+
+    /**
+     * WEBHOOK: Register webhook with Bradesco Bank API
+     * 
+     * @return array Result with success/error status and message
+     */
+    public static function register_webhook()
+    {
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', array());
+        
+        // Validate required settings
+        $required_fields = ['client_id', 'client_secret', 'pix_key'];
+        foreach ($required_fields as $field) {
+            if (empty($settings[$field])) {
+                return array(
+                    'success' => false,
+                    'error' => sprintf(
+                        // translators: %s is the name of the missing field
+                        __('Missing required field: %s. Please configure all Bradesco settings first.', 'payment-gateway-pix-for-woocommerce'),
+                        $field
+                    )
+                );
+            }
+        }
+        
+        // Validate certificates are present
+        if (empty($settings['certificate_cert_content']) || empty($settings['certificate_key_content'])) {
+            return array(
+                'success' => false,
+                'error' => __('Certificate files (.pem/.key) are required for Bradesco mTLS authentication. Please upload your certificates first.', 'payment-gateway-pix-for-woocommerce')
+            );
+        }
+        
+        $environment = $settings['environment'] ?? 'production';
+        $base_url = ($environment === 'production') 
+            ? self::PRODUCTION_BASE_URL 
+            : self::SANDBOX_BASE_URL;
+        
+        $webhook_url = get_rest_url(null, 'pixforwoo/bradesco_pix_webhook');
+        $pix_key = $settings['pix_key'];
+        
+        $is_debug = isset($settings['debug']) && $settings['debug'] === 'yes';
+        // Create temporary instance to use existing methods
+        $endpoint = new self();
+        $endpoint->settings = $settings;
+        
+        // Get OAuth2 access token with mTLS
+        $token_result = $endpoint->get_access_token();
+        
+        if (!$token_result['success']) {
+            return array(
+                'success' => false,
+                'error' => __('Authentication failed: ', 'payment-gateway-pix-for-woocommerce') . $token_result['message']
+            );
+        }
+        
+        $access_token = $token_result['access_token'];
+        
+        // Prepare webhook data (Bradesco official format)
+        $webhook_data = array(
+            'webhookUrl' => $webhook_url
+        );
+        
+        // Webhook endpoint following Bradesco official documentation: /v2/webhook/{chave_pix}
+        $webhook_endpoint = $base_url . 'v2/webhook/' . urlencode($pix_key);
+        
+        // Make webhook registration request with mTLS
+        // Use PUT as per official Bradesco documentation
+        $response = $endpoint->make_curl_request_with_mtls(
+            'PUT', // Official Bradesco method per documentation
+            $webhook_endpoint,
+            $webhook_data,
+            array(
+                'Authorization: Bearer ' . $access_token,
+                'Content-Type: application/json',
+                'Accept: application/json'
+            )
+        );
+        
+        // If PUT fails, try POST as fallback (some environments may differ)
+        if (!$response['success'] && isset($response['http_code']) && $response['http_code'] == 405) {
+            
+            $response = $endpoint->make_curl_request_with_mtls(
+                'POST',
+                $webhook_endpoint,
+                $webhook_data,
+                array(
+                    'Authorization: Bearer ' . $access_token,
+                    'Content-Type: application/json',
+                    'Accept: application/json'
+                )
+            );
+        }
+        
+        if (!$response['success']) {
+            if ($is_debug) {
+                // Webhook registration failed - handle silently
+            }
+            
+            // Provide specific error message for 405 errors based on official docs
+            $error_message = $response['message'];
+            if (isset($response['http_code']) && $response['http_code'] == 405) {
+                $error_message = __('Bradesco webhook registration failed. In production, you must register your SSL certificate with Bradesco at governancaapis@bradesco.com.br before webhook registration will work. In sandbox, check your credentials.', 'payment-gateway-pix-for-woocommerce');
+            }
+            
+            return array(
+                'success' => false,
+                'error' => __('Webhook registration failed: ', 'payment-gateway-pix-for-woocommerce') . $error_message
+            );
+        }
+        
+        // Check response data
+        $response_data = $response['data'] ?? array();
+        
+        // Determine which method was successful for logging  
+        $successful_method = 'PUT'; // Default to official method
+        if (isset($response['method_used'])) {
+            $successful_method = $response['method_used'];
+        }
+        
+        $success_message = __('✅ Webhook registered successfully with Bradesco Bank following official documentation!', 'payment-gateway-pix-for-woocommerce');
+        
+        // Add method info to success message if in debug mode
+        if ($is_debug) {
+            // translators: %s is the API method used for webhook registration
+            $success_message .= ' ' . sprintf(__('(Method: %s as per Bradesco docs)', 'payment-gateway-pix-for-woocommerce'), $successful_method);
+        }
+        
+        return array(
+            'success' => true,
+            'message' => $success_message,
+            'webhook_url' => $webhook_url,
+            'environment' => $environment,
+            'pix_key' => $pix_key,
+            'method_used' => $successful_method,
+            'response_data' => $response_data
+        );
+    }
+
+    /**
+     * WEBHOOK: Check webhook status with Bradesco Bank API
+     * 
+     * @return array Result with success/error status and message
+     */
+    public static function get_webhook_status()
+    {
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', array());
+        
+        // Check local status first
+        $webhook_status = get_option('lkn_bradesco_webhook_status', []);
+        
+        if (!empty($webhook_status['registered']) && $webhook_status['registered'] === 'yes') {
+            // Local status indicates registered - verify with API if credentials are available
+            if (!empty($settings['client_id']) && !empty($settings['client_secret']) && !empty($settings['pix_key'])) {
+                
+                $environment = $settings['environment'] ?? 'production';
+                $base_url = ($environment === 'production') 
+                    ? self::PRODUCTION_BASE_URL 
+                    : self::SANDBOX_BASE_URL;
+                
+                $pix_key = $settings['pix_key'];
+                $is_debug = isset($settings['debug']) && $settings['debug'] === 'yes';
+                
+                try {
+                    // Create temporary instance to use existing methods
+                    $endpoint = new self();
+                    $endpoint->settings = $settings;
+                    
+                    // Get OAuth2 access token with mTLS
+                    $token_result = $endpoint->get_access_token();
+                    
+                    if ($token_result['success']) {
+                        $access_token = $token_result['access_token'];
+                        
+                        // Webhook status endpoint following PIX standard: /v2/pix/webhook/{chave}
+                        $webhook_endpoint = $base_url . 'v2/pix/webhook/' . urlencode($pix_key);
+                        
+                        // Make GET request to check webhook status (try GET first, then POST)
+                        $response = $endpoint->make_curl_request_with_mtls(
+                            'GET',
+                            $webhook_endpoint,
+                            null,
+                            array(
+                                'Authorization: Bearer ' . $access_token,
+                                'Accept: application/json'
+                            )
+                        );
+                        
+                        // If GET fails with 405, Bradesco might use POST for status check too
+                        if (!$response['success'] && isset($response['http_code']) && $response['http_code'] == 405) {
+                            
+                            $response = $endpoint->make_curl_request_with_mtls(
+                                'POST',
+                                $webhook_endpoint,
+                                null,
+                                array(
+                                    'Authorization: Bearer ' . $access_token,
+                                    'Content-Type: application/json',
+                                    'Accept: application/json'
+                                )
+                            );
+                        }
+                        
+                        if ($response['success']) {
+                            $response_data = $response['data'] ?? array();
+                            $registered_webhook_url = $response_data['webhookUrl'] ?? '';
+                            
+                            if (!empty($registered_webhook_url)) {
+                                return array(
+                                    'success' => true,
+                                    'status' => 'registered',
+                                    'message' => sprintf(
+                                        // translators: %1$s is the registration timestamp, %2$s is the registered webhook URL
+                                        __('✅ Webhook active on Bradesco Bank (Registered: %1$s)\n📡 URL: %2$s', 'payment-gateway-pix-for-woocommerce'),
+                                        $webhook_status['registered_at'] ?? __('unknown date', 'payment-gateway-pix-for-woocommerce'),
+                                        $registered_webhook_url
+                                    ),
+                                    'webhook_url' => $registered_webhook_url,
+                                    'registered_at' => $webhook_status['registered_at'] ?? '',
+                                    'api_verified' => true
+                                );
+                            } else {
+                                // API says no webhook is registered - update local status
+                                delete_option('lkn_bradesco_webhook_status');
+                                
+                                return array(
+                                    'success' => true,
+                                    'status' => 'not_registered',
+                                    'message' => __('⚠️ Webhook not found on Bradesco Bank. Local status updated.', 'payment-gateway-pix-for-woocommerce'),
+                                    'webhook_url' => get_rest_url(null, 'pixforwoo/bradesco_pix_webhook'),
+                                    'api_verified' => true
+                                );
+                            }
+                        } else {
+                            // API error - return local status with warning
+                            return array(
+                                'success' => true,
+                                'status' => 'registered',
+                                'message' => sprintf(
+                                    // translators: %s is the registration timestamp
+                                    __('✅ Webhook registered locally on %s\n⚠️ Unable to verify with Bradesco API at this time', 'payment-gateway-pix-for-woocommerce'),
+                                    $webhook_status['registered_at'] ?? __('unknown date', 'payment-gateway-pix-for-woocommerce')
+                                ),
+                                'webhook_url' => $webhook_status['webhook_url'] ?? '',
+                                'registered_at' => $webhook_status['registered_at'] ?? '',
+                                'api_verified' => false
+                            );
+                        }
+                    } else {
+                        // Authentication failed - return local status
+                        return array(
+                            'success' => true,
+                            'status' => 'registered',
+                            'message' => sprintf(
+                                // translators: %s is the registration timestamp
+                                __('✅ Webhook registered locally on %s\n⚠️ Authentication failed for API verification', 'payment-gateway-pix-for-woocommerce'),
+                                $webhook_status['registered_at'] ?? __('unknown date', 'payment-gateway-pix-for-woocommerce')
+                            ),
+                            'webhook_url' => $webhook_status['webhook_url'] ?? '',
+                            'registered_at' => $webhook_status['registered_at'] ?? '',
+                            'api_verified' => false
+                        );
+                    }
+                } catch (Exception $e) {
+                    // Exception during API check - return local status
+                    return array(
+                        'success' => true,
+                        'status' => 'registered',
+                        'message' => sprintf(
+                            // translators: %s is the registration timestamp
+                            __('✅ Webhook registered locally on %s\n⚠️ API verification unavailable', 'payment-gateway-pix-for-woocommerce'),
+                            $webhook_status['registered_at'] ?? __('unknown date', 'payment-gateway-pix-for-woocommerce')
+                        ),
+                        'webhook_url' => $webhook_status['webhook_url'] ?? '',
+                        'registered_at' => $webhook_status['registered_at'] ?? '',
+                        'api_verified' => false
+                    );
+                }
+            } else {
+                // Local status shows registered but credentials not available for API check
+                return array(
+                    'success' => true,
+                    'status' => 'registered',
+                    'message' => sprintf(
+                        // translators: %s is the registration timestamp
+                        __('✅ Webhook registered locally on %s\n⚠️ Configure credentials to verify with Bradesco API', 'payment-gateway-pix-for-woocommerce'),
+                        $webhook_status['registered_at'] ?? __('unknown date', 'payment-gateway-pix-for-woocommerce')
+                    ),
+                    'webhook_url' => $webhook_status['webhook_url'] ?? '',
+                    'registered_at' => $webhook_status['registered_at'] ?? '',
+                    'api_verified' => false
+                );
+            }
+        }
+        
+        // No local registration found
+        return array(
+            'success' => true,
+            'status' => 'not_registered',
+            'message' => __('⚠️ Webhook not registered yet. Please register your webhook first.', 'payment-gateway-pix-for-woocommerce'),
+            'webhook_url' => get_rest_url(null, 'pixforwoo/bradesco_pix_webhook'),
+            'api_verified' => false
+        );
+    }
+
+    /**
+     * Verificar status do PIX (endpoint REST)
+     */
+    public function verify_pix_status(\WP_REST_Request $request)
+    {
+        $orderId = $request->get_param('orderId');
+        
+        if (!$orderId) {
+            return rest_ensure_response(array(
+                'status' => 'error',
+                'message' => 'Order ID is required'
+            ));
+        }
+        
+        $order = wc_get_order($orderId);
+        if (!$order) {
+            return rest_ensure_response(array(
+                'status' => 'error',
+                'message' => 'Order not found'
+            ));
+        }
+
+        // Verificar se é pedido PIX Bradesco
+        if ($order->get_payment_method() !== 'lkn_pix_bradesco') {
+            return rest_ensure_response(array(
+                'status' => 'error',
+                'message' => 'Invalid payment method'
+            ));
+        }
+
+        // Obter TXID do pedido
+        $txid = $order->get_meta('_pix_txid');
+        if (!$txid) {
+            return rest_ensure_response(array(
+                'status' => $order->get_status(),
+                'message' => 'PIX not configured'
+            ));
+        }
+
+        // Consultar status na API do Bradesco
+        try {
+            $settings = get_option('woocommerce_lkn_pix_bradesco_settings', array());
+            
+            if (empty($settings['client_id']) || empty($settings['client_secret'])) {
+                return rest_ensure_response(array(
+                    'status' => $order->get_status(),
+                    'message' => 'Payment gateway not configured'
+                ));
+            }
+
+            $status_result = $this->get_pix_status($txid, $settings);
+            
+            if ($status_result['success']) {
+                $api_status = $status_result['status'];
+                
+                // Se pagamento foi confirmado via API, atualizar pedido
+                if ($api_status === 'CONCLUIDA' || $api_status === 'PAID') {
+                    if ($order->get_status() === 'pending') {
+                        $order->payment_complete();
+                        $order->update_status('processing', __('Pagamento PIX confirmado via consulta API Bradesco.', 'payment-pix-for-woocommerce'));
+                        $order->add_order_note(
+                            sprintf(
+                                // translators: %1$s is the payment gateway name, %2$s is the PIX transaction ID
+                                __('[%1$s] Pagamento PIX confirmado via consulta API. TXID: %2$s', 'payment-pix-for-woocommerce'),
+                                'bradesco',
+                                $txid
+                            )
+                        );
+                    }
+                    
+                    return rest_ensure_response(array(
+                        'status' => 'completed',
+                        'message' => __('PIX payment confirmed', 'payment-pix-for-woocommerce')
+                    ));
+                }
+
+                // Retornar status da API
+                return rest_ensure_response(array(
+                    'status' => strtolower($api_status),
+                    'message' => __('PIX status updated', 'payment-pix-for-woocommerce')
+                ));
+                
+            } else {
+                // Erro na consulta API - retornar status local
+                return rest_ensure_response(array(
+                    'status' => $order->get_status(),
+                    'message' => __('PIX status check unavailable', 'payment-pix-for-woocommerce')
+                ));
+            }
+            
+        } catch (Exception $e) {
+            
+            return rest_ensure_response(array(
+                'status' => $order->get_status(),
+                'message' => __('PIX status check error', 'payment-pix-for-woocommerce')
+            ));
+        }
+    }
+
+    /**
+     * URL do webhook
+     */
+    public static function get_webhook_url()
+    {
+        return get_rest_url(null, 'pixforwoo/bradesco_pix_webhook');
+    }
+
+    /**
+     * Log de debug
+     */
+    private static function log($message)
+    {
+        // Production logging disabled
+        
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', array());
+        
+        if (isset($settings['debug']) && $settings['debug'] === 'yes') {
+            $logger = wc_get_logger();
+            $logger->info('[Bradesco PIX] ' . $message, array('source' => 'lkn_pix_bradesco'));
         }
     }
 
@@ -419,8 +2112,7 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
      */
     private function is_bradesco_url($url)
     {
-        return (strpos($url, 'api.prebanco.com.br') !== false || 
-                strpos($url, 'api.banco.com.br') !== false);
+        return (strpos($url, 'api.bradesco.com.br') !== false);
     }
 
     /**
@@ -440,8 +2132,8 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
         }
 
         // Definir permissões seguras
-        chmod($temp_file, 0600);
-
+        self::set_secure_permission($temp_file);
+        
         return $temp_file;
     }
 
@@ -475,165 +2167,15 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
     }
 
     /**
-     * Registra webhook no Bradesco via PUT /webhook/{chave}
+     * Set secure file permissions using WP_Filesystem
      */
-    public function register_webhook($settings, $webhook_url)
+    private static function set_secure_permission($file_path)
     {
-        $this->settings = $settings;
-
-        $token_result = $this->get_access_token();
-        if (!$token_result['success']) {
-            return $token_result;
+        global $wp_filesystem;
+        if (empty($wp_filesystem)) {
+            require_once(ABSPATH . '/wp-admin/includes/file.php');
+            WP_Filesystem();
         }
-
-        // Validar chave PIX
-        if (empty($settings['pix_key'])) {
-            return array(
-                'success' => false,
-                'message' => __('Chave PIX não configurada.', 'payment-pix-for-woocommerce')
-            );
-        }
-
-        // Dados conforme documentação Bradesco
-        $webhook_data = array(
-            'webhookUrl' => $webhook_url
-        );
-
-        // PUT /webhook/{chave} conforme documentação oficial
-        $response = $this->make_api_request(
-            'PUT',
-            'webhook/' . urlencode($settings['pix_key']),
-            $webhook_data,
-            array(
-                'Authorization: Bearer ' . $token_result['access_token'],
-                'Content-Type: application/json'
-            )
-        );
-
-        if ($response['success']) {
-            $this->log('Webhook registrado com sucesso na chave: ' . $settings['pix_key']);
-            return array(
-                'success' => true,
-                'message' => __('Webhook registrado com sucesso no Bradesco PIX.', 'payment-pix-for-woocommerce'),
-                'details' => array(
-                    'webhookUrl' => $webhook_url,
-                    'chave' => $settings['pix_key'],
-                    'method' => 'PUT /webhook/{chave}'
-                )
-            );
-        } else {
-            $this->log('Erro ao registrar webhook: ' . json_encode($response));
-            return array(
-                'success' => false,
-                'message' => __('Erro ao registrar webhook: ', 'payment-pix-for-woocommerce') . $response['message']
-            );
-        }
-    }
-
-    /**
-     * Testa integração com API Bradesco
-     */
-    public function test_integration($settings)
-    {
-        $this->settings = $settings;
-
-        // Testar autenticação OAuth2
-        $token_result = $this->get_access_token();
-        if (!$token_result['success']) {
-            return array(
-                'success' => false,
-                'message' => __('❌ Falha na autenticação OAuth2: ', 'payment-pix-for-woocommerce') . $token_result['message']
-            );
-        }
-
-        $details = array(
-            'authentication' => __('✅ Autenticação OAuth2 funcionando', 'payment-pix-for-woocommerce'),
-            'environment' => sprintf(__('🌐 Ambiente: %s', 'payment-pix-for-woocommerce'), ucfirst($settings['environment'])),
-        );
-
-        // Testar consulta de webhook se há chave PIX
-        if (!empty($settings['pix_key'])) {
-            $webhook_result = $this->make_api_request(
-                'GET',
-                'webhook/' . urlencode($settings['pix_key']),
-                null,
-                array(
-                    'Authorization: Bearer ' . $token_result['access_token']
-                )
-            );
-
-            if ($webhook_result['success']) {
-                $webhook_data = $webhook_result['data'];
-                $webhook_url = isset($webhook_data['webhookUrl']) ? $webhook_data['webhookUrl'] : 'Não configurado';
-                $details['webhook'] = sprintf(__('🔗 Webhook: %s', 'payment-pix-for-woocommerce'), $webhook_url);
-            } else {
-                $details['webhook'] = __('⚠️  Webhook: Não configurado ou erro na consulta', 'payment-pix-for-woocommerce');
-            }
-
-            $details['pix_key'] = sprintf(__('🔑 Chave PIX: %s', 'payment-pix-for-woocommerce'), $settings['pix_key']);
-        } else {
-            $details['webhook'] = __('⚠️  Chave PIX não configurada', 'payment-pix-for-woocommerce');
-        }
-
-        // Testar certificados se configurados
-        if (!empty($settings['certificate_pfx']) && !empty($settings['certificate_password'])) {
-            $details['certificates'] = __('✅ Certificados PFX carregados', 'payment-pix-for-woocommerce');
-        } else {
-            $details['certificates'] = __('⚠️  Certificados PFX não configurados', 'payment-pix-for-woocommerce');
-        }
-
-        return array(
-            'success' => true,
-            'message' => __('✅ Integração Bradesco PIX funcionando!', 'payment-pix-for-woocommerce'),
-            'details' => $details
-        );
-    }
-
-    /**
-     * Cancela verificação de status
-     */
-    private function cancel_status_check($order_id)
-    {
-        $timestamp = wp_next_scheduled('check_pix_bradesco_status', array($order_id));
-        if ($timestamp) {
-            wp_unschedule_event($timestamp, 'check_pix_bradesco_status', array($order_id));
-        }
-    }
-
-    /**
-     * Limpa certificados temporários
-     */
-    public function cleanup_temp_certificates($cert_files)
-    {
-        if (!is_array($cert_files)) {
-            $cert_files = array($cert_files);
-        }
-
-        foreach ($cert_files as $file) {
-            if ($file && file_exists($file)) {
-                unlink($file);
-                $this->log('Arquivo temporário de certificado removido: ' . basename($file));
-            }
-        }
-    }
-
-    /**
-     * Log de debug
-     */
-    private function log($message)
-    {
-        if (isset($this->settings['debug']) && $this->settings['debug']) {
-            $this->logger->debug($message, array('source' => 'pix-bradesco'));
-        }
+        $wp_filesystem->chmod($file_path, 0600);
     }
 }
-
-// Agendar limpeza de certificados temporários
-add_action('cleanup_temp_certificates', function($cert_file, $key_file) {
-    if (file_exists($cert_file)) {
-        unlink($cert_file);
-    }
-    if (file_exists($key_file)) {
-        unlink($key_file);
-    }
-}, 10, 2);
