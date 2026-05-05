@@ -1,3 +1,6 @@
+# 1.10.0 - 05/05/2026
+* Novo gateway de pagamento Bradesco PIX.
+
 # 1.9.0 - 04/05/2026
 * Novo gateway de pagamento SICOOB PIX.
 
