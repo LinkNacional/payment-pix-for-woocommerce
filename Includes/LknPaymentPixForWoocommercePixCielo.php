@@ -164,8 +164,11 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
                 'block_sub_title' => __('Define automaticamente o status do pedido após pagamento.', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'select',
                 'options'     => array(
+                    // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Using WooCommerce native order status translations
                     'processing' => _x('Processing', 'Order status', 'woocommerce'),
+                    // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Using WooCommerce native order status translations
                     'on-hold'    => _x('On hold', 'Order status', 'woocommerce'),
+                    // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Using WooCommerce native order status translations
                     'completed'  => _x('Completed', 'Order status', 'woocommerce'),
                 ),
                 'default'     => 'processing',
