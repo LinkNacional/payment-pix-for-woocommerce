@@ -9,7 +9,7 @@ License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://paraquemdoar.org/doar/
 
-Easily accept Pix payments in your WooCommerce store via Pix Key, PagHiper, C6 Bank, SICOOB Bank, or Bradesco Bank. The complete Pix solution for Brazil.
+Accept Pix payments via Key, PagHiper, C6, SICOOB, or Bradesco banks. The complete Pix solution for WooCommerce stores in Brazil.
 
 
 == Description ==
