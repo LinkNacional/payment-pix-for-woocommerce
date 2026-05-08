@@ -135,29 +135,29 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
         $this->hidde_paid_pix = $this->get_option('hidde_paid_pix', 'no');
         $this->pix_display_position = $this->get_option('pix_display_position', 'before');
         $this->debug = 'yes' === $this->get_option('debug', 'no');
-        
-        // Debug: verificar certificados carregados
+
+        // Inicializar logger antes de qualquer uso
         if ($this->debug) {
+            $this->logger = wc_get_logger();
+        }
+
+        // Debug: verificar certificados carregados
+        if ($this->debug && isset($this->logger)) {
             if (!empty($this->certificate_cert_content)) {
                 $this->logger->info('[Bradesco PIX] Certificate loaded in constructor: ' . substr($this->certificate_cert_content, 0, 50) . '...', array('source' => $this->id));
             } else {
                 $this->logger->warning('[Bradesco PIX] No certificate content loaded in constructor', array('source' => $this->id));
             }
-            
+
             if (!empty($this->certificate_key_content)) {
                 $this->logger->info('[Bradesco PIX] Private key loaded in constructor: ' . substr($this->certificate_key_content, 0, 50) . '...', array('source' => $this->id));
             } else {
                 $this->logger->warning('[Bradesco PIX] No private key content loaded in constructor', array('source' => $this->id));
             }
         }
-        
+
         // Definir URL do webhook dinamicamente
         $this->webhook_url = get_rest_url(null, 'pixforwoo/bradesco_pix_webhook');
-
-        // Inicializar logger
-        if ($this->debug) {
-            $this->logger = wc_get_logger();
-        }
 
         // Hooks
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));

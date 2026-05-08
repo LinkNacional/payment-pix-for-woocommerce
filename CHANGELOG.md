@@ -1,3 +1,7 @@
+# 1.10.2 - 08/05/2026
+* Ajuste no id do campo do Bradesco.
+* Ajuste no layout da Cielo.
+
 # 1.10.1 - 08/05/2026
 * Ajuste no script na página do checkout clássico.
 

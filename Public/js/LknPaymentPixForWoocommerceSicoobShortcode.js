@@ -33,7 +33,10 @@
      */
     function setupAdvancedMasks() {
         // Máscara inteligente para CPF/CNPJ
-        $(document).on('input keyup paste', '.lkn-cpf-cnpj-mask', function(e) {
+        $(document).on('input', '.lkn-cpf-cnpj-mask', function(e) {
+            applySmartCpfCnpjMask($(this), e);
+        });
+        $(document).on('blur', '.lkn-cpf-cnpj-mask', function(e) {
             applySmartCpfCnpjMask($(this), e);
         });
 
@@ -290,30 +293,59 @@
      * Configurar submissão do formulário
      */
     function setupFormSubmission() {
-        $(document).on('submit', 'form', function(e) {
-            const pixSicoobFields = $(this).find('.lkn-cpf-cnpj-mask');
+        // Validação no clique do botão "Finalizar pedido"
+        $(document).on('click', '#place_order', function(e) {
+            const $form = $(this).closest('form');
+            const pixSicoobFields = $form.find('.lkn-cpf-cnpj-mask');
             let hasErrors = false;
-            
+
             pixSicoobFields.each(function() {
                 const field = $(this);
                 const value = field.val().replace(/[^\d]/g, '');
-                
+
                 if (value.length > 0) {
-                    const isValid = (value.length === 11 && isValidCpf(value)) || 
-                                   (value.length === 14 && isValidCnpj(value));
-                    
+                    const isValid = (value.length === 11 && isValidCpf(value)) ||
+                                    (value.length === 14 && isValidCnpj(value));
+
                     if (!isValid) {
                         showFieldError(field);
                         hasErrors = true;
                     }
                 }
             });
-            
+
             if (hasErrors) {
                 e.preventDefault();
                 scrollToFirstError();
                 return false;
             }
+        });
+
+        // Validação no evento WooCommerce antes do AJAX
+        $('form.checkout').on('checkout_place_order', function() {
+            const pixSicoobFields = $(this).find('.lkn-cpf-cnpj-mask');
+            let hasErrors = false;
+
+            pixSicoobFields.each(function() {
+                const field = $(this);
+                const value = field.val().replace(/[^\d]/g, '');
+
+                if (value.length > 0) {
+                    const isValid = (value.length === 11 && isValidCpf(value)) ||
+                                    (value.length === 14 && isValidCnpj(value));
+
+                    if (!isValid) {
+                        showFieldError(field);
+                        hasErrors = true;
+                    }
+                }
+            });
+
+            if (hasErrors) {
+                scrollToFirstError();
+                return false; // Impede o envio AJAX
+            }
+            return true;
         });
     }
 
