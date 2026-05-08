@@ -33,7 +33,10 @@
      */
     function setupAdvancedMasks() {
         // Máscara inteligente para CPF/CNPJ
-        $(document).on('input keyup paste', '.lkn-cpf-cnpj-mask', function(e) {
+        $(document).on('input', '.lkn-cpf-cnpj-mask', function(e) {
+            applySmartCpfCnpjMask($(this), e);
+        });
+        $(document).on('blur', '.lkn-cpf-cnpj-mask', function(e) {
             applySmartCpfCnpjMask($(this), e);
         });
 

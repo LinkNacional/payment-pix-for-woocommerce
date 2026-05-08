@@ -609,6 +609,8 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
                 $cpf_cnpj_type = (strlen($clean_value) == 11) ? 'cpf' : 'cnpj';
             }
 
+            error_log("CPF/CNPJ value: " . $cpf_cnpj_value);
+
             $extra_data = array(
                 'cpf_cnpj_type' => $cpf_cnpj_type,
                 'cpf_cnpj_value' => $cpf_cnpj_value,

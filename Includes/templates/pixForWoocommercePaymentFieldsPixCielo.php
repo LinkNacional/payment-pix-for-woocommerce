@@ -45,7 +45,7 @@
                 type="text"
                 pattern="[0-9]*"
                 placeholder="<?php esc_attr_e('Enter your CPF or CNPJ', 'payment-gateway-pix-for-woocommerce'); ?>"
-                maxlength="14"
+                maxlength="18"
                 autocomplete="off"
                 style="font-size: 1.5em; padding: 8px 45px; width: 100%;"
                 oninput="this.value = this.value.replace(/[^0-9]/g, '')"

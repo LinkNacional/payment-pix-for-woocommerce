@@ -33,7 +33,10 @@
      */
     function setupAdvancedMasks() {
         // Máscara inteligente para CPF/CNPJ
-        $(document).on('input keyup paste', '.lkn-cpf-cnpj-mask', function(e) {
+        $(document).on('input', '.lkn-cpf-cnpj-mask', function(e) {
+            applySmartCpfCnpjMask($(this), e);
+        });
+        $(document).on('blur', '.lkn-cpf-cnpj-mask', function(e) {
             applySmartCpfCnpjMask($(this), e);
         });
 
@@ -109,7 +112,6 @@
 
         // Validar em tempo real
         validateCpfCnpjField(field, cleanValue);
-        updateFieldFeedback(field, cleanValue);
     }
 
     /**
@@ -141,40 +143,6 @@
             field.data('field-type', fieldType);
         } else {
             field.removeClass('valid partial').addClass('invalid');
-        }
-    }
-
-    /**
-     * Atualizar feedback visual do campo
-     */
-    function updateFieldFeedback(field, cleanValue) {
-        let feedback = field.siblings('.field-feedback');
-        
-        if (feedback.length === 0) {
-            feedback = $('<div class="field-feedback"></div>');
-            field.after(feedback);
-        }
-
-        if (cleanValue.length === 0) {
-            feedback.hide();
-        } else if (cleanValue.length > 0 && cleanValue.length < 11) {
-            feedback.text('Continue digitando seu CPF...').attr('class', 'field-feedback info').show();
-        } else if (cleanValue.length === 11) {
-            const isValid = isValidCpf(cleanValue);
-            if (isValid) {
-                feedback.text('✓ CPF válido').attr('class', 'field-feedback success').show();
-            } else {
-                feedback.text('✗ CPF inválido').attr('class', 'field-feedback error').show();
-            }
-        } else if (cleanValue.length > 11 && cleanValue.length < 14) {
-            feedback.text('Continue digitando seu CNPJ...').attr('class', 'field-feedback info').show();
-        } else if (cleanValue.length === 14) {
-            const isValid = isValidCnpj(cleanValue);
-            if (isValid) {
-                feedback.text('✓ CNPJ válido').attr('class', 'field-feedback success').show();
-            } else {
-                feedback.text('✗ CNPJ inválido').attr('class', 'field-feedback error').show();
-            }
         }
     }
 
