@@ -3,13 +3,13 @@ Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.10.0
+Stable tag: 1.10.1
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://paraquemdoar.org/doar/
 
-Easily accept Pix payments in your WooCommerce store via Pix Key, PagHiper, C6 Bank, SICOOB Bank, or Bradesco Bank. The complete Pix solution for Brazil.
+Accept Pix payments via Key, PagHiper, C6, SICOOB, or Bradesco banks. The complete Pix solution for WooCommerce stores in Brazil.
 
 
 == Description ==
@@ -212,6 +212,9 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.10.1 - 2026/05/08
+* Adjustment to the script on the classic checkout page.
+
 # 1.10.0 - 2026/05/04
 * New Bradesco PIX payment gateway.
 

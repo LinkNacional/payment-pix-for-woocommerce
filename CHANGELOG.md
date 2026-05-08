@@ -1,3 +1,6 @@
+# 1.10.1 - 08/05/2026
+* Ajuste no script na página do checkout clássico.
+
 # 1.10.0 - 05/05/2026
 * Novo gateway de pagamento Bradesco PIX.
 
