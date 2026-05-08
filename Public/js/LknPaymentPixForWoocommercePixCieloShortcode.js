@@ -52,7 +52,6 @@
     function applySmartCpfCnpjMask(field, event) {
         let value = field.val();
         let cleanValue = value.replace(/\D/g, '');
-        console.log(cleanValue)
         let maskedValue = '';
 
         // Permite até 14 dígitos (CNPJ)
@@ -241,30 +240,59 @@
      * Configurar submissão do formulário
      */
     function setupFormSubmission() {
-        $(document).on('submit', 'form', function(e) {
-            const pixCieloFields = $(this).find('#lknPaymentPixForWoocommerceCieloInput');
+        // Validação no clique do botão "Finalizar pedido"
+        $(document).on('click', '#place_order', function(e) {
+            const $form = $(this).closest('form');
+            const pixCieloFields = $form.find('#lknPaymentPixForWoocommerceCieloInput');
             let hasErrors = false;
-            
+
             pixCieloFields.each(function() {
                 const field = $(this);
                 const value = field.val().replace(/[^\d]/g, '');
-                
+
                 if (value.length > 0) {
-                    const isValid = (value.length === 11 && isValidCpf(value)) || 
-                                   (value.length === 14 && isValidCnpj(value));
-                    
+                    const isValid = (value.length === 11 && isValidCpf(value)) ||
+                                    (value.length === 14 && isValidCnpj(value));
+
                     if (!isValid) {
                         showFieldError(field);
                         hasErrors = true;
                     }
                 }
             });
-            
+
             if (hasErrors) {
                 e.preventDefault();
                 scrollToFirstError();
                 return false;
             }
+        });
+
+        // Validação no evento WooCommerce antes do AJAX
+        $('form.checkout').on('checkout_place_order', function() {
+            const pixCieloFields = $(this).find('#lknPaymentPixForWoocommerceCieloInput');
+            let hasErrors = false;
+
+            pixCieloFields.each(function() {
+                const field = $(this);
+                const value = field.val().replace(/[^\d]/g, '');
+
+                if (value.length > 0) {
+                    const isValid = (value.length === 11 && isValidCpf(value)) ||
+                                    (value.length === 14 && isValidCnpj(value));
+
+                    if (!isValid) {
+                        showFieldError(field);
+                        hasErrors = true;
+                    }
+                }
+            });
+
+            if (hasErrors) {
+                scrollToFirstError();
+                return false; // Impede o envio AJAX
+            }
+            return true;
         });
     }
 
