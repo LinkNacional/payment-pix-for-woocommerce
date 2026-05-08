@@ -230,24 +230,63 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
 
     public function payment_fields()
     {
-        $template_path = plugin_dir_path(__FILE__) . 'templates/pixForWoocommercePaymentFieldsPixCielo.php';
+        $settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+        $generate_pix_button = isset($settings['generate_pix_button']) ? $settings['generate_pix_button'] : 'no';
 
-        if (file_exists($template_path)) {
-            wc_get_template(
-                '/pixForWoocommercePaymentFieldsPixCielo.php',
-                array(),
-                'woocommerce/pix/',
-                plugin_dir_path(__FILE__) . 'templates/'
-            );
-        } else {
-            // Fallback: mostra descrição simples se template não existir
-            if ($this->description) {
-                echo '<p>' . wp_kses_post($this->description) . '</p>';
-            }
-            echo '<div id="lkn-cielo-pix-payment-fields">
-                    <p>' . esc_html__('PIX payment will be generated after order confirmation.', 'payment-gateway-pix-for-woocommerce') . '</p>
-                </div>';
+        // Check for Brazilian checkout field plugins
+        $wcbcf_settings = get_option('wcbcf_settings');
+        $woo_better_calc_person_type = get_option('woo_better_calc_person_type_select', 'none');
+        
+        $brazilian_fields_active = is_plugin_active('woocommerce-extra-checkout-fields-for-brazil/woocommerce-extra-checkout-fields-for-brazil.php');
+        $woo_better_active = is_plugin_active('woo-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php') || is_plugin_active('wc-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php');
+        
+        // Determine if we should use external CPF/CNPJ fields
+        $use_external_cpf_field = false;
+        $external_cpf_source = 'none';
+        
+        // Check Brazilian Fields plugin
+        if ($brazilian_fields_active && is_array($wcbcf_settings) && "1" === $wcbcf_settings['person_type']) {
+            $use_external_cpf_field = true;
+            $external_cpf_source = 'brazilian_fields';
         }
+        // Check Woo Better Calculator plugin 
+        elseif ($woo_better_active && 'none' !== $woo_better_calc_person_type) {
+            $use_external_cpf_field = true;
+            $external_cpf_source = 'woo_better';
+        }
+
+        wc_get_template(
+            '/pixForWoocommercePaymentFieldsPixCielo.php',
+            array(
+                'generate_pix_button' => $generate_pix_button,
+                'use_external_cpf_field' => $use_external_cpf_field,
+                'external_cpf_source' => $external_cpf_source,
+            ),
+            'woocommerce/pix/',
+            plugin_dir_path(__FILE__) . 'templates/'
+        );
+
+        // Enqueue external fields handler if needed
+        if ($use_external_cpf_field) {
+            wp_enqueue_script(
+                'lkn-pix-for-woocommerce-cielo-external-fields',
+                PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceCieloExternalFields.js',
+                array('jquery'),
+                PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+                true
+            );
+            
+            // Pass configuration to JavaScript
+            wp_localize_script(
+                'lkn-pix-for-woocommerce-cielo-external-fields',
+                'pixCieloExternalFieldsConfig',
+                array(
+                    'use_external_cpf_field' => $use_external_cpf_field,
+                    'external_cpf_source' => $external_cpf_source,
+                )
+            );
+        }
+
         wp_enqueue_style('lknPaymentPixForWoocommercePixCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
 
         wp_enqueue_script('lknPaymentPixForWoocommercePixJs', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixCieloShortcode.js', array(), '1.0.0', false);
@@ -293,7 +332,7 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
                 // 3ª prioridade: Campo billing_cnpj (fallback)
                 $billing_document = sanitize_text_field(wp_unslash($_POST['billing_cnpj']));
             }
-            
+
             $billing_document_clean = preg_replace('/[^0-9]/', '', $billing_document);
 
             $billingCpfCpnj = array(

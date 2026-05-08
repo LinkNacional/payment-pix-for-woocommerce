@@ -38,7 +38,7 @@
     // Function to update hidden field with external CPF value
     function updateExternalCpfField() {
         const externalCpfValue = getExternalCpfValue();
-        const hiddenField = document.getElementById('external_pix_cpf_cnpj');
+        const hiddenField = document.getElementById('external_pix_bradesco_cpf_cnpj');
         
         if (hiddenField) {
             hiddenField.value = externalCpfValue;
