@@ -1,3 +1,6 @@
+# 1.10.3 - 14/05/2026
+* Novo ícone e banner para o plugin.
+
 # 1.10.2 - 08/05/2026
 * Ajuste no id do campo do Bradesco.
 * Ajuste no layout da Cielo.
