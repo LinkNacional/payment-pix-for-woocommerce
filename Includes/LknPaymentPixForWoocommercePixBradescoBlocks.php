@@ -94,36 +94,13 @@ final class LknPaymentPixForWoocommercePixBradescoBlocks extends AbstractPayment
      */
     public function get_payment_method_data()
     {
-        // Get Brazilian Fields plugin settings
-        $wcbcf_settings = get_option('wcbcf_settings');
-        $woo_better_calc_person_type = get_option('woo_better_calc_person_type_select', 'none');
-        
-        $brazilian_fields_active = is_plugin_active('woocommerce-extra-checkout-fields-for-brazil/woocommerce-extra-checkout-fields-for-brazil.php');
-        $woo_better_active = is_plugin_active('woo-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php') || is_plugin_active('wc-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php');
-        
-        // Determine if we should use external CPF/CNPJ fields
-        $use_external_cpf_field = false;
-        $external_cpf_source = 'none';
-        
-        // Check Brazilian Fields plugin
-        if ($brazilian_fields_active && is_array($wcbcf_settings) && "1" === $wcbcf_settings['person_type']) {
-            $use_external_cpf_field = true;
-            $external_cpf_source = 'brazilian_fields';
-        }
-        // Check Woo Better Calculator plugin 
-        elseif ($woo_better_active && 'none' !== $woo_better_calc_person_type) {
-            $use_external_cpf_field = true;
-            $external_cpf_source = 'woo_better';
-        }
-
         return [
             'title' => $this->gateway->title,
             'description' => $this->gateway->get_option('description'),
             'generate_pix_button' => $this->gateway->get_option('generate_pix_button'),
             'pixButton' => __('Complete and Generate PIX', 'payment-gateway-pix-for-woocommerce'),
             'icon' => plugin_dir_url(__FILE__) . 'assets/icons/pix.svg',
-            'use_external_cpf_field' => $use_external_cpf_field,
-            'external_cpf_source' => $external_cpf_source,
+            'externalCpfNotice' => __('CPF/CNPJ will be obtained from the form above.', 'payment-gateway-pix-for-woocommerce'),
             'supports' => array_filter($this->gateway->supports, array($this->gateway, 'supports')),
         ];
     }

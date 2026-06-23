@@ -416,60 +416,22 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
         $settings = get_option('woocommerce_lkn_pix_for_woocommerce_sicoob_settings', []);
         $generate_pix_button = isset($settings['generate_pix_button']) ? $settings['generate_pix_button'] : 'no';
 
-        // Check for Brazilian checkout field plugins
-        $wcbcf_settings = get_option('wcbcf_settings');
-        $woo_better_calc_person_type = get_option('woo_better_calc_person_type_select', 'none');
-        
-        $brazilian_fields_active = is_plugin_active('woocommerce-extra-checkout-fields-for-brazil/woocommerce-extra-checkout-fields-for-brazil.php');
-        $woo_better_active = is_plugin_active('woo-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php') || is_plugin_active('wc-better-shipping-calculator-for-brazil/wc-better-shipping-calculator-for-brazil.php');
-        
-        // Determine if we should use external CPF/CNPJ fields
-        $use_external_cpf_field = false;
-        $external_cpf_source = 'none';
-        
-        // Check Brazilian Fields plugin
-        if ($brazilian_fields_active && is_array($wcbcf_settings) && "1" === $wcbcf_settings['person_type']) {
-            $use_external_cpf_field = true;
-            $external_cpf_source = 'brazilian_fields';
-        }
-        // Check Woo Better Calculator plugin 
-        elseif ($woo_better_active && 'none' !== $woo_better_calc_person_type) {
-            $use_external_cpf_field = true;
-            $external_cpf_source = 'woo_better';
-        }
-
         wc_get_template(
             '/pixForWoocommercePaymentFieldsPixSicoob.php',
             array(
                 'generate_pix_button' => $generate_pix_button,
-                'use_external_cpf_field' => $use_external_cpf_field,
-                'external_cpf_source' => $external_cpf_source,
                 'description' => $this->get_option('description'),
             ),
             'woocommerce/payment/',
             plugin_dir_path(__FILE__) . 'templates/'
         );
-        
-        // Enqueue external fields handler if needed
-        if ($use_external_cpf_field) {
-            wp_enqueue_script(
-                'lkn-payment-pix-for-woocommerce-sicoob-external-fields',
-                plugin_dir_url(__FILE__) . '../Public/js/LknPaymentPixForWoocommerceSicoobExternalFields.js',
-                array('jquery'),
-                PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
-                true
-            );
-            
-            // Pass configuration to JavaScript
-            wp_localize_script(
-                'lkn-payment-pix-for-woocommerce-sicoob-external-fields',
-                'pixSicoobExternalFieldsConfig',
-                array(
-                    'use_external_cpf_field' => $use_external_cpf_field,
-                    'external_cpf_source' => $external_cpf_source,
-                )
-            );
-        }
+        wp_enqueue_script(
+            'lkn-payment-pix-for-woocommerce-sicoob-external-fields',
+            plugin_dir_url(__FILE__) . '../Public/js/LknPaymentPixForWoocommerceSicoobExternalFields.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
+        );
     }
 
     public function process_payment($order_id)
@@ -905,11 +867,15 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
 
     public function validateCpfCnpj($cpfCnpj)
     {
-        // Remove caracteres especiais
-        $cpfCnpj = preg_replace('/[^0-9]/', '', $cpfCnpj);
+        // Remove caracteres especiais, preserva letras para CNPJ alfanumérico
+        $cpfCnpj = preg_replace('/[^A-Za-z0-9]/', '', strtoupper($cpfCnpj));
 
         // Verifica se é CPF
         if (strlen($cpfCnpj) === 11) {
+            // CPF é sempre numérico — se tiver letras, inválido
+            if (!ctype_digit($cpfCnpj)) {
+                return false;
+            }
             // Verifica se todos os dígitos são iguais
             if (preg_match('/(\d)\1{10}/', $cpfCnpj)) {
                 return false;
@@ -936,10 +902,16 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
                 return false;
             }
         }
-        // Verifica se é CNPJ
+        // Verifica se é CNPJ (numérico ou alfanumérico)
         elseif (strlen($cpfCnpj) === 14) {
-            // Verifica se todos os dígitos são iguais
-            if (preg_match('/(\d)\1{13}/', $cpfCnpj)) {
+            // CNPJ numérico: verifica repetição de todos os dígitos iguais
+            $is_alphanumeric = !ctype_digit($cpfCnpj);
+            if (!$is_alphanumeric && preg_match('/(\d)\1{13}/', $cpfCnpj)) {
+                return false;
+            }
+
+            // Dígitos verificadores do CNPJ alfanumérico sempre são numéricos
+            if (!ctype_digit($cpfCnpj[12]) || !ctype_digit($cpfCnpj[13])) {
                 return false;
             }
 
@@ -947,7 +919,8 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
             $sum = 0;
             $weights = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
             for ($i = 0; $i < 12; $i++) {
-                $sum += intval($cpfCnpj[$i]) * $weights[$i];
+                $val = ord($cpfCnpj[$i]) - 48;
+                $sum += $val * $weights[$i];
             }
             $digit1 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 
@@ -955,7 +928,8 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
             $sum = 0;
             $weights = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
             for ($i = 0; $i < 13; $i++) {
-                $sum += intval($cpfCnpj[$i]) * $weights[$i];
+                $val = ord($cpfCnpj[$i]) - 48;
+                $sum += $val * $weights[$i];
             }
             $digit2 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 
@@ -972,7 +946,8 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
 
     public function validateCpfCnpjType($cpfCnpj)
     {
-        $cpfCnpj = preg_replace('/[^0-9]/', '', $cpfCnpj);
+        // Preserva letras para CNPJ alfanumérico
+        $cpfCnpj = preg_replace('/[^A-Za-z0-9]/', '', strtoupper($cpfCnpj));
 
         if (strlen($cpfCnpj) === 11) {
             $isValid = $this->validateCpfCnpj($cpfCnpj);

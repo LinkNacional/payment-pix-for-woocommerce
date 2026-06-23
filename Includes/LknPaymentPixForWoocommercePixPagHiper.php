@@ -327,11 +327,15 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
 
     public function validateCpfCnpj($cpfCnpj)
     {
-        // Remove caracteres especiais
-        $cpfCnpj = preg_replace('/[^0-9]/', '', $cpfCnpj);
+        // Remove caracteres especiais, preserva letras para CNPJ alfanumérico
+        $cpfCnpj = preg_replace('/[^A-Za-z0-9]/', '', strtoupper($cpfCnpj));
 
         // Verifica se é CPF
         if (strlen($cpfCnpj) === 11) {
+            // CPF é sempre numérico — se tiver letras, inválido
+            if (!ctype_digit($cpfCnpj)) {
+                return false;
+            }
             // Verifica se todos os dígitos são iguais
             if (preg_match('/(\d)\1{10}/', $cpfCnpj)) {
                 return false;
@@ -358,10 +362,16 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 return false;
             }
         }
-        // Verifica se é CNPJ
+        // Verifica se é CNPJ (numérico ou alfanumérico)
         elseif (strlen($cpfCnpj) === 14) {
-            // Verifica se todos os dígitos são iguais
-            if (preg_match('/(\d)\1{13}/', $cpfCnpj)) {
+            // CNPJ numérico: verifica repetição de todos os dígitos iguais
+            $is_alphanumeric = !ctype_digit($cpfCnpj);
+            if (!$is_alphanumeric && preg_match('/(\d)\1{13}/', $cpfCnpj)) {
+                return false;
+            }
+
+            // Dígitos verificadores do CNPJ alfanumérico sempre são numéricos
+            if (!ctype_digit($cpfCnpj[12]) || !ctype_digit($cpfCnpj[13])) {
                 return false;
             }
 
@@ -369,7 +379,8 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
             $sum = 0;
             $weights = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
             for ($i = 0; $i < 12; $i++) {
-                $sum += intval($cpfCnpj[$i]) * $weights[$i];
+                $val = ord($cpfCnpj[$i]) - 48;
+                $sum += $val * $weights[$i];
             }
             $digit1 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 
@@ -377,7 +388,8 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
             $sum = 0;
             $weights = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
             for ($i = 0; $i < 13; $i++) {
-                $sum += intval($cpfCnpj[$i]) * $weights[$i];
+                $val = ord($cpfCnpj[$i]) - 48;
+                $sum += $val * $weights[$i];
             }
             $digit2 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 

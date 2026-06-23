@@ -8,7 +8,6 @@ if (! defined('ABSPATH')) {
         <p class="lknPaymentPixForWoocommerceC6Title"><?php echo esc_html($description); ?></p>
     <?php endif; ?>
     <div class="form-row form-row lknPaymentPixForWoocommerceC6InputContainer">
-        <?php if (!isset($use_external_cpf_field) || !$use_external_cpf_field) : ?>
         <label
             for="lknPaymentPixForWoocommerceC6Input"
             class="lknPaymentPixForWoocommerceC6InputLabel labels-with-icons"
@@ -52,24 +51,18 @@ if (! defined('ABSPATH')) {
         <input
             id="lknPaymentPixForWoocommerceC6Input"
             name="pix_for_woocommerce_cpf_cnpj"
-            class="input-text"
+            class="input-text lkn-pix-cpf-cnpj-field"
             type="text"
             pattern="[0-9]*"
             placeholder="<?php echo esc_attr('CPF / CNPJ'); ?>"
             maxlength="20"
             autocomplete="off"
             style="font-size: 1.5em; padding: 8px 45px;"
-            oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+            oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')"
             required
         />
-        <?php else : ?>
-        <!-- External CPF/CNPJ field notice -->
-        <p class="external-cpf-notice" style="padding: 10px 0; font-size: 0.9em; color: #666; font-style: italic; text-align: center;">
-            <?php esc_html_e('CPF/CNPJ will be obtained from the form above.', 'payment-gateway-pix-for-woocommerce'); ?>
-        </p>
-        <!-- Hidden input to store external CPF/CNPJ value -->
-        <input type="hidden" id="external_pix_cpf_cnpj" name="pix_for_woocommerce_cpf_cnpj" value="" />
-        <?php endif; ?>
+        <!-- Hidden input for external CPF/CNPJ auto-fill -->
+        <input type="hidden" id="external_pix_cpf_cnpj" class="lkn-pix-external-cpf-cnpj" name="pix_for_woocommerce_cpf_cnpj" value="" />
         <?php if (isset($generate_pix_button) && $generate_pix_button === 'yes') : ?>
             <button
                 type="button"
