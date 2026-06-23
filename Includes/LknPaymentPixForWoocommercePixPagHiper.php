@@ -171,7 +171,9 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
 
         wc_get_template(
             '/pixForWoocommercePaymentFieldsPixPagHiper.php',
-            array(),
+            array(
+                'description' => $this->get_option('description'),
+            ),
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
         );

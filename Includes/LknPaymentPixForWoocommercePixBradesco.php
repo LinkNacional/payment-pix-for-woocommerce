@@ -716,6 +716,7 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
                 'generate_pix_button' => $generate_pix_button,
                 'use_external_cpf_field' => $use_external_cpf_field,
                 'external_cpf_source' => $external_cpf_source,
+                'description' => $this->get_option('description'),
             ),
             'woocommerce/payment/',
             plugin_dir_path(__FILE__) . 'templates/'

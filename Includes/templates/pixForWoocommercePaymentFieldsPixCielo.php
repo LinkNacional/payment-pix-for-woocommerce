@@ -1,9 +1,9 @@
 <?php if ( ! defined( 'ABSPATH' ) ) exit; ?>
 
 <div class="payment_method_lkn_pix_for_woocommerce_cielo_container">
-    <p class="lknPaymentPixForWoocommerceCieloTitle" style="margin-bottom: 15px;">
-        <?php esc_html_e('Pay for your purchase with pix using Cielo', 'payment-gateway-pix-for-woocommerce'); ?>
-    </p>
+    <?php if (!empty($description)) : ?>
+        <p class="lknPaymentPixForWoocommerceCieloTitle" style="margin-bottom: 15px;"><?php echo esc_html($description); ?></p>
+    <?php endif; ?>
 
     <div class="form-row form-row lknPaymentPixForWoocommerceCieloInputContainer">
         <?php if (!isset($use_external_cpf_field) || !$use_external_cpf_field) : ?>

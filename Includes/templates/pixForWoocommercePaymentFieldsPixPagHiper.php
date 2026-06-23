@@ -4,9 +4,9 @@ if (! defined('ABSPATH')) {
 }
 ?>
 <div>
-	<p class="lknPaymentPixForWoocommercePagHiperTitle">
-		<?php esc_html_e('Pay for your purchase with pix using Pix PagHiper', 'payment-gateway-pix-for-woocommerce'); ?>
-	</p>
+	<?php if (!empty($description)) : ?>
+        <p class="lknPaymentPixForWoocommercePagHiperTitle"><?php echo esc_html($description); ?></p>
+    <?php endif; ?>
 	<div class="form-row form-row">
 		<label
 			for="lknPaymentPixForWoocommercePagHiperInput"

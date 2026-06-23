@@ -4,9 +4,9 @@ if (! defined('ABSPATH')) {
 }
 ?>
 <div class="payment_method_lkn_pix_for_woocommerce_bradesco_container">
-    <p class="lknPaymentPixForWoocommerceBradescoTitle">
-        <?php esc_html_e('Pay for your purchase with pix using BRADESCO', 'payment-gateway-pix-for-woocommerce'); ?>
-    </p>
+    <?php if (!empty($description)) : ?>
+        <p class="lknPaymentPixForWoocommerceBradescoTitle"><?php echo esc_html($description); ?></p>
+    <?php endif; ?>
     <div class="form-row form-row lknPaymentPixForWoocommerceBradescoInputContainer">
         <?php if (!isset($use_external_cpf_field) || !$use_external_cpf_field) : ?>
         <label

@@ -4,9 +4,9 @@ if (! defined('ABSPATH')) {
 }
 ?>
 <div class="payment_method_lkn_pix_for_woocommerce_c6_container">
-    <p class="lknPaymentPixForWoocommerceC6Title">
-        <?php esc_html_e('Pay for your purchase with pix using Pix C6', 'payment-gateway-pix-for-woocommerce'); ?>
-    </p>
+    <?php if (!empty($description)) : ?>
+        <p class="lknPaymentPixForWoocommerceC6Title"><?php echo esc_html($description); ?></p>
+    <?php endif; ?>
     <div class="form-row form-row lknPaymentPixForWoocommerceC6InputContainer">
         <?php if (!isset($use_external_cpf_field) || !$use_external_cpf_field) : ?>
         <label
