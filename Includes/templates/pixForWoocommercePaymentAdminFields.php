@@ -252,6 +252,19 @@ foreach ($form_fields as $key => $field) {
                                                 <?php
                                             }
                                             break;
+                                        case 'hidden':
+                                            ?>
+                                            <input
+                                                type="hidden"
+                                                name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>"
+                                                id="<?php echo esc_attr($key); ?>"
+                                                value="<?php echo esc_attr($gateway->get_option($key)); ?>"
+                                            />
+                                            <?php if (!empty($field['id'])): ?>
+                                                <div id="<?php echo esc_attr($field['id']); ?>" class="admin-gateway-qrcode-container"></div>
+                                            <?php endif; ?>
+                                            <?php
+                                            break;
                                     }
                                     ?>
                                     <?php if (!empty($field['input_description'])): ?>
@@ -522,11 +535,13 @@ foreach ($form_fields as $key => $field) {
                                 <?php esc_html_e('Learn more', 'payment-gateway-pix-for-woocommerce'); ?>
                             </a>
                             <?php if (empty($invoice_plugin_installed) || !$invoice_plugin_installed): ?>
+                                <?php if (isset($install_nonce)): ?>
                                 <a href="<?php echo esc_url('/wp-admin/update.php?action=install-plugin&plugin=invoice-payment-for-woocommerce&_wpnonce=' . $install_nonce); ?>"
                                 target="_blank"
                                 class="block-promotional-card-btn block-promotional-card-btn-install">
                                     <?php esc_html_e('Install', 'payment-gateway-pix-for-woocommerce'); ?>
                                 </a>
+                                <?php endif; ?>
                             <?php endif; ?>
                         </div>
                     </div>

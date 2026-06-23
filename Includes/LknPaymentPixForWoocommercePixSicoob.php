@@ -985,6 +985,14 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
         }
     }
 
+    public function process_admin_options()
+    {
+        if (wp_doing_ajax()) {
+            return;
+        }
+        parent::process_admin_options();
+    }
+
     private function mask_sensitive_data($data)
     {
         // Mascara CPF/CNPJ

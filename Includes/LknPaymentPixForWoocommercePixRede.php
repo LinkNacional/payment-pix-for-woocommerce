@@ -180,9 +180,9 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                 'label' => __('Exibir botão de pagamento com Pix durante o checkout.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Exibe o botão "Finalizar e Gerar PIX" no checkout.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'developer' => array(
-                'title' => esc_attr__('Developer', 'payment-gateway-pix-for-woocommerce'),
-                'type' => 'title',
+            'title_debug' => array(
+                'title' => esc_attr__('Debug', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
             ),
             'debug' => array(
                 'title'       => __('Depuração', 'payment-gateway-pix-for-woocommerce'),

@@ -449,6 +449,10 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
      */
     public function process_admin_options()
     {
+        if (wp_doing_ajax()) {
+            return;
+        }
+
         $saved = parent::process_admin_options();
 
         // Processar upload de certificados mTLS (.pem e .key)
