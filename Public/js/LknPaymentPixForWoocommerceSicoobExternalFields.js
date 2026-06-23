@@ -19,7 +19,6 @@
 
         const visibleField = document.getElementById('lknPaymentPixForWoocommerceSicoobInput');
         const label = container ? container.querySelector('label') : null;
-        const helpText = document.getElementById('sicoob-cpf-cnpj-help');
         const hiddenField = document.getElementById('external_pix_sicoob_cpf_cnpj');
 
         if (visibleField) {
@@ -28,9 +27,6 @@
         }
         if (label) {
             label.style.setProperty('display', 'none', 'important');
-        }
-        if (helpText) {
-            helpText.style.setProperty('display', 'none', 'important');
         }
 
         if (!document.getElementById('pix-sicoob-external-notice')) {

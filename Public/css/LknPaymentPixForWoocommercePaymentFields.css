@@ -228,6 +228,7 @@
     display: flex !important;
     align-items: center !important;
     gap: 5px; 
+    width: 100%;
 }
 
 .labels-with-icons svg {

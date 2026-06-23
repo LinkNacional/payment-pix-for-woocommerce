@@ -18,9 +18,6 @@
                 </div>
             </label>
             <input id="lknPaymentPixForWoocommerceCieloInput" name="lkn_pix_for_woocommerce_cielo_cpf_cnpj" class="input-text lkn-pix-cpf-cnpj-field" type="text" pattern="[0-9]*" placeholder="<?php esc_attr_e('Enter your CPF or CNPJ', 'payment-gateway-pix-for-woocommerce'); ?>" maxlength="18" autocomplete="off" style="font-size: 1.5em; padding: 8px 45px; width: 100%;" oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')" required />
-            <small id="cielo-cpf-cnpj-help" class="form-text text-muted" style="display: block; margin-top: 5px;">
-                <?php esc_html_e('Required for PIX payment processing via CIELO', 'payment-gateway-pix-for-woocommerce'); ?>
-            </small>
             <input type="hidden" id="external_pix_cielo_cpf_cnpj" class="lkn-pix-external-cpf-cnpj" name="lkn_pix_for_woocommerce_cielo_cpf_cnpj" value="" />
             <?php if (isset($show_button) && $show_button === 'yes') : ?>
             <button

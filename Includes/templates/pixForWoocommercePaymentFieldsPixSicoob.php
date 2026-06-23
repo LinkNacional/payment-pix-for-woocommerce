@@ -19,10 +19,7 @@ if (! defined('ABSPATH')) {
                 </svg>
             </div>
         </label>
-        <input required type="text" class="input-text lkn-cpf-cnpj-mask lkn-pix-cpf-cnpj-field" name="lkn_pix_for_woocommerce_sicoob_cpf_cnpj" id="lknPaymentPixForWoocommerceSicoobInput" placeholder="<?php esc_attr_e('Enter your CPF or CNPJ', 'payment-gateway-pix-for-woocommerce'); ?>" maxlength="18" autocomplete="off" aria-describedby="sicoob-cpf-cnpj-help" />
-        <small id="sicoob-cpf-cnpj-help" class="form-text text-muted">
-            <?php esc_html_e('Required for PIX payment processing via SICOOB', 'payment-gateway-pix-for-woocommerce'); ?>
-        </small>
+        <input required type="text" class="input-text lkn-cpf-cnpj-mask lkn-pix-cpf-cnpj-field" name="lkn_pix_for_woocommerce_sicoob_cpf_cnpj" id="lknPaymentPixForWoocommerceSicoobInput" placeholder="<?php esc_attr_e('Enter your CPF or CNPJ', 'payment-gateway-pix-for-woocommerce'); ?>" maxlength="18" autocomplete="off" />
         <input type="hidden" id="external_pix_sicoob_cpf_cnpj" class="lkn-pix-external-cpf-cnpj" name="lkn_pix_for_woocommerce_sicoob_cpf_cnpj" value="" />
         <?php if (isset($generate_pix_button) && $generate_pix_button === 'yes') : ?>
             <button

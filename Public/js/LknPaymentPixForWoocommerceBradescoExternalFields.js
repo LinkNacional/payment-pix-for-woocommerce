@@ -19,7 +19,6 @@
 
         const visibleField = document.getElementById('lknPaymentPixForWoocommerceBradescoInput');
         const label = container ? container.querySelector('label') : null;
-        const helpText = document.getElementById('bradesco-cpf-cnpj-help');
         const hiddenField = document.getElementById('external_pix_bradesco_cpf_cnpj');
 
         if (visibleField) {
@@ -28,9 +27,6 @@
         }
         if (label) {
             label.style.setProperty('display', 'none', 'important');
-        }
-        if (helpText) {
-            helpText.style.setProperty('display', 'none', 'important');
         }
 
         if (!document.getElementById('pix-bradesco-external-notice')) {
