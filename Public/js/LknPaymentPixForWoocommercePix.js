@@ -135,17 +135,6 @@ function initializePixPayment() {
         return;
     }
     
-    // Admin page: inserir QR Code no local do input hidden
-    const adminPixInput = document.querySelector('#woocommerce_lkn_pix_for_woocommerce_pix_qr_code');
-    if (adminPixInput) {
-        const qr = qrcode(10, 'L');
-        qr.addData(pixCode);
-        qr.make();
-        const qrImage = qr.createImgTag(5);
-        adminPixInput.parentNode.innerHTML = qrImage;
-        return;
-    }
-    
     const pixCodeInput = document.querySelector('#pixforwoo-qrcode-copy-input')
     if(pixCodeInput){
         pixCodeInput.value = pixCode;
@@ -176,3 +165,54 @@ if (document.readyState === 'loading') {
 } else {
     initializePixPayment();
 }
+
+// Pix base: Test Integration — gera QR code via JS (sem AJAX, só validação local)
+jQuery(document).ready(function ($) {
+    // Só executa se NÃO for C6/Sicoob/Bradesco (que usam TestIntegration.js)
+    if (typeof pixC6AdminNonces === 'undefined' &&
+        typeof pixSicoobAdminNonces === 'undefined' &&
+        typeof pixBradescoAdminNonces === 'undefined') {
+
+        $('#test_integration').on('click', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+
+            var pixKeyType = $('#pix_key_type').val();
+            var pixKey = $('#pix_key').val();
+            var pixName = $('#pix_name').val();
+            var pixCity = $('#pix_city').val();
+
+            if (!pixKey) {
+                alert('Preencha a chave PIX antes de testar a integração.');
+                return;
+            }
+
+            if (typeof phpVariables === 'undefined') {
+                window.phpVariables = {};
+            }
+            phpVariables.pixKeyType = pixKeyType || '';
+            phpVariables.pixKey = pixKey;
+            phpVariables.pixName = pixName || '';
+            phpVariables.pixCity = pixCity || '';
+            phpVariables.pixAmount = '1';
+
+            var pixCode = lknPGPFGGiveWPPixBuilder(phpVariables.pixAmount);
+            if (!pixCode) {
+                alert('Erro ao gerar o código PIX. Verifique os campos.');
+                return;
+            }
+
+            // Cria ou seleciona a div de resultado
+            var $resultDiv = $('#pix-test-integration-result');
+            if (!$resultDiv.length) {
+                $resultDiv = $('<div id="pix-test-integration-result"></div>');
+                $('#test_integration').after($resultDiv);
+            }
+
+            var qr = qrcode(10, 'L');
+            qr.addData(pixCode);
+            qr.make();
+            $resultDiv.html('<span>PIX gerado com sucesso!</span><br/><br/>' + qr.createImgTag(5));
+        });
+    }
+});

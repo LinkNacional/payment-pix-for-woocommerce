@@ -3,11 +3,11 @@ if (! defined('ABSPATH')) {
     exit();
 }
 ?>
-<div>
-	<p class="lknPaymentPixForWoocommercePagHiperTitle">
-		<?php esc_html_e('Pay for your purchase with pix using Pix PagHiper', 'payment-gateway-pix-for-woocommerce'); ?>
-	</p>
-	<div class="form-row form-row">
+<div class="payment_method_lkn_pix_for_woocommerce_paghiper_container">
+	<?php if (!empty($description)) : ?>
+        <p class="lknPaymentPixForWoocommercePagHiperTitle"><?php echo esc_html($description); ?></p>
+    <?php endif; ?>
+	<div class="form-row form-row lknPaymentPixForWoocommercePagHiperInputContainer">
 		<label
 			for="lknPaymentPixForWoocommercePagHiperInput"
 			class="lknPaymentPixForWoocommercePagHiperInputLabel labels-with-icons"
@@ -50,15 +50,29 @@ if (! defined('ABSPATH')) {
 		<input
 			id="lknPaymentPixForWoocommercePagHiperInput"
 			name="pix_for_woocommerce_cpf"
-			class="input-text"
+			class="input-text lkn-pix-cpf-cnpj-field"
 			type="text"
-			pattern="[0-9]*"
-			placeholder="<?php echo esc_attr('CPF / CNPJ'); ?>"
+			pattern="[A-Za-z0-9]*"
+			placeholder="<?php esc_attr_e('Digite seu CPF ou CNPJ', 'payment-gateway-pix-for-woocommerce'); ?>"
 			maxlength="20"
 			autocomplete="off"
 			style="font-size: 1.5em; padding: 8px 45px;"
-			oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+			oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')"
 			required
 		/>
+		<input type="hidden" id="external_pix_paghiper_cpf" class="lkn-pix-external-cpf-cnpj" name="pix_for_woocommerce_cpf" value="" />
+		<?php if (isset($generate_pix_button) && $generate_pix_button === 'yes') : ?>
+			<button
+				type="button"
+				class="pix-shortcode-generate-button"
+				id="pix-shortcode-paghiper-generate-button"
+			>
+				<img
+					src="<?php echo esc_url(PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Includes/assets/icons/pix.svg'); ?>"
+					alt="Pix Icon"
+				/>
+				<?php echo esc_html__('Complete and Generate PIX', 'payment-gateway-pix-for-woocommerce'); ?>
+			</button>
+		<?php endif; ?>
 	</div>
 </div>

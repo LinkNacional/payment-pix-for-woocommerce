@@ -150,14 +150,20 @@
     function isValidCnpj(cnpj) {
         if (cnpj.length !== 14) return false;
         
-        // Eliminar números repetidos
-        if (/^(\d)\1+$/.test(cnpj)) return false;
+        // Eliminar números repetidos (só CNPJ numérico)
+        if (/^\d+$/.test(cnpj) && /^(\d)\1+$/.test(cnpj)) return false;
+        
+        // Dígitos verificadores sempre numéricos
+        if (!/^\d$/.test(cnpj[12]) || !/^\d$/.test(cnpj[13])) return false;
+        
+        // Valor alfanumérico: ord(char) - 48
+        const charVal = i => cnpj.charCodeAt(i) - 48;
         
         // Validar primeiro dígito
         const weights1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
         let sum = 0;
         for (let i = 0; i < 12; i++) {
-            sum += parseInt(cnpj[i]) * weights1[i];
+            sum += charVal(i) * weights1[i];
         }
         let firstDigit = sum % 11;
         firstDigit = firstDigit < 2 ? 0 : 11 - firstDigit;
@@ -168,7 +174,7 @@
         const weights2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
         sum = 0;
         for (let i = 0; i < 13; i++) {
-            sum += parseInt(cnpj[i]) * weights2[i];
+            sum += charVal(i) * weights2[i];
         }
         let secondDigit = sum % 11;
         secondDigit = secondDigit < 2 ? 0 : 11 - secondDigit;

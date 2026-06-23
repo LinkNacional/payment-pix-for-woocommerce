@@ -209,9 +209,11 @@ class LknPaymentPixForWoocommerce
         $this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_styles');
         $this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'enqueue_scripts');
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixClass->id, $this->LknPaymentPixForWoocommercePixClass, "process_admin_options");
+        $this->loader->add_action('wp_ajax_lkn_pix_for_woocommerce_pix_save_settings', $this->LknPaymentPixForWoocommercePixClass, 'lkn_pix_for_woocommerce_pix_save_settings');
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixClass, "showPix");
 
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixPagHiperClass->id, $this->LknPaymentPixForWoocommercePixPagHiperClass, "process_admin_options");
+        $this->loader->add_action('wp_ajax_lkn_pix_for_woocommerce_paghiper_save_settings', $this->LknPaymentPixForWoocommercePixPagHiperClass, 'lkn_pix_for_woocommerce_paghiper_save_settings');
         $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixPagHiperClass, "showPix");
         $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixC6Class->id, $this->LknPaymentPixForWoocommercePixC6Class, "process_admin_options");
         $this->loader->add_action('woocommerce_order_details_before_order_table', $this->LknPaymentPixForWoocommercePixC6Class, "showPixBefore");

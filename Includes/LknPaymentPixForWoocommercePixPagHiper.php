@@ -87,11 +87,18 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
     public function init_form_fields()
     {
         $this->form_fields = array(
+            'title_general' => array(
+                'title' => esc_attr__('General settings', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
+            ),
             'enabled'       => array(
                 'title'   => esc_attr__('Enable/Disable', 'payment-gateway-pix-for-woocommerce'),
                 'type'    => 'checkbox',
                 'label'   => __('Enables payment with Pix', 'payment-gateway-pix-for-woocommerce'),
-                'default' => 'no'
+                'default' => 'no',
+                'block_title' => esc_attr__('Enable Pix Payment', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Activate or deactivate Pix for your store.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Enable or disable Pix payment for your store.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'title'         => array(
                 'title'       => esc_attr__('Title', 'payment-gateway-pix-for-woocommerce'),
@@ -99,9 +106,31 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 'description' => __('This field controls the title which the user sees during checkout.', 'payment-gateway-pix-for-woocommerce'),
                 'default'     => __('Pay with the Pix PagHiper', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip'    => true,
+                'block_title' => esc_attr__('Checkout Title', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Displayed to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Set the title for Pix payment on checkout.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'title_general' => array(
-                'title' => esc_attr__('General settings', 'payment-gateway-pix-for-woocommerce'),
+            'description' => array(
+                'title'       => esc_attr__('Description', 'payment-gateway-pix-for-woocommerce'),
+                'type'        => 'textarea',
+                'description' => esc_attr__('Enter the description that will be shown to the user during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'default'     => esc_attr__('Pay for your purchase with pix using PagHiper.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip'    => true,
+                'block_title' => esc_attr__('Checkout Description', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Shown to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Description shown to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'generate_pix_button' => array(
+                'title'   => esc_attr__('Generate Pix button', 'payment-gateway-pix-for-woocommerce'),
+                'type'    => 'checkbox',
+                'label'   => __('Enable the "Complete and Generate PIX" button for faster checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => 'no',
+                'block_title' => __('Generate PIX Button', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Display Pix payment button for customers.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Shows "Complete and Generate PIX" button on checkout.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'title_credentials' => array(
+                'title' => esc_attr__('Credentials', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'title',
             ),
             'api_key' => array(
@@ -123,6 +152,10 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 'description' => esc_attr__('Enter your PagHiper API token.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
                 'default' => '',
+            ),
+            'title_developer' => array(
+                'title' => esc_attr__('Developer', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
             ),
             'pix_key_type' => array(
                 'title'       => esc_attr__('Pix validity in days', 'payment-gateway-pix-for-woocommerce'),
@@ -156,6 +189,10 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 'description' => esc_attr__('Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'payment-gateway-pix-for-woocommerce'),
                 'default' =>  'no',
             ),
+            'title_debug' => array(
+                'title' => esc_attr__('Debug', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
+            ),
             'debug' => array(
                 'title' => esc_attr__('Debug', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'checkbox',
@@ -168,12 +205,24 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
 
     public function payment_fields()
     {
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_paghiper_settings', []);
+        $generate_pix_button = isset($settings['generate_pix_button']) ? $settings['generate_pix_button'] : 'no';
 
         wc_get_template(
             '/pixForWoocommercePaymentFieldsPixPagHiper.php',
-            array(),
+            array(
+                'description' => $this->get_option('description'),
+                'generate_pix_button' => $generate_pix_button,
+            ),
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
+        );
+        wp_enqueue_script(
+            'lkn-pix-for-woocommerce-paghiper-external-fields',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePagHiperExternalFields.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
         );
         wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixPagHiper.css', array(), '1.0.0', 'all');
         wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
@@ -325,11 +374,15 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
 
     public function validateCpfCnpj($cpfCnpj)
     {
-        // Remove caracteres especiais
-        $cpfCnpj = preg_replace('/[^0-9]/', '', $cpfCnpj);
+        // Remove caracteres especiais, preserva letras para CNPJ alfanumérico
+        $cpfCnpj = preg_replace('/[^A-Za-z0-9]/', '', strtoupper($cpfCnpj));
 
         // Verifica se é CPF
         if (strlen($cpfCnpj) === 11) {
+            // CPF é sempre numérico — se tiver letras, inválido
+            if (!ctype_digit($cpfCnpj)) {
+                return false;
+            }
             // Verifica se todos os dígitos são iguais
             if (preg_match('/(\d)\1{10}/', $cpfCnpj)) {
                 return false;
@@ -356,10 +409,16 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 return false;
             }
         }
-        // Verifica se é CNPJ
+        // Verifica se é CNPJ (numérico ou alfanumérico)
         elseif (strlen($cpfCnpj) === 14) {
-            // Verifica se todos os dígitos são iguais
-            if (preg_match('/(\d)\1{13}/', $cpfCnpj)) {
+            // CNPJ numérico: verifica repetição de todos os dígitos iguais
+            $is_alphanumeric = !ctype_digit($cpfCnpj);
+            if (!$is_alphanumeric && preg_match('/(\d)\1{13}/', $cpfCnpj)) {
+                return false;
+            }
+
+            // Dígitos verificadores do CNPJ alfanumérico sempre são numéricos
+            if (!ctype_digit($cpfCnpj[12]) || !ctype_digit($cpfCnpj[13])) {
                 return false;
             }
 
@@ -367,7 +426,8 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
             $sum = 0;
             $weights = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
             for ($i = 0; $i < 12; $i++) {
-                $sum += intval($cpfCnpj[$i]) * $weights[$i];
+                $val = ord($cpfCnpj[$i]) - 48;
+                $sum += $val * $weights[$i];
             }
             $digit1 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 
@@ -375,7 +435,8 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
             $sum = 0;
             $weights = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
             for ($i = 0; $i < 13; $i++) {
-                $sum += intval($cpfCnpj[$i]) * $weights[$i];
+                $val = ord($cpfCnpj[$i]) - 48;
+                $sum += $val * $weights[$i];
             }
             $digit2 = ($sum % 11 < 2) ? 0 : 11 - ($sum % 11);
 
@@ -402,6 +463,63 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
         } else {
             $woocommerce->add_error($title . $message);
         }
+    }
+
+    public function admin_options()
+    {
+        wp_localize_script(
+            'payment-pix-for-woo-admin-gateway-save-fields',
+            'pixPagHiperAdminNonces',
+            array(
+                'save_settings' => wp_create_nonce('lkn_pix_for_woocommerce_paghiper_settings_nonce'),
+                'ajax_url' => admin_url('admin-ajax.php'),
+            )
+        );
+
+        wc_get_template(
+            'pixForWoocommercePaymentAdminFields.php',
+            array(
+                'form_fields'  => $this->form_fields,
+                'method_title' => $this->get_method_title(),
+                'gateway'      => $this,
+            ),
+            '',
+            plugin_dir_path(__FILE__) . 'templates/'
+        );
+    }
+
+    public function lkn_pix_for_woocommerce_paghiper_save_settings()
+    {
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error(['message' => __('Insufficient permissions.', 'payment-gateway-pix-for-woocommerce')], 403);
+        }
+
+        check_ajax_referer('lkn_pix_for_woocommerce_paghiper_settings_nonce');
+
+        // The $_POST['settings'] value is sanitized right after decoding below.
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $settings = isset($_POST['settings']) ? json_decode(wp_unslash($_POST['settings']), true) : [];
+
+        foreach ($settings as $key => $value) {
+            if (is_string($value)) {
+                $settings[$key] = sanitize_text_field($value);
+            }
+        }
+
+        if (!is_array($settings)) {
+            wp_send_json_error(['message' => __('Invalid settings data', 'payment-gateway-pix-for-woocommerce')]);
+        }
+
+        update_option('woocommerce_lkn_pix_for_woocommerce_paghiper_settings', $settings);
+        wp_send_json_success(['message' => __('Settings saved successfully!', 'payment-gateway-pix-for-woocommerce')]);
+    }
+
+    public function process_admin_options()
+    {
+        if (wp_doing_ajax()) {
+            return;
+        }
+        parent::process_admin_options();
     }
 
     public function checkoutScripts(): void

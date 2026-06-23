@@ -142,43 +142,46 @@
             return false;
         }
 
-        // Elimina CNPJs inválidos conhecidos
-        if (/^(\d)\1+$/.test(cnpj)) {
+        // Elimina CNPJs inválidos conhecidos (só CNPJ numérico)
+        if (/^\d+$/.test(cnpj) && /^(\d)\1+$/.test(cnpj)) {
             return false;
         }
 
+        // Dígitos verificadores sempre numéricos
+        if (!/^\d$/.test(cnpj[12]) || !/^\d$/.test(cnpj[13])) return false;
+
+        // Valor alfanumérico: ord(char) - 48
+        const charVal = i => cnpj.charCodeAt(i) - 48;
+
         let length = cnpj.length - 2;
-        let numbers = cnpj.substring(0, length);
-        let digits = cnpj.substring(length);
         let sum = 0;
         let pos = length - 7;
 
         for (let i = length; i >= 1; i--) {
-            sum += numbers.charAt(length - i) * pos--;
+            sum += charVal(length - i) * pos--;
             if (pos < 2) {
                 pos = 9;
             }
         }
 
         let result = sum % 11 < 2 ? 0 : 11 - sum % 11;
-        if (result != digits.charAt(0)) {
+        if (result != cnpj[12]) {
             return false;
         }
 
         length = length + 1;
-        numbers = cnpj.substring(0, length);
         sum = 0;
         pos = length - 7;
 
         for (let i = length; i >= 1; i--) {
-            sum += numbers.charAt(length - i) * pos--;
+            sum += charVal(length - i) * pos--;
             if (pos < 2) {
                 pos = 9;
             }
         }
 
         result = sum % 11 < 2 ? 0 : 11 - sum % 11;
-        if (result != digits.charAt(1)) {
+        if (result != cnpj[13]) {
             return false;
         }
 

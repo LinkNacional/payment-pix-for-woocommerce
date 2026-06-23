@@ -1,69 +1,82 @@
 (function($) {
     'use strict';
-    
-    // Check if external CPF configuration exists
-    if (typeof pixSicoobExternalFieldsConfig === 'undefined' || !pixSicoobExternalFieldsConfig.use_external_cpf_field) {
-        return;
-    }
-    
-    // Configuration for external CPF sources
-    const externalCpfSource = pixSicoobExternalFieldsConfig.external_cpf_source;
-    
-    // Function to get CPF/CNPJ from external plugins
-    function getExternalCpfValue() {
-        let cpfValue = '';
-        
-        if (externalCpfSource === 'brazilian_fields') {
-            // Try both CPF and CNPJ fields from Brazilian Fields plugin
-            const cpfField = document.querySelector('#billing_cpf');
-            const cnpjField = document.querySelector('#billing_cnpj');
-            
-            if (cpfField && cpfField.value) {
-                cpfValue = cpfField.value.replace(/\D/g, '');
-            } else if (cnpjField && cnpjField.value) {
-                cpfValue = cnpjField.value.replace(/\D/g, '');
+
+    const externalSelectors = '#billing_cpf, #billing_cnpj, #billing_document';
+
+    function init() {
+        const externalField = document.querySelector(externalSelectors);
+        const container = document.querySelector('.lknPaymentPixForWoocommerceSicoobInputContainer');
+
+        if (!externalField) {
+            const hiddenInput = document.getElementById('external_pix_sicoob_cpf_cnpj');
+            if (hiddenInput) {
+                hiddenInput.remove();
             }
-        } else if (externalCpfSource === 'woo_better') {
-            // Get value from Woo Better Calculator plugin
-            const documentField = document.querySelector('#billing_document');
-            
-            if (documentField && documentField.value) {
-                cpfValue = documentField.value.replace(/\D/g, '');
-            }
+            const notice = document.getElementById('pix-sicoob-external-notice');
+            if (notice) notice.remove();
+            return;
         }
-        
-        return cpfValue;
-    }
-    
-    // Function to update hidden field with external CPF value
-    function updateExternalCpfField() {
-        const externalCpfValue = getExternalCpfValue();
+
+        const visibleField = document.getElementById('lknPaymentPixForWoocommerceSicoobInput');
+        const label = container ? container.querySelector('label') : null;
         const hiddenField = document.getElementById('external_pix_sicoob_cpf_cnpj');
 
-        if (hiddenField) {
-            hiddenField.value = externalCpfValue;
+        if (visibleField) {
+            visibleField.style.setProperty('display', 'none', 'important');
+            visibleField.removeAttribute('required');
         }
+        if (label) {
+            label.style.setProperty('display', 'none', 'important');
+        }
+
+        if (!document.getElementById('pix-sicoob-external-notice')) {
+            const notice = document.createElement('p');
+            notice.id = 'pix-sicoob-external-notice';
+            notice.className = 'external-cpf-notice';
+            notice.style.cssText = 'padding: 8px 0; font-size: 0.9em; color: #666; font-style: italic; text-align: center;';
+            notice.textContent = 'O CPF/CNPJ será obtido do formulário acima.';
+            if (container) {
+                container.insertBefore(notice, container.firstChild);
+            }
+        }
+
+        function getExternalValue() {
+            const cpfField = document.querySelector('#billing_cpf');
+            const cnpjField = document.querySelector('#billing_cnpj');
+            const docField = document.querySelector('#billing_document');
+
+            if (cpfField && cpfField.value) return cpfField.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            if (cnpjField && cnpjField.value) return cnpjField.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            if (docField && docField.value) return docField.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            return '';
+        }
+
+        function updateHiddenField() {
+            if (hiddenField) {
+                hiddenField.value = getExternalValue();
+            }
+        }
+
+        $(document).off('change keyup blur', externalSelectors, updateHiddenField);
+        $(document).on('change keyup blur', externalSelectors, updateHiddenField);
+        updateHiddenField();
     }
-    
-    // Monitor external fields for changes
-    $(document).ready(function() {
-        // Set up watchers for external fields based on source
-        if (externalCpfSource === 'brazilian_fields') {
-            // Watch both CPF and CNPJ fields
-            $(document).on('change keyup blur', '#billing_cpf, #billing_cnpj', updateExternalCpfField);
-        } else if (externalCpfSource === 'woo_better') {
-            // Watch document field
-            $(document).on('change keyup blur', '#billing_document', updateExternalCpfField);
-        }
-        
-        // Initial update
-        updateExternalCpfField();
-    });
-    
-    // Update before form submission
+
+    $(document).ready(init);
+    $(document.body).on('updated_checkout payment_method_selected', init);
+
     $('form.checkout').on('checkout_place_order_lkn_pix_for_woocommerce_sicoob', function() {
-        updateExternalCpfField();
+        const hiddenField = document.getElementById('external_pix_sicoob_cpf_cnpj');
+        if (hiddenField) {
+            const cpfField = document.querySelector('#billing_cpf');
+            const cnpjField = document.querySelector('#billing_cnpj');
+            const docField = document.querySelector('#billing_document');
+
+            if (cpfField && cpfField.value) hiddenField.value = cpfField.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            else if (cnpjField && cnpjField.value) hiddenField.value = cnpjField.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+            else if (docField && docField.value) hiddenField.value = docField.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+        }
         return true;
     });
-    
+
 })(jQuery);

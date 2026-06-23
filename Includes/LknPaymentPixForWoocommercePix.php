@@ -50,7 +50,7 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
             wp_enqueue_script('lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array('lkn-payment-pix-for-woocommerce-qrcode'), '1.0.0', 'all');
 
             wp_localize_script('lkn-woo-payment-pix-js', 'phpVariables', array(
-                'pixAmount' => $order->get_total(),
+                'pixAmount' => number_format($order->get_total(), 2, '.', ''),
                 'pixKeyType' => $this->get_option('pix_key_type'),
                 'pixKey' => $this->get_option('pix_key'),
                 'pixName' => $this->get_option('pix_name'),
@@ -78,11 +78,18 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
     public function init_form_fields()
     {
         $this->form_fields = array(
+            'title_general' => array(
+                'title' => esc_attr__('General settings', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
+            ),
             'enabled'       => array(
                 'title'   => esc_attr__('Enable/Disable', 'payment-gateway-pix-for-woocommerce'),
                 'type'    => 'checkbox',
                 'label'   => __('Enables payment with Pix', 'payment-gateway-pix-for-woocommerce'),
-                'default' => 'no'
+                'default' => 'no',
+                'block_title' => esc_attr__('Enable Pix Payment', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Activate or deactivate Pix for your store.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Enable or disable Pix payment for your store.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'title'         => array(
                 'title'       => esc_attr__('Title', 'payment-gateway-pix-for-woocommerce'),
@@ -90,10 +97,19 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
                 'description' => __('This field controls the title which the user sees during checkout.', 'payment-gateway-pix-for-woocommerce'),
                 'default'     => __('Pay with the Pix QR Code', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip'    => true,
+                'block_title' => esc_attr__('Checkout Title', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Displayed to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Set the title for Pix payment on checkout.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'title_general' => array(
-                'title' => esc_attr__('General settings', 'payment-gateway-pix-for-woocommerce'),
-                'type'  => 'title',
+            'description' => array(
+                'title'       => esc_attr__('Description', 'payment-gateway-pix-for-woocommerce'),
+                'type'        => 'textarea',
+                'description' => esc_attr__('Enter the description that will be shown to the user during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'default'     => esc_attr__('Pay for your purchase with pix using Pix QR Code', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip'    => true,
+                'block_title' => esc_attr__('Checkout Description', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Shown to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Description shown to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'pix_key_type' => array(
                 'title'       => esc_attr__('Key Type', 'payment-gateway-pix-for-woocommerce'),
@@ -141,41 +157,34 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
                 'description' => esc_attr__('Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'payment-gateway-pix-for-woocommerce'),
                 'default' =>  'no',
             ),
-            'title_additional_resources' => array(
-                'title' => esc_attr__('Additional Resources', 'payment-gateway-pix-for-woocommerce'),
+            'title_debug' => array(
+                'title' => esc_attr__('Debug', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'title',
             ),
             'debug' => array(
                 'title' => esc_attr__('Debug', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'checkbox',
                 'label' => esc_attr__('Enable debug logs.', 'payment-gateway-pix-for-woocommerce') . ' ' . wp_kses_post('<a href="' . esc_url(admin_url('admin.php?page=wc-status&tab=logs')) . '" target="_blank">'. __('See logs', 'payment-gateway-pix-for-woocommerce') .'</a>'),
+                'description' => esc_attr__('Enable this option to log Pix payment events for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
                 'default' =>  'no',
+                'block_title' => esc_attr__('Debug Mode', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Enable debug logs for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Enable debug logs for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'pix_qr_code' => array(
-                'title' => esc_attr__('QR Code', 'payment-gateway-pix-for-woocommerce'),
-                'type' => 'hidden',
-                'id' => 'lknPaymentPixForWoocommercePixQRCode',
-                'description' => esc_attr__('The QR code will only be valid if the key has been registered with a financial institution (Bank).', 'payment-gateway-pix-for-woocommerce'),
-                'desc_tip' => true,
-                'default' => '',
+            'title_test_integration' => array(
+                'title' => esc_attr__('Test Integration', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
+            ),
+            'test_integration' => array(
+                'title' => esc_attr__('Test Integration', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'button',
+                'label' => esc_attr__('Test Integration', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Click to test the integration after saving your settings.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title' => esc_attr__('Test Integration', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Test your Pix integration after saving.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Test your Pix integration after saving.', 'payment-gateway-pix-for-woocommerce'),
             )
         );
-
-        global $pagenow;
-
-        $sectionGet = isset($_GET['section']) ? sanitize_text_field(wp_unslash($_GET['section'])) : '';
-        if (is_admin() && $pagenow == 'admin.php' && $sectionGet && $sectionGet == 'lkn_pix_for_woocommerce') {
-            wp_enqueue_script('lkn-payment-pix-for-woocommerce-qrcode');
-            wp_enqueue_script('lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array(), '1.0.0', 'all');
-            wp_localize_script('lkn-woo-payment-pix-js', 'phpVariables', array(
-                'pixAmount' => 1,
-                'pixKeyType' => $this->get_option('pix_key_type'),
-                'pixKey' => $this->get_option('pix_key'),
-                'pixName' => $this->get_option('pix_name'),
-                'pixCity' => $this->get_option('pix_city'),
-                'downloadQRCodeText' => __('Download QR Code', 'payment-gateway-pix-for-woocommerce'),
-            ));
-        }
     }
 
     public function payment_fields()
@@ -183,7 +192,9 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
 
         wc_get_template(
             '/pixForWoocommercePaymentFields.php',
-            array(),
+            array(
+                'description' => $this->get_option('description'),
+            ),
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
         );
@@ -246,6 +257,76 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
         } else {
             $woocommerce->add_error($title . $message);
         }
+    }
+
+    public function admin_options()
+    {
+        // Enqueue QR code generation scripts
+        wp_register_script('lkn-payment-pix-for-woocommerce-qrcode', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . '/Public/js/LknPaymentPixForWoocommerceQRCode.js', array(), '1.0', false);
+        wp_enqueue_script('lkn-payment-pix-for-woocommerce-qrcode');
+        wp_enqueue_script('lkn-woo-payment-pix-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePix.js', array('lkn-payment-pix-for-woocommerce-qrcode'), '1.0.0', 'all');
+        wp_localize_script('lkn-woo-payment-pix-js', 'phpVariables', array(
+            'pixAmount' => '1',
+            'pixKeyType' => $this->get_option('pix_key_type'),
+            'pixKey' => $this->get_option('pix_key'),
+            'pixName' => $this->get_option('pix_name'),
+            'pixCity' => $this->get_option('pix_city'),
+            'downloadQRCodeText' => __('Download QR Code', 'payment-gateway-pix-for-woocommerce'),
+        ));
+
+        wp_localize_script(
+            'payment-pix-for-woo-admin-gateway-save-fields',
+            'pixPixAdminNonces',
+            array(
+                'save_settings' => wp_create_nonce('lkn_pix_for_woocommerce_pix_settings_nonce'),
+                'ajax_url' => admin_url('admin-ajax.php'),
+            )
+        );
+
+        wc_get_template(
+            'pixForWoocommercePaymentAdminFields.php',
+            array(
+                'form_fields'  => $this->form_fields,
+                'method_title' => $this->get_method_title(),
+                'gateway'      => $this,
+            ),
+            '',
+            plugin_dir_path(__FILE__) . 'templates/'
+        );
+    }
+
+    public function lkn_pix_for_woocommerce_pix_save_settings()
+    {
+        if (!current_user_can('manage_woocommerce')) {
+            wp_send_json_error(['message' => __('Insufficient permissions.', 'payment-gateway-pix-for-woocommerce')], 403);
+        }
+
+        check_ajax_referer('lkn_pix_for_woocommerce_pix_settings_nonce');
+
+        // The $_POST['settings'] value is sanitized right after decoding below.
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+        $settings = isset($_POST['settings']) ? json_decode(wp_unslash($_POST['settings']), true) : [];
+
+        foreach ($settings as $key => $value) {
+            if (is_string($value)) {
+                $settings[$key] = sanitize_text_field($value);
+            }
+        }
+
+        if (!is_array($settings)) {
+            wp_send_json_error(['message' => __('Invalid settings data', 'payment-gateway-pix-for-woocommerce')]);
+        }
+
+        update_option('woocommerce_lkn_pix_for_woocommerce_settings', $settings);
+        wp_send_json_success(['message' => __('Settings saved successfully!', 'payment-gateway-pix-for-woocommerce')]);
+    }
+
+    public function process_admin_options()
+    {
+        if (wp_doing_ajax()) {
+            return;
+        }
+        parent::process_admin_options();
     }
 
     public function checkoutScripts(): void
