@@ -51,7 +51,11 @@ final class LknPaymentPixForWoocommercePixPagHiperBlocks extends AbstractPayment
 
         return [
             'title' => $this->gateway->title,
-            'description' => __('Pay for your purchase with pix using Pix PagHiper', 'payment-gateway-pix-for-woocommerce'),
+            'description' => $this->gateway->get_option('description'),
+            'generate_pix_button' => $this->gateway->get_option('generate_pix_button'),
+            'pixButton' => __('Complete and Generate PIX', 'payment-gateway-pix-for-woocommerce'),
+            'icon' => plugin_dir_url(__FILE__) . 'assets/icons/pix.svg',
+            'externalCpfNotice' => __('CPF/CNPJ will be obtained from the form above.', 'payment-gateway-pix-for-woocommerce'),
         ];
     }
 

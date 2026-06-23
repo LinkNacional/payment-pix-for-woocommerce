@@ -52,7 +52,7 @@ final class LknPaymentPixForWoocommercePixBlocks extends AbstractPaymentMethodTy
 
         return [
             'title' => $this->gateway->title,
-            'description' => __('Pay for your purchase with pix using Pix QR Code', 'payment-gateway-pix-for-woocommerce'),
+            'description' => $this->gateway->get_option('description'),
         ];
     }
 

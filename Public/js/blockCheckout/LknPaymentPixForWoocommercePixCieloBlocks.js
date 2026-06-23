@@ -1,6 +1,6 @@
 const settingsPixForWoocommerceCielo = window.wc.wcSettings.getSetting('lkn_cielo_pix_for_woocommerce_data', {});
 const labelPixForWoocommerceCielo = window.wp.htmlEntities.decodeEntities(settingsPixForWoocommerceCielo.title) || 'PIX Cielo';
-const showPixButtonCielo = settingsPixForWoocommerceCielo.generate_pix_button === 'yes';
+const showPixButtonCielo = settingsPixForWoocommerceCielo.show_button === 'yes';
 
 const ContentPixForWoocommerceCielo = props => {
   const wcComponents = window.wc.blocksComponents;

@@ -270,6 +270,7 @@
 .lknPaymentPixForWoocommerceSicoobInputContainer {
     display: flex;
     flex-direction: column;
+    align-items: center;
 }
 
 .pix-sicoob-shortcode-generate-button {
@@ -418,6 +419,7 @@
 .lknPaymentPixForWoocommerceSicoobInputContainer {
     display: flex;
     flex-direction: column;
+    align-items: center;
 }
 
 .pix-shortcode-sicoob-generate-button {

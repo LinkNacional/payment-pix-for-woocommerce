@@ -52,9 +52,9 @@ final class LknPaymentPixForWoocommercePixCieloBlocks extends AbstractPaymentMet
             'title' => $this->get_setting('title'),
             'description' => $this->get_setting('description'),
             'label' => $this->get_setting('title'),
-            'generate_pix_button' => $this->get_setting('generate_pix_button'),
-            'pixButton' => $this->get_setting('pixButton'),
-            'icon' => plugin_dir_url(__FILE__) . '../Public/images/pix-icon.svg',
+            'show_button' => $this->get_setting('show_button'),
+            'pixButton' => __('Complete and Generate PIX', 'payment-gateway-pix-for-woocommerce'),
+            'icon' => plugin_dir_url(__FILE__) . 'assets/icons/pix.svg',
             'externalCpfNotice' => __('CPF/CNPJ will be obtained from the form above.', 'payment-gateway-pix-for-woocommerce'),
             'supports' => array_filter($this->gateway->supports, [$this->gateway, 'supports'])
         ];

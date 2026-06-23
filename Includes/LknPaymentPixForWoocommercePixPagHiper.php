@@ -100,6 +100,19 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                 'default'     => __('Pay with the Pix PagHiper', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip'    => true,
             ),
+            'description' => array(
+                'title'       => esc_attr__('Description', 'payment-gateway-pix-for-woocommerce'),
+                'type'        => 'textarea',
+                'description' => esc_attr__('Enter the description that will be shown to the user during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'default'     => esc_attr__('Pay for your purchase with pix using PagHiper.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip'    => true,
+            ),
+            'generate_pix_button' => array(
+                'title'   => esc_attr__('Generate Pix button', 'payment-gateway-pix-for-woocommerce'),
+                'type'    => 'checkbox',
+                'label'   => __('Enable the "Complete and Generate PIX" button for faster checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => 'no',
+            ),
             'title_general' => array(
                 'title' => esc_attr__('General settings', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'title',
@@ -168,14 +181,24 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
 
     public function payment_fields()
     {
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_paghiper_settings', []);
+        $generate_pix_button = isset($settings['generate_pix_button']) ? $settings['generate_pix_button'] : 'no';
 
         wc_get_template(
             '/pixForWoocommercePaymentFieldsPixPagHiper.php',
             array(
                 'description' => $this->get_option('description'),
+                'generate_pix_button' => $generate_pix_button,
             ),
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
+        );
+        wp_enqueue_script(
+            'lkn-pix-for-woocommerce-paghiper-external-fields',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePagHiperExternalFields.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
         );
         wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixPagHiper.css', array(), '1.0.0', 'all');
         wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');

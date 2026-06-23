@@ -22,38 +22,18 @@
                 <?php esc_html_e('Required for PIX payment processing via CIELO', 'payment-gateway-pix-for-woocommerce'); ?>
             </small>
             <input type="hidden" id="external_pix_cielo_cpf_cnpj" class="lkn-pix-external-cpf-cnpj" name="lkn_pix_for_woocommerce_cielo_cpf_cnpj" value="" />
+            <?php if (isset($show_button) && $show_button === 'yes') : ?>
+            <button
+                type="button"
+                class="pix-cielo-shortcode-generate-button"
+                id="pix-shortcode-cielo-generate-button"
+            >
+                <img
+                    src="<?php echo esc_url(PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Includes/assets/icons/pix.svg'); ?>"
+                    alt="Pix Icon"
+                />
+                <?php echo esc_html__('Complete and Generate PIX', 'payment-gateway-pix-for-woocommerce'); ?>
+            </button>
+            <?php endif; ?>
     </div>
 </div>
-
-<?php 
-// Lógica para exibir o botão de checkout rápido
-$cielo_settings = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings', array());
-$show_cielo_button = isset($cielo_settings['show_button']) && $cielo_settings['show_button'] === 'yes';
-?>
-
-<?php if ($show_cielo_button): ?>
-<div style="display: flex; justify-content: center; margin-top: 20px;">
-    <button 
-        type="button" 
-        id="lkn-cielo-pix-button"
-        class="wc-block-components-button wp-element-button wc-block-components-checkout-place-order-button contained lkn-rede-btn-pix"
-        onclick="(function() {
-            const button = document.querySelector('#place_order');
-            if (button) {
-                button.click();
-            }
-        })()"
-        style="padding: 8px 21px; border-radius: 4px; background-color: #cc092f; color: #fff; border: none; cursor: pointer;">
-        <div class="wc-block-components-button__text" style="display: flex; align-items: center; gap: 10px;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 48 48">
-                <path fill="#fff" d="M11.9,12h-0.68l8.04-8.04c2.62-2.61,6.86-2.61,9.48,0L36.78,12H36.1c-1.6,0-3.11,0.62-4.24,1.76    l-6.8,6.77c-0.59,0.59-1.53,0.59-2.12,0l-6.8-6.77C15.01,12.62,13.5,12,11.9,12z"></path>
-                <path fill="#fff" d="M36.1,36h0.68l-8.04,8.04c-2.62,2.61-6.86,2.61-9.48,0L11.22,36h0.68c1.6,0,3.11-0.62,4.24-1.76    l6.8-6.77c0.59-0.59,1.53-0.59,2.12,0l6.8,6.77C32.99,35.38,34.5,36,36.1,36z"></path>
-                <path fill="#fff" d="M44.04,28.74L38.78,34H36.1c-1.07,0-2.07-0.42-2.83-1.17l-6.8-6.78c-1.36-1.36-3.58-1.36-4.94,0    l-6.8,6.78C13.97,33.58,12.97,34,11.9,34H9.22l-5.26-5.26c-2.61-2.62-2.61-6.86,0-9.48L9.22,14h2.68c1.07,0,2.07,0.42,2.83,1.17 l6.8,6.78c0.68,0.68,1.58,1.02,2.47,1.02s1.79-0.34,2.47-1.02l6.8-6.78C34.03,14.42,35.03,14,36.1,14h2.68l5.26,5.26    C46.65,21.88,46.65,26.12,44.04,28.74z"></path>
-            </svg>
-            <div class="wc-block-components-checkout-place-order-button__text" style="font-weight: bold;">
-                <?php echo esc_html__('Complete and Generate PIX', 'payment-gateway-pix-for-woocommerce'); ?>
-            </div>
-        </div>
-    </button>
-</div>
-<?php endif; ?>

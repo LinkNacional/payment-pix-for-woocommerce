@@ -91,6 +91,13 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
                 'default'     => __('Pay with the Pix QR Code', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip'    => true,
             ),
+            'description' => array(
+                'title'       => esc_attr__('Description', 'payment-gateway-pix-for-woocommerce'),
+                'type'        => 'textarea',
+                'description' => esc_attr__('Enter the description that will be shown to the user during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'default'     => esc_attr__('Pay for your purchase with pix using Pix QR Code', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip'    => true,
+            ),
             'title_general' => array(
                 'title' => esc_attr__('General settings', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'title',

@@ -229,6 +229,7 @@
 .lknPaymentPixForWoocommerceC6InputContainer {
     display: flex;
     flex-direction: column;
+    align-items: center;
 }
 
 .pix-shortcode-generate-button {

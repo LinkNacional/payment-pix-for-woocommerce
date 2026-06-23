@@ -231,12 +231,12 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
     public function payment_fields()
     {
         $settings = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings', []);
-        $generate_pix_button = isset($settings['generate_pix_button']) ? $settings['generate_pix_button'] : 'no';
+        $show_button = isset($settings['show_button']) ? $settings['show_button'] : 'no';
 
         wc_get_template(
             '/pixForWoocommercePaymentFieldsPixCielo.php',
             array(
-                'generate_pix_button' => $generate_pix_button,
+                'show_button' => $show_button,
                 'description' => $this->get_option('description'),
             ),
             'woocommerce/pix/',
@@ -252,6 +252,8 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
         );
 
         wp_enqueue_style('lknPaymentPixForWoocommercePixCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
+
+        wp_enqueue_style('lkn-pix-for-woocommerce-cielo-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixCielo.css', array(), '1.0.0', 'all');
 
         wp_enqueue_script('lknPaymentPixForWoocommercePixJs', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixCieloShortcode.js', array(), '1.0.0', false);
     }

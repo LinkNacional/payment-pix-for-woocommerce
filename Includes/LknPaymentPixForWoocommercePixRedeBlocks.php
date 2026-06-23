@@ -50,7 +50,9 @@ final class LknPaymentPixForWoocommercePixRedeBlocks extends AbstractPaymentMeth
         return array(
             'title' => $this->gateway->title,
             'description' => $option['description'] ?? __('Pague sua compra com Pix usando a Rede.', 'payment-gateway-pix-for-woocommerce'),
-            'show_button' => $option['show_button'] ?? 'no'
+            'show_button' => $option['show_button'] ?? 'no',
+            'pixButton' => __('Complete and Generate PIX', 'payment-gateway-pix-for-woocommerce'),
+            'icon' => plugin_dir_url(__FILE__) . 'assets/icons/pix.svg',
         );
     }
 }

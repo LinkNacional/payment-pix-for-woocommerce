@@ -93,6 +93,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 10px;
+}
+
+.lknPaymentPixForWoocommercePaymentFields p {
+    width: 100%;
 }
 
 .LknPixForWoocommercePaymentFields {
@@ -238,3 +243,16 @@
     margin: 0px !important;
 }
 
+/* Reset browser/theme overrides on gateway description paragraphs */
+.lknPaymentPixForWoocommerceC6Title,
+.lknPaymentPixForWoocommerceBradescoTitle,
+.lknPaymentPixForWoocommerceSicoobTitle,
+.lknPaymentPixForWoocommerceCieloTitle,
+.lknPaymentPixForWoocommercePagHiperTitle {
+    display: block;
+    margin-block-start: 1em;
+    margin-block-end: 1em;
+    margin-inline-start: 0px;
+    margin-inline-end: 0px;
+    unicode-bidi: isolate;
+}

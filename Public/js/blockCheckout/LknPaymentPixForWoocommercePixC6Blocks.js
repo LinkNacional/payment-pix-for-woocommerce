@@ -1,6 +1,6 @@
 const settingsPixForWoocommerceC6 = window.wc.wcSettings.getSetting('lkn_pix_for_woocommerce_c6_data', {});
 const labelPixForWoocommerceC6 = window.wp.htmlEntities.decodeEntities(settingsPixForWoocommerceC6.title);
-const showPixButton = settingsPixForWoocommerceC6.generate_pix_button === 'yes';
+const showPixButtonC6 = settingsPixForWoocommerceC6.generate_pix_button === 'yes';
 
 const ContentPixForWoocommerceC6 = props => {
   const wcComponents = window.wc.blocksComponents;
@@ -96,7 +96,7 @@ const ContentPixForWoocommerceC6 = props => {
       { className: "external-cpf-notice", style: { fontSize: "0.9em", color: "#666", fontStyle: "italic", textAlign: "center" } },
       settingsPixForWoocommerceC6.externalCpfNotice || "CPF/CNPJ will be obtained from the form above."
     ),
-    showPixButton && window.wp.element.createElement(
+    showPixButtonC6 && window.wp.element.createElement(
       "button",
       {
         type: "button",

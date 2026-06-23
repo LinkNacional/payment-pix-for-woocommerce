@@ -270,6 +270,7 @@
 .lknPaymentPixForWoocommerceBradescoInputContainer {
     display: flex;
     flex-direction: column;
+    align-items: center;
 }
 
 .pix-bradesco-shortcode-generate-button {
@@ -418,6 +419,7 @@
 .lknPaymentPixForWoocommerceBradescoInputContainer {
     display: flex;
     flex-direction: column;
+    align-items: center;
 }
 
 .pix-shortcode-bradesco-generate-button {
