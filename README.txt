@@ -212,6 +212,10 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.11.0 - 2026/06/23
+* New standardized template for PIX payment gateways.
+* Adjustments to payment gateways for CPF field detection.
+
 # 1.10.3 - 2026/05/14
 * New icon and banner for the plugin.
 
