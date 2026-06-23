@@ -214,7 +214,7 @@ If you need help or have questions, please post them in the [support forum](http
 == Changelog ==
 # 1.11.0 - 2026/06/23
 * New standardized template for PIX payment gateways.
-* Adjustments to payment gateways for CPF field detection.
+* Adjustments to payment gateways for CPF/CNPJ field detection.
 
 # 1.10.3 - 2026/05/14
 * New icon and banner for the plugin.

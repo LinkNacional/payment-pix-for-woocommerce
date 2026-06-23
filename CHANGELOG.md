@@ -1,6 +1,6 @@
 # 1.11.0 - 23/06/2026
 * Novo template padronizado para os gateways de pagamento PIX.
-* Ajustes nos gateways de pagamento para detecção do campo de CPF.
+* Ajustes nos gateways de pagamento para detecção do campo de CPF/CNPJ.
 
 # 1.10.3 - 14/05/2026
 * Novo ícone e banner para o plugin.
