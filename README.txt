@@ -2,7 +2,7 @@
 Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
-Tested up to: 6.9
+Tested up to: 7.0
 Stable tag: 1.11.0
 Requires PHP: 8.0
 License: GPLv2 or later
