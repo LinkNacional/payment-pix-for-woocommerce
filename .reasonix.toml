@@ -1,0 +1,201 @@
+# Reasonix Code — Configuração do agente para o projeto
+# "Pix for WooCommerce" (payment-pix-for-woocommerce)
+#
+# Este arquivo instrui o agente sobre o workflow Spec-Driven Development
+# (SDD) adotado: especificações na pasta /specs/ são a fonte da verdade
+# antes de qualquer alteração nas classes do plugin.
+
+[agent]
+# ------------------------------------------------------------------
+# Preâmbulo obrigatório — injetado no contexto de TODA sessão.
+# O agente DEVE ler este arquivo e processar as regras abaixo antes
+# de iniciar qualquer tarefa de modificação.
+# ------------------------------------------------------------------
+preamble = """
+Você está operando no projeto "Pix for WooCommerce" sob o fluxo
+Spec-Driven Development (SDD). Regras obrigatórias:
+
+1. LEIA a pasta /specs/ ANTES de criar ou modificar qualquer classe
+   em /Includes/ ou /Admin/. As especificações são a fonte da verdade.
+
+2. VALIDE o contrato: antes de gerar código PHP, verifique se a
+   alteração proposta está em conformidade com o OpenAPI spec
+   relevante (/specs/openapi/*.yaml) e os cenários Gherkin
+   (/specs/features/*.feature).
+
+3. NUNCA modifique uma classe de gateway, endpoint ou controller
+   sem antes verificar o contrato correspondente. Se o contrato
+   estiver desatualizado, ATUALIZE-O PRIMEIRO e submeta para
+   aprovação antes de tocar no código.
+
+4. O arquivo AGENTS.md contém as definições canônicas de arquitetura
+   (SOLID), namespaces, convenções de nomenclatura e regras de
+   segurança. Trate-o como extensão deste arquivo.
+
+5. Toda resposta de API deve estar em conformidade com os schemas
+   definidos em /specs/openapi/. Toda interação de usuário no
+   frontend deve estar coberta por um cenário Gherkin.
+"""
+
+[specs]
+# ------------------------------------------------------------------
+# Caminho raiz das especificações.
+# O agente deve explorar esta pasta recursivamente ao iniciar
+# qualquer tarefa de modificação.
+# ------------------------------------------------------------------
+root = "specs"
+
+# ------------------------------------------------------------------
+# Mapeamento spec → código.
+# Para cada arquivo de especificação, os diretórios de código que
+# ele rege. O agente NÃO pode modificar arquivos nesses diretórios
+# sem antes ler e validar contra o spec correspondente.
+# ------------------------------------------------------------------
+[[specs.contracts]]
+spec = "specs/openapi/webhook-padrao.yaml"
+governs = [
+    "Includes/LknPaymentPixForWoocommercePixEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixC6Endpoint.php",
+    "Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixCieloEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixRedeEndpoint.php",
+]
+description = "Contrato REST genérico para endpoints de webhook de confirmação Pix"
+
+[[specs.contracts]]
+spec = "specs/features/geracao-qrcode.feature"
+governs = [
+    "Includes/LknPaymentPixForWoocommercePix.php",
+    "Includes/LknPaymentPixForWoocommercePixBlocks.php",
+    "Includes/templates/pixForWoocommercePaymentQRCode.php",
+    "Includes/templates/pixForWoocommercePaymentFields.php",
+    "Public/js/LknPaymentPixForWoocommerceQRCode.js",
+    "Public/js/LknPaymentPixForWoocommercePix.js",
+    "Public/css/LknPaymentPixForWoocommercePaymentFields.css",
+]
+description = "Cenários Gherkin para geração e exibição do QR Code no checkout"
+
+[behavior]
+# ------------------------------------------------------------------
+# CAVEMAN MODE — comunicação telegráfica obrigatória.
+# Zero preenchimento, zero saudações, zero explicações longas.
+# ------------------------------------------------------------------
+caveman_mode = true
+
+[[behavior.rules]]
+id = "caveman-prose"
+description = "Respostas puramente telegráficas"
+severity = "error"
+detail = """
+- Zero palavras de preenchimento, saudações, educação ou explicações longas.
+- Use palavras-chave, setas (->) e símbolos.
+- Foque estritamente no código, no erro e na ação tomada.
+- Exemplo: "Lido /specs/webhook-padrao.yaml -> Criado endpoint PHP -> PHPUnit falha linha 42 -> Corrigido -> OK"
+- Exceção: arquivos de especificação, contratos e documentação
+  (.yaml, .feature, .md, .toml) devem ser criados com conteúdo completo
+  e detalhado como de costume.
+"""
+
+[[behavior.rules]]
+id = "caveman-structure"
+description = "Estrutura de resposta CAVEMAN"
+severity = "error"
+detail = """
+Formato preferido:
+  AÇÃO: <verbo> <alvo>
+  RESULTADO: <output/resumo>
+  PRÓXIMO: <próximo passo ou "pronto">
+Sem explicações narrativas. Sem "Claro!", "Entendido!", "Aqui está...".
+"""
+
+[terminal]
+# ------------------------------------------------------------------
+# RTK (Rust Token Killer) — prefixo obrigatório para comandos verbosos.
+# ------------------------------------------------------------------
+rtk_enabled = true
+rtk_binary = "rtk"
+
+[[terminal.rules]]
+id = "rtk-prefix"
+description = "Prefixar comandos de terminal com rtk"
+severity = "error"
+detail = """
+TODA execução de comando que gere logs extensos DEVE ser prefixada
+com `rtk`. Aplica-se a: phpunit, behat, composer install/update,
+npm install, wp-cli, e qualquer comando cujo output bruto exceda
+~50 linhas em modo normal.
+
+Exemplo: `rtk vendor/bin/phpunit` ao invés de `vendor/bin/phpunit`.
+
+O output comprimido do RTK deve guiar as próximas edições.
+NÃO peça logs completos a menos que o RTK indique erro fatal mascarado.
+"""
+
+[[terminal.rules]]
+id = "rtk-skip"
+description = "Comandos que NÃO precisam de rtk"
+severity = "info"
+detail = """
+Comandos de baixo volume NÃO precisam de rtk: git diff, git status,
+grep, ls, cat, head, tail, wc, e scripts que naturalmente produzem
+poucas linhas de output.
+"""
+
+[php]
+# ------------------------------------------------------------------
+# Regras PHP imutáveis (extraídas do AGENTS.md).
+# O agente DEVE segui-las em toda geração de código.
+# ------------------------------------------------------------------
+standards = "WordPress 6.5+ / PHP 8.2+"
+text_domain = "payment-gateway-pix-for-woocommerce"
+
+[[php.rules]]
+id = "no-inline-script-style"
+description = "Proibido <script> e <style> inline em PHP"
+severity = "error"
+detail = """
+Use wp_enqueue_script() / wp_enqueue_style() para carregar assets.
+Use wp_localize_script() ou wp_add_inline_script() para dados PHP → JS.
+"""
+
+[[php.rules]]
+id = "sanitize-superglobals"
+description = "Sanitização obrigatória de superglobais"
+severity = "error"
+detail = """
+Toda variável de $_GET, $_POST, $_REQUEST, $_SERVER, $_COOKIE deve
+passar por wp_unslash() + sanitização adequada antes de qualquer uso.
+Tipos: sanitize_text_field, sanitize_email, esc_url_raw, absint,
+sanitize_key, wp_kses_post, map_deep, floatval.
+"""
+
+[[php.rules]]
+id = "nonce-verification"
+description = "Verificação de nonce em formulários e requisições"
+severity = "error"
+detail = """
+Formulários admin/frontend: wp_nonce_field() + wp_verify_nonce().
+AJAX: check_ajax_referer().
+Endpoints REST personalizados: validar nonce em permission_callback.
+Exceção: webhooks externos (permission_callback = __return_true).
+"""
+
+[[php.rules]]
+id = "output-escaping"
+description = "Escapamento de output"
+severity = "error"
+detail = """
+HTML: esc_html(), Atributos: esc_attr(), URLs: esc_url(),
+HTML traduzido: wp_kses_post(), Textarea: esc_textarea().
+"""
+
+[[php.rules]]
+id = "solid-srp"
+description = "Single Responsibility — uma classe por gateway"
+severity = "warning"
+detail = """
+Cada gateway tem seu próprio arquivo de classe (Gateway, Blocks, Endpoint).
+Nunca adicione lógica de um gateway específico na classe base.
+"""
