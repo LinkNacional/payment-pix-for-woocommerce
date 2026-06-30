@@ -85,6 +85,32 @@ order = 5
 description = "Refatorar sem quebrar o teste"
 action = "Rodar `rtk vendor/bin/phpunit` (suite completa). Refatorar aplicando SOLID, segurança (AGENTS.md), performance. Manter verde."
 gate = "Suite completa verde. Código em conformidade com AGENTS.md."
+pre_gate = "Executar ./.reasonix/skills/check-security.sh — se exit != 0, CORRIGIR violações antes de prosseguir."
+
+[security]
+# ------------------------------------------------------------------
+# Gate de segurança — executado ANTES da fase REFACTOR.
+# ------------------------------------------------------------------
+enforce = true
+
+[[security.gates]]
+id = "check-superglobals"
+order = 1
+trigger = "pre-refactor"
+description = "Varredura de sanitização de superglobais"
+skill = "./.reasonix/skills/check-security.sh"
+severity = "error"
+on_failure = "Corrigir TODAS as violações antes de prosseguir para REFACTOR."
+detail = """
+Este script faz grep em Includes/ e Admin/ por $_GET, $_POST,
+$_REQUEST, $_SERVER, $_COOKIE que NÃO estejam acompanhados de
+wp_unslash() ou sanitize_*(). Se encontrar violações, retorna
+exit 1 e lista cada ocorrência com arquivo:linha.
+
+Também executa PHPCS (se disponível) com as sniffs:
+  - WordPress.Security.ValidatedSanitizedInput
+  - WordPress.Security.NonceVerification
+"""
 
 [specs]
 # ------------------------------------------------------------------
@@ -190,6 +216,25 @@ detail = """
 Comandos de baixo volume NÃO precisam de rtk: git diff, git status,
 grep, ls, cat, head, tail, wc, e scripts que naturalmente produzem
 poucas linhas de output.
+"""
+
+[[terminal.rules]]
+id = "wp-cli-wrapper"
+description = "WP-CLI deve usar wrapper com validação de ambiente"
+severity = "error"
+detail = """
+Sempre que for necessário validar o estado final do banco de dados
+após um teste, ou executar qualquer comando WP-CLI, DEVE-SE usar:
+
+  rtk ./.reasonix/skills/wp-cli-wrapper.sh <comando>
+
+O wrapper valida se o binário `wp` existe (ambiente Local WP Site Shell).
+Se retornar `{"error": "WP-CLI não encontrado..."}`, ABORTE a operação
+e avise o usuário. NÃO tente fallback para `wp` direto.
+
+Exemplos:
+  rtk ./.reasonix/skills/wp-cli-wrapper.sh post list --post_type=shop_order
+  rtk ./.reasonix/skills/wp-cli-wrapper.sh option get woocommerce_lkn_pix_for_woocommerce_settings
 """
 
 [php]

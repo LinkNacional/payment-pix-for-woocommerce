@@ -101,9 +101,17 @@ for dir in "${TARGET_DIRS[@]}"; do
             if echo "$content" | grep -qE '^\s*(//|#|/\*|\*)'; then
                 continue
             fi
-            # Ignorar linhas que só contêm isset() para verificação de existência
-            if echo "$content" | grep -qE '^\s*if\s*\(\s*!?\s*isset\s*\('; then
-                continue
+            # Ignorar linhas onde a superglobal aparece APENAS dentro de isset()
+            # Ex: isset($_GET['x']) — é verificação de existência, não leitura de valor.
+            # Ex: !isset($_GET['x']) && ... — mesma lógica.
+            # Mas !empty($_POST['x']) É violação — empty() lê o valor sem sanitização.
+            if echo "$content" | grep -qP '\bisset\s*\(\s*\$_'; then
+                # Se TODAS as ocorrências de superglobal nesta linha estão dentro de isset(),
+                # a linha é segura.
+                stripped=$(echo "$content" | sed 's/\bisset\s*(\s*\$_\(GET\|POST\|REQUEST\|SERVER\|COOKIE\)\[[^]]*\]\s*)//g')
+                if ! echo "$stripped" | grep -qP "$SUPERGLOBAL_PATTERN"; then
+                    continue
+                fi
             fi
             
             echo "  ❌ $file_path:$line_num → $content" | tee -a "$TEMP_FILE"
