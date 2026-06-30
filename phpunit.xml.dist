@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.6/phpunit.xsd"
+    bootstrap="tests/bootstrap.php"
+    backupGlobals="false"
+    colors="true"
+    testdox="true"
+    beStrictAboutOutputDuringTests="false"
+>
+    <testsuites>
+        <testsuite name="unit">
+            <directory suffix=".php">tests/unit</directory>
+        </testsuite>
+    </testsuites>
+
+    <php>
+        <!-- ── wp-phpunit (Composer) ───────────────────────────────── -->
+        <!-- WP_PHPUNIT__DIR é definido automaticamente por            -->
+        <!-- vendor/wp-phpunit/wp-phpunit/__loaded.php.                -->
+        <!-- NÃO sobrescreva aqui — o autoloader do Composer cuida.    -->
+
+        <!-- ── wp-tests-config.php ─────────────────────────────────── -->
+        <env name="WP_PHPUNIT__TESTS_CONFIG" value="wp-tests-config.php" />
+
+        <!-- ── WordPress Core (roots/wordpress via Composer) ──────────── -->
+        <env name="WP_CORE_DIR" value="wordpress" />
+        <env name="WP_DEBUG" value="1" />
+    </php>
+
+    <coverage>
+        <include>
+            <directory suffix=".php">Includes</directory>
+            <directory suffix=".php">Admin</directory>
+        </include>
+        <exclude>
+            <directory>vendor</directory>
+            <directory>tests</directory>
+            <directory>node_modules</directory>
+            <directory>languages</directory>
+            <directory>Public</directory>
+        </exclude>
+    </coverage>
+</phpunit>

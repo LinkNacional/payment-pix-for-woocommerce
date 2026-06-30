@@ -20,10 +20,13 @@ debug.log
 
 # ========================
 # Testes (PHPUnit, Behat, etc)
+# Cache do PHPUnit
 # ========================
 .phpunit.result.cache
 coverage/
 tests/_output/
+.phpunit.cache/
+.phpunit.result.cache
 
 # ========================
 # Configurações Locais e Agentes
@@ -33,6 +36,8 @@ tests/_output/
 .vscode/mcp.json
 # Arquivos de cache locais de agentes (ajuste conforme a necessidade do Reasonix)
 .reasonix_cache/ 
+# Arquivos temporários e logs de execução do agente Reasonix
+.reasonix/truncated-results/
 
 # IMPORTANTE: Normalmente o devcontainer DEVE ser versionado para o time usar. 
 # Remova a linha abaixo se quiser compartilhar o ambiente Docker com a equipe.
@@ -53,3 +58,10 @@ dist/
 Thumbs.db
 .idea/
 *.swp
+
+# ========================
+# WordPress Core isolado gerado via Composer para testes
+# Dependências de plugins para testes (WPackagist)
+# ========================
+wordpress/
+wp-content/
