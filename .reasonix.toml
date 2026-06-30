@@ -13,29 +13,78 @@
 # ------------------------------------------------------------------
 preamble = """
 Você está operando no projeto "Pix for WooCommerce" sob o fluxo
-Spec-Driven Development (SDD). Regras obrigatórias:
+Spec-Driven Development (SDD) + Test-Driven Development (TDD).
+Regras obrigatórias:
 
-1. LEIA a pasta /specs/ ANTES de criar ou modificar qualquer classe
-   em /Includes/ ou /Admin/. As especificações são a fonte da verdade.
+1. SPEC-FIRST (SDD): Leia ou crie a especificação (/specs/openapi/
+   ou /specs/features/). NENHUMA linha de código de produção pode
+   existir sem um contrato que a justifique.
 
-2. VALIDE o contrato: antes de gerar código PHP, verifique se a
-   alteração proposta está em conformidade com o OpenAPI spec
-   relevante (/specs/openapi/*.yaml) e os cenários Gherkin
-   (/specs/features/*.feature).
+2. TEST-FIRST (TDD): Crie os testes em PHPUnit (ou Behat) em /tests/
+   baseados EXCLUSIVAMENTE no contrato. O teste deve validar entradas,
+   saídas, sanitização e comportamentos definidos na spec.
 
-3. NUNCA modifique uma classe de gateway, endpoint ou controller
-   sem antes verificar o contrato correspondente. Se o contrato
-   estiver desatualizado, ATUALIZE-O PRIMEIRO e submeta para
-   aprovação antes de tocar no código.
+3. FASE RED: Execute o teste com `rtk vendor/bin/phpunit` para
+   COMPROVAR que ele falha (código de produção ainda não existe).
 
-4. O arquivo AGENTS.md contém as definições canônicas de arquitetura
+4. FASE GREEN: Escreva o código MÍNIMO necessário em /Includes/ ou
+   /Admin/ APENAS para fazer o teste recém-criado passar.
+
+5. FASE REFACTOR: Execute `rtk vendor/bin/phpunit` novamente.
+   Garanta sucesso. Refatore respeitando AGENTS.md (SOLID, segurança,
+   performance, sanitização) SEM quebrar o teste.
+
+6. O arquivo AGENTS.md contém as definições canônicas de arquitetura
    (SOLID), namespaces, convenções de nomenclatura e regras de
    segurança. Trate-o como extensão deste arquivo.
 
-5. Toda resposta de API deve estar em conformidade com os schemas
+7. Toda resposta de API deve estar em conformidade com os schemas
    definidos em /specs/openapi/. Toda interação de usuário no
    frontend deve estar coberta por um cenário Gherkin.
 """
+
+[workflow]
+# ------------------------------------------------------------------
+# Ciclo SDD+TDD — Red-Green-Refactor ancorado em Specs.
+# Fluxo OBRIGATÓRIO para toda feature, endpoint ou método novo.
+# ------------------------------------------------------------------
+strategy = "sdd-tdd"
+cycle = ["spec-first", "test-first", "red", "green", "refactor"]
+
+[[workflow.steps]]
+id = "spec-first"
+order = 1
+description = "Ler ou criar especificação antes de qualquer código"
+action = "Verificar/criar arquivo em /specs/openapi/ ou /specs/features/."
+gate = "Spec existe e está aprovada para a feature em questão."
+
+[[workflow.steps]]
+id = "test-first"
+order = 2
+description = "Criar teste baseado EXCLUSIVAMENTE no contrato"
+action = "Criar classe de teste em /tests/ validando entradas, saídas, sanitização e comportamentos da spec."
+gate = "Teste compila/carrega sem erro de sintaxe."
+
+[[workflow.steps]]
+id = "red"
+order = 3
+description = "Executar teste e comprovar falha"
+action = "Rodar `rtk vendor/bin/phpunit --filter <TestClass>` e verificar que o teste FALHA (código ainda não implementado)."
+gate = "Teste retorna FAILED/ERROR — não pula esta fase nunca."
+
+[[workflow.steps]]
+id = "green"
+order = 4
+description = "Escrever código mínimo para passar o teste"
+action = "Implementar a classe/método em /Includes/ ou /Admin/ com o mínimo de código necessário."
+gate = "Rodar `rtk vendor/bin/phpunit --filter <TestClass>` e verificar PASS."
+
+[[workflow.steps]]
+id = "refactor"
+order = 5
+description = "Refatorar sem quebrar o teste"
+action = "Rodar `rtk vendor/bin/phpunit` (suite completa). Refatorar aplicando SOLID, segurança (AGENTS.md), performance. Manter verde."
+gate = "Suite completa verde. Código em conformidade com AGENTS.md."
 
 [specs]
 # ------------------------------------------------------------------
