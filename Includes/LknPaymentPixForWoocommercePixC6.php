@@ -18,6 +18,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
     public function __construct()
     {
         $this->id = 'lkn_pix_for_woocommerce_c6';
+        $this->icon = apply_filters('payment_pix_for_woocommerce_icon_url', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Includes/assets/wordpress_assets/_icon.svg', $this->id);
         $this->title = $this->get_option('title', 'Pix C6');
         $this->has_fields = true;
         $this->method_title       = esc_attr__('Pay with Pix C6', 'payment-gateway-pix-for-woocommerce');

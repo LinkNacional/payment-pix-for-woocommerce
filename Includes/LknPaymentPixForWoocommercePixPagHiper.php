@@ -16,6 +16,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
     public function __construct()
     {
         $this->id = 'lkn_pix_for_woocommerce_paghiper';
+        $this->icon = apply_filters('payment_pix_for_woocommerce_icon_url', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Includes/assets/wordpress_assets/_icon.svg', $this->id);
         $this->title = 'Pix PagHiper';
         $this->has_fields = true;
         $this->method_title       = esc_attr__('Pay with the Pix PagHiper', 'payment-gateway-pix-for-woocommerce');
