@@ -1,0 +1,295 @@
+# Reasonix Code — Configuração do agente para o projeto
+# "Pix for WooCommerce" (payment-pix-for-woocommerce)
+#
+# Este arquivo instrui o agente sobre o workflow Spec-Driven Development
+# (SDD) adotado: especificações na pasta /specs/ são a fonte da verdade
+# antes de qualquer alteração nas classes do plugin.
+
+[agent]
+# ------------------------------------------------------------------
+# Preâmbulo obrigatório — injetado no contexto de TODA sessão.
+# O agente DEVE ler este arquivo e processar as regras abaixo antes
+# de iniciar qualquer tarefa de modificação.
+# ------------------------------------------------------------------
+preamble = """
+Você está operando no projeto "Pix for WooCommerce" sob o fluxo
+Spec-Driven Development (SDD) + Test-Driven Development (TDD).
+Regras obrigatórias:
+
+1. SPEC-FIRST (SDD): Leia ou crie a especificação (/specs/openapi/
+   ou /specs/features/). NENHUMA linha de código de produção pode
+   existir sem um contrato que a justifique.
+
+2. TEST-FIRST (TDD): Crie os testes em PHPUnit (ou Behat) em /tests/
+   baseados EXCLUSIVAMENTE no contrato. O teste deve validar entradas,
+   saídas, sanitização e comportamentos definidos na spec.
+
+3. FASE RED: Execute o teste com `rtk vendor/bin/phpunit` para
+   COMPROVAR que ele falha (código de produção ainda não existe).
+
+4. FASE GREEN: Escreva o código MÍNIMO necessário em /Includes/ ou
+   /Admin/ APENAS para fazer o teste recém-criado passar.
+
+5. FASE REFACTOR: Execute `rtk vendor/bin/phpunit` novamente.
+   Garanta sucesso. Refatore respeitando AGENTS.md (SOLID, segurança,
+   performance, sanitização) SEM quebrar o teste.
+
+6. O arquivo AGENTS.md contém as definições canônicas de arquitetura
+   (SOLID), namespaces, convenções de nomenclatura e regras de
+   segurança. Trate-o como extensão deste arquivo.
+
+7. Toda resposta de API deve estar em conformidade com os schemas
+   definidos em /specs/openapi/. Toda interação de usuário no
+   frontend deve estar coberta por um cenário Gherkin.
+"""
+
+[workflow]
+# ------------------------------------------------------------------
+# Ciclo SDD+TDD — Red-Green-Refactor ancorado em Specs.
+# Fluxo OBRIGATÓRIO para toda feature, endpoint ou método novo.
+# ------------------------------------------------------------------
+strategy = "sdd-tdd"
+cycle = ["spec-first", "test-first", "red", "green", "refactor"]
+
+[[workflow.steps]]
+id = "spec-first"
+order = 1
+description = "Ler ou criar especificação antes de qualquer código"
+action = "Verificar/criar arquivo em /specs/openapi/ ou /specs/features/."
+gate = "Spec existe e está aprovada para a feature em questão."
+
+[[workflow.steps]]
+id = "test-first"
+order = 2
+description = "Criar teste baseado EXCLUSIVAMENTE no contrato"
+action = "Criar classe de teste em /tests/ validando entradas, saídas, sanitização e comportamentos da spec."
+gate = "Teste compila/carrega sem erro de sintaxe."
+
+[[workflow.steps]]
+id = "red"
+order = 3
+description = "Executar teste e comprovar falha"
+action = "Rodar `rtk vendor/bin/phpunit --filter <TestClass>` e verificar que o teste FALHA (código ainda não implementado)."
+gate = "Teste retorna FAILED/ERROR — não pula esta fase nunca."
+
+[[workflow.steps]]
+id = "green"
+order = 4
+description = "Escrever código mínimo para passar o teste"
+action = "Implementar a classe/método em /Includes/ ou /Admin/ com o mínimo de código necessário."
+gate = "Rodar `rtk vendor/bin/phpunit --filter <TestClass>` e verificar PASS."
+
+[[workflow.steps]]
+id = "refactor"
+order = 5
+description = "Refatorar sem quebrar o teste"
+action = "Rodar `rtk vendor/bin/phpunit` (suite completa). Refatorar aplicando SOLID, segurança (AGENTS.md), performance. Manter verde."
+gate = "Suite completa verde. Código em conformidade com AGENTS.md."
+pre_gate = "Executar ./.reasonix/skills/check-security.sh — se exit != 0, CORRIGIR violações antes de prosseguir."
+
+[security]
+# ------------------------------------------------------------------
+# Gate de segurança — executado ANTES da fase REFACTOR.
+# ------------------------------------------------------------------
+enforce = true
+
+[[security.gates]]
+id = "check-superglobals"
+order = 1
+trigger = "pre-refactor"
+description = "Varredura de sanitização de superglobais"
+skill = "./.reasonix/skills/check-security.sh"
+severity = "error"
+on_failure = "Corrigir TODAS as violações antes de prosseguir para REFACTOR."
+detail = """
+Este script faz grep em Includes/ e Admin/ por $_GET, $_POST,
+$_REQUEST, $_SERVER, $_COOKIE que NÃO estejam acompanhados de
+wp_unslash() ou sanitize_*(). Se encontrar violações, retorna
+exit 1 e lista cada ocorrência com arquivo:linha.
+
+Também executa PHPCS (se disponível) com as sniffs:
+  - WordPress.Security.ValidatedSanitizedInput
+  - WordPress.Security.NonceVerification
+"""
+
+[specs]
+# ------------------------------------------------------------------
+# Caminho raiz das especificações.
+# O agente deve explorar esta pasta recursivamente ao iniciar
+# qualquer tarefa de modificação.
+# ------------------------------------------------------------------
+root = "specs"
+
+# ------------------------------------------------------------------
+# Mapeamento spec → código.
+# Para cada arquivo de especificação, os diretórios de código que
+# ele rege. O agente NÃO pode modificar arquivos nesses diretórios
+# sem antes ler e validar contra o spec correspondente.
+# ------------------------------------------------------------------
+[[specs.contracts]]
+spec = "specs/openapi/webhook-padrao.yaml"
+governs = [
+    "Includes/LknPaymentPixForWoocommercePixEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixC6Endpoint.php",
+    "Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixCieloEndpoint.php",
+    "Includes/LknPaymentPixForWoocommercePixRedeEndpoint.php",
+]
+description = "Contrato REST genérico para endpoints de webhook de confirmação Pix"
+
+[[specs.contracts]]
+spec = "specs/features/geracao-qrcode.feature"
+governs = [
+    "Includes/LknPaymentPixForWoocommercePix.php",
+    "Includes/LknPaymentPixForWoocommercePixBlocks.php",
+    "Includes/templates/pixForWoocommercePaymentQRCode.php",
+    "Includes/templates/pixForWoocommercePaymentFields.php",
+    "Public/js/LknPaymentPixForWoocommerceQRCode.js",
+    "Public/js/LknPaymentPixForWoocommercePix.js",
+    "Public/css/LknPaymentPixForWoocommercePaymentFields.css",
+]
+description = "Cenários Gherkin para geração e exibição do QR Code no checkout"
+
+[behavior]
+# ------------------------------------------------------------------
+# CAVEMAN MODE — comunicação telegráfica obrigatória.
+# Zero preenchimento, zero saudações, zero explicações longas.
+# ------------------------------------------------------------------
+caveman_mode = true
+
+[[behavior.rules]]
+id = "caveman-prose"
+description = "Respostas puramente telegráficas"
+severity = "error"
+detail = """
+- Zero palavras de preenchimento, saudações, educação ou explicações longas.
+- Use palavras-chave, setas (->) e símbolos.
+- Foque estritamente no código, no erro e na ação tomada.
+- Exemplo: "Lido /specs/webhook-padrao.yaml -> Criado endpoint PHP -> PHPUnit falha linha 42 -> Corrigido -> OK"
+- Exceção: arquivos de especificação, contratos e documentação
+  (.yaml, .feature, .md, .toml) devem ser criados com conteúdo completo
+  e detalhado como de costume.
+"""
+
+[[behavior.rules]]
+id = "caveman-structure"
+description = "Estrutura de resposta CAVEMAN"
+severity = "error"
+detail = """
+Formato preferido:
+  AÇÃO: <verbo> <alvo>
+  RESULTADO: <output/resumo>
+  PRÓXIMO: <próximo passo ou "pronto">
+Sem explicações narrativas. Sem "Claro!", "Entendido!", "Aqui está...".
+"""
+
+[terminal]
+# ------------------------------------------------------------------
+# RTK (Rust Token Killer) — prefixo obrigatório para comandos verbosos.
+# ------------------------------------------------------------------
+rtk_enabled = true
+rtk_binary = "rtk"
+
+[[terminal.rules]]
+id = "rtk-prefix"
+description = "Prefixar comandos de terminal com rtk"
+severity = "error"
+detail = """
+TODA execução de comando que gere logs extensos DEVE ser prefixada
+com `rtk`. Aplica-se a: phpunit, behat, composer install/update,
+npm install, wp-cli, e qualquer comando cujo output bruto exceda
+~50 linhas em modo normal.
+
+Exemplo: `rtk vendor/bin/phpunit` ao invés de `vendor/bin/phpunit`.
+
+O output comprimido do RTK deve guiar as próximas edições.
+NÃO peça logs completos a menos que o RTK indique erro fatal mascarado.
+"""
+
+[[terminal.rules]]
+id = "rtk-skip"
+description = "Comandos que NÃO precisam de rtk"
+severity = "info"
+detail = """
+Comandos de baixo volume NÃO precisam de rtk: git diff, git status,
+grep, ls, cat, head, tail, wc, e scripts que naturalmente produzem
+poucas linhas de output.
+"""
+
+[[terminal.rules]]
+id = "wp-cli-wrapper"
+description = "WP-CLI deve usar wrapper com validação de ambiente"
+severity = "error"
+detail = """
+Sempre que for necessário validar o estado final do banco de dados
+após um teste, ou executar qualquer comando WP-CLI, DEVE-SE usar:
+
+  rtk ./.reasonix/skills/wp-cli-wrapper.sh <comando>
+
+O wrapper valida se o binário `wp` existe (ambiente Local WP Site Shell).
+Se retornar `{"error": "WP-CLI não encontrado..."}`, ABORTE a operação
+e avise o usuário. NÃO tente fallback para `wp` direto.
+
+Exemplos:
+  rtk ./.reasonix/skills/wp-cli-wrapper.sh post list --post_type=shop_order
+  rtk ./.reasonix/skills/wp-cli-wrapper.sh option get woocommerce_lkn_pix_for_woocommerce_settings
+"""
+
+[php]
+# ------------------------------------------------------------------
+# Regras PHP imutáveis (extraídas do AGENTS.md).
+# O agente DEVE segui-las em toda geração de código.
+# ------------------------------------------------------------------
+standards = "WordPress 6.5+ / PHP 8.2+"
+text_domain = "payment-gateway-pix-for-woocommerce"
+
+[[php.rules]]
+id = "no-inline-script-style"
+description = "Proibido <script> e <style> inline em PHP"
+severity = "error"
+detail = """
+Use wp_enqueue_script() / wp_enqueue_style() para carregar assets.
+Use wp_localize_script() ou wp_add_inline_script() para dados PHP → JS.
+"""
+
+[[php.rules]]
+id = "sanitize-superglobals"
+description = "Sanitização obrigatória de superglobais"
+severity = "error"
+detail = """
+Toda variável de $_GET, $_POST, $_REQUEST, $_SERVER, $_COOKIE deve
+passar por wp_unslash() + sanitização adequada antes de qualquer uso.
+Tipos: sanitize_text_field, sanitize_email, esc_url_raw, absint,
+sanitize_key, wp_kses_post, map_deep, floatval.
+"""
+
+[[php.rules]]
+id = "nonce-verification"
+description = "Verificação de nonce em formulários e requisições"
+severity = "error"
+detail = """
+Formulários admin/frontend: wp_nonce_field() + wp_verify_nonce().
+AJAX: check_ajax_referer().
+Endpoints REST personalizados: validar nonce em permission_callback.
+Exceção: webhooks externos (permission_callback = __return_true).
+"""
+
+[[php.rules]]
+id = "output-escaping"
+description = "Escapamento de output"
+severity = "error"
+detail = """
+HTML: esc_html(), Atributos: esc_attr(), URLs: esc_url(),
+HTML traduzido: wp_kses_post(), Textarea: esc_textarea().
+"""
+
+[[php.rules]]
+id = "solid-srp"
+description = "Single Responsibility — uma classe por gateway"
+severity = "warning"
+detail = """
+Cada gateway tem seu próprio arquivo de classe (Gateway, Blocks, Endpoint).
+Nunca adicione lógica de um gateway específico na classe base.
+"""

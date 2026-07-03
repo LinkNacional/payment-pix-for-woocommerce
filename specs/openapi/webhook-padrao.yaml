@@ -1,0 +1,337 @@
+openapi: "3.0.3"
+info:
+  title: "Pix for WooCommerce — Webhook de Confirmação de Pagamento (Padrão)"
+  description: >
+    Contrato genérico para endpoints REST de webhook das integrações Pix.
+    Cada gateway (PagHiper, C6, Sicoob, Bradesco, Cielo, Rede) implementa
+    este contrato com seu próprio namespace, mas a forma da requisição e
+    os códigos de resposta são os mesmos.
+
+    ## Regras de segurança (AGENTS.md)
+    - Todo parâmetro de entrada (`$_POST`, `$_GET`, `$_REQUEST`) deve passar
+      por `wp_unslash()` + sanitização adequada ANTES de qualquer uso.
+    - `permission_callback` para webhooks externos: `__return_true`
+      (o validador interno — token/apiKey — faz a autenticação real).
+    - Respostas usam `WP_REST_Response` (sucesso) ou `WP_Error` (falha).
+
+    ## Fluxo de confirmação
+    1. Gateway externo (PagHiper, C6, etc.) envia notificação POST.
+    2. Endpoint extrai e sanitiza os campos (apiKey, transaction_id,
+       notification_id).
+    3. Endpoint consulta a API do gateway para verificar a transação.
+    4. Se `status ∈ {paid, completed}`: atualiza o pedido para `processing`.
+    5. Responde HTTP 200 com status; ou erro 4xx/5xx.
+
+  version: "1.0.0"
+  contact:
+    name: "Lkn"
+    url: "https://github.com/lkn-org/payment-pix-for-woocommerce"
+
+servers:
+  - url: "https://{store-domain}/wp-json"
+    description: "Raiz da REST API do WordPress (site do lojista)"
+    variables:
+      store-domain:
+        default: "example.com"
+        description: "Domínio da loja WooCommerce"
+
+paths:
+  /{gatewayNamespace}/verifyPix:
+    post:
+      summary: "Recebe notificação de confirmação de pagamento Pix"
+      description: >
+        Callback invocado pelo gateway externo quando uma transação Pix
+        é confirmada (paid) ou concluída (completed). O endpoint valida
+        a assinatura via token/apiKey e consulta o status real na API
+        do gateway antes de alterar o pedido.
+      operationId: verifyPix
+      tags:
+        - Webhook
+      parameters:
+        - name: gatewayNamespace
+          in: path
+          required: true
+          description: >
+            Namespace REST do gateway. Cada integração define o seu:
+            `pixPagHiper`, `pixC6`, `pixSicoob`, `pixBradesco`,
+            `cieloPix`, `redePix`.
+          schema:
+            type: string
+            enum:
+              - pixPagHiper
+              - pixC6
+              - pixSicoob
+              - pixBradesco
+              - cieloPix
+              - redePix
+            example: pixPagHiper
+
+      requestBody:
+        required: true
+        description: >
+          Payload enviado pelo gateway externo. Os campos variam
+          levemente por provedor, mas o contrato mínimo é:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - apiKey
+                - transaction_id
+              properties:
+                apiKey:
+                  type: string
+                  description: "Chave de API do gateway (usada para autenticação server-to-server)"
+                  example: "ak_live_abc123def456"
+                transaction_id:
+                  type: string
+                  description: "ID da transação no gateway externo"
+                  example: "TXN-20250101-001"
+                notification_id:
+                  type: string
+                  description: "ID da notificação (usado por alguns gateways para rastreamento)"
+                  example: "NOTIFY-20250101-001"
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - apiKey
+                - transaction_id
+              properties:
+                apiKey:
+                  type: string
+                transaction_id:
+                  type: string
+                notification_id:
+                  type: string
+
+      responses:
+        "200":
+          description: "Notificação processada com sucesso (pedido atualizado ou já estava pago)"
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/SuccessResponse"
+                  - $ref: "#/components/schemas/AlreadyPaidResponse"
+              examples:
+                confirmed:
+                  summary: "Pagamento confirmado"
+                  value:
+                    status: "completed"
+                    order_id: 12345
+                    transaction_status: "paid"
+                alreadyPaid:
+                  summary: "Pedido já estava pago"
+                  value:
+                    status: "completed"
+                    order_id: 12345
+                    message: "Order already processed"
+
+        "400":
+          description: "Parâmetros inválidos ou ausentes"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                missingTransactionId:
+                  summary: "transaction_id ausente"
+                  value:
+                    code: "missing_transaction_id"
+                    message: "transaction_id is required"
+                    data:
+                      status: 400
+                invalidApiKey:
+                  summary: "apiKey inválida"
+                  value:
+                    code: "invalid_api_key"
+                    message: "Invalid API key"
+                    data:
+                      status: 400
+
+        "404":
+          description: "Transação não encontrada no gateway"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                notFound:
+                  summary: "Transação não localizada"
+                  value:
+                    code: "transaction_not_found"
+                    message: "Transaction not found in gateway"
+                    data:
+                      status: 404
+
+        "500":
+          description: "Erro interno do servidor ou falha na comunicação com o gateway"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+              examples:
+                gatewayError:
+                  summary: "Falha ao consultar gateway"
+                  value:
+                    code: "gateway_communication_error"
+                    message: "Failed to communicate with payment gateway"
+                    data:
+                      status: 500
+
+      security: []  # Sem autenticação WordPress — o token/apiKey faz a autenticação
+      x-wordpress:
+        permission_callback: "__return_true"
+        sanitization:
+          apiKey: "sanitize_text_field( wp_unslash( $_POST['apiKey'] ) )"
+          transaction_id: "sanitize_text_field( wp_unslash( $_POST['transaction_id'] ) )"
+          notification_id: "sanitize_text_field( wp_unslash( $_POST['notification_id'] ) )"
+
+  /{gatewayNamespace}/checkStatus:
+    get:
+      summary: "Consulta o status atual de uma transação Pix"
+      description: >
+        Endpoint de polling usado pelo frontend (JavaScript) para verificar
+        se o pagamento foi confirmado. Não consulta o gateway externo se o
+        pedido já estiver em `processing` ou `completed`.
+      operationId: checkPaymentStatus
+      tags:
+        - Status
+      parameters:
+        - name: gatewayNamespace
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - pixPagHiper
+              - pixC6
+              - pixSicoob
+              - pixBradesco
+              - cieloPix
+              - redePix
+        - name: orderId
+          in: query
+          required: true
+          description: "ID do pedido WooCommerce"
+          schema:
+            type: integer
+            minimum: 1
+          example: 12345
+
+      responses:
+        "200":
+          description: "Status atual do pedido"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatusResponse"
+              examples:
+                pending:
+                  summary: "Pagamento pendente"
+                  value:
+                    status: "pending"
+                completed:
+                  summary: "Pagamento confirmado"
+                  value:
+                    status: "completed"
+                expired:
+                  summary: "Pix expirado"
+                  value:
+                    status: "expired"
+
+        "400":
+          description: "orderId ausente"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "404":
+          description: "Pedido não encontrado"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+      x-wordpress:
+        permission_callback: "__return_true"
+        sanitization:
+          orderId: "absint( wp_unslash( $_GET['orderId'] ) )"
+
+components:
+  schemas:
+    SuccessResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum: [completed]
+        order_id:
+          type: integer
+          description: "ID do pedido WooCommerce confirmado"
+        transaction_status:
+          type: string
+          description: "Status bruto retornado pelo gateway"
+          example: "paid"
+
+    AlreadyPaidResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum: [completed]
+        order_id:
+          type: integer
+        message:
+          type: string
+          example: "Order already processed"
+
+    StatusResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - pending
+            - completed
+            - expired
+          description: >
+            - `pending`: pagamento ainda não confirmado
+            - `completed`: pagamento confirmado (pedido em `processing` ou `completed`)
+            - `expired`: QR Code Pix expirado
+        message:
+          type: string
+          description: "Mensagem adicional (ex.: 'Order not found')"
+
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+        - data
+      properties:
+        code:
+          type: string
+          description: "Código de erro interno (WP_Error code)"
+          example: "missing_transaction_id"
+        message:
+          type: string
+          description: "Mensagem legível"
+          example: "transaction_id is required"
+        data:
+          type: object
+          properties:
+            status:
+              type: integer
+              description: "HTTP status code espelhado"
+              example: 400
+
+  securitySchemes: {}

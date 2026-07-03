@@ -105,7 +105,7 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     public function __construct()
     {
         $this->id = 'lkn_pix_bradesco';
-        $this->icon = '';
+        $this->icon = apply_filters('payment_pix_for_woocommerce_icon_url', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Includes/assets/wordpress_assets/_icon.svg', $this->id);
         $this->has_fields = true;
         $this->method_title = __('Pay with Pix Bradesco', 'payment-gateway-pix-for-woocommerce');
         $this->method_description = __('Payment via PIX through Bradesco API', 'payment-gateway-pix-for-woocommerce');
