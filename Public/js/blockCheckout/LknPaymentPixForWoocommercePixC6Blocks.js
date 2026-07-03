@@ -12,12 +12,29 @@ const ContentPixForWoocommerceC6 = props => {
   // Auto-detect external CPF/CNPJ fields in the DOM
   window.wp.element.useEffect(() => {
     const externalSelectors = '#billing_cpf, #billing_cnpj, #billing_document';
-    const externalEl = document.querySelector(externalSelectors);
-    if (externalEl) {
+    
+    // Check immediately (field may already exist)
+    const existingEl = document.querySelector(externalSelectors);
+    if (existingEl) {
       setHasExternalField(true);
       // Pre-fill from external field
-      setUserCpf(externalEl.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase());
+      setUserCpf(existingEl.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase());
+      return;
     }
+
+    // Watch for delayed appearance (e.g. calculator plugins that add the field asynchronously)
+    const observer = new MutationObserver((_mutations, obs) => {
+      const externalEl = document.querySelector(externalSelectors);
+      if (externalEl) {
+        setHasExternalField(true);
+        setUserCpf(externalEl.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase());
+        obs.disconnect();
+      }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
   }, []);
 
   // Get value from external field on payment setup
