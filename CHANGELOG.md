@@ -1,3 +1,6 @@
+# 1.11.1 - 03/07/2026
+* Ajuste: Detecção do componente de CPF/CNPJ.
+
 # 1.11.0 - 23/06/2026
 * Novo template padronizado para os gateways de pagamento PIX.
 * Ajustes nos gateways de pagamento para detecção do campo de CPF/CNPJ.
