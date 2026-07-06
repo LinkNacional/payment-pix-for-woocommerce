@@ -212,6 +212,9 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.11.2 - 2026/07/06
+* Fix: Payment gateway image in the shortcode checkout version.
+
 # 1.11.1 - 2026/07/03
 * Fix: CPF/CNPJ component detection.
 
