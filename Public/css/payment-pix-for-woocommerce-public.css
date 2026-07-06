@@ -1,0 +1,10 @@
+/**
+ * Pix for WooCommerce — Public CSS
+ *
+ * Loaded only on the checkout page (is_checkout()).
+ */
+
+/* Oculta os ícones dos gateways de pagamento no checkout via shortcode */
+.woocommerce-checkout .wc_payment_method label img {
+    display: none;
+}

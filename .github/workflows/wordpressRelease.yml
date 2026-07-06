@@ -6,7 +6,7 @@ on:
 env:
   PLUGIN_NAME: payment-gateway-pix-for-woocommerce
   PHP_VERSION: "7.4"
-  DEPLOY_TAG: "1.11.1"
+  DEPLOY_TAG: "1.11.2"
 
 jobs:
   deploy-to-wp:
