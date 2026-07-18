@@ -1,3 +1,6 @@
+# 1.11.2 - 06/07/2026
+* Ajuste: Imagem do gateway de pagamento na versão do checkout por shortcode.
+
 # 1.11.1 - 03/07/2026
 * Ajuste: Detecção do componente de CPF/CNPJ.
 
