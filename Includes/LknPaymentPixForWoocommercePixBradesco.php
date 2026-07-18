@@ -361,7 +361,7 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
                 'type' => 'checkbox',
                 'label' => esc_attr__('Enable debug logs.', 'payment-gateway-pix-for-woocommerce') . ' ' . wp_kses_post('<a href="' . esc_url(admin_url('admin.php?page=wc-status&tab=logs')) . '" target="_blank">' . __('See logs', 'payment-gateway-pix-for-woocommerce') . '</a>'),
                 'description' => esc_attr__('Enable this option to log Pix payment events for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
-                'default' =>  'yes',
+                'default' =>  'no',
                 'block_title' => esc_attr__('Debug Mode', 'payment-gateway-pix-for-woocommerce'),
                 'block_sub_title' => esc_attr__('Enable debug logs for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Enable debug logs for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
