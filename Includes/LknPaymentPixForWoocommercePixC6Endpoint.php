@@ -488,7 +488,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             "devedor"    => $devedor,
             "valor"      => [
                 "original" => number_format($order->get_total(), $decimals, '.', ''),
-                "modalidadeAlteracao" => 1
+                "modalidadeAlteracao" => 0
             ],
             "chave" => $pix_key,
             "solicitacaoPagador" => "C6 PIX",
@@ -585,7 +585,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             "devedor" => $devedor,
             "valor"      => [
                 "original" => number_format($amount, 2, '.', ''),
-                "modalidadeAlteracao" => 1
+                "modalidadeAlteracao" => 0
             ],
             "chave" => $pix_key,
             "solicitacaoPagador" => "C6 PIX Test",
@@ -757,11 +757,21 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
     /**
      * Validate webhook payload and extract required data
-     * C6 Bank sends webhook in format: {"pix":[{"endToEndId":"...", "valor":"...", "txid":"..."}]}
+     * C6 Bank sends webhook with pix data inside a JSON-encoded 'information' field:
+     * {"date_time":"...","status":"PAID","information":"{\"pix\":[{\"endToEndId\":\"...\",\"valor\":\"...\",\"txid\":\"...\"}]}"}
      */
     private function validate_webhook_payload($request)
     {
         $payload = $request->get_json_params();
+
+        // C6 Bank wraps the pix array inside a double-encoded 'information' JSON string.
+        // Decode it so the rest of the method can access $payload['pix'] directly.
+        if (isset($payload['information']) && is_string($payload['information'])) {
+            $information = json_decode(wp_unslash($payload['information']), true);
+            if (is_array($information)) {
+                $payload = array_merge($payload, $information);
+            }
+        }
         
         // Validate C6 real webhook format: {"pix":[...]}
         if (empty($payload) || !isset($payload['pix']) || !is_array($payload['pix']) || empty($payload['pix'])) {
