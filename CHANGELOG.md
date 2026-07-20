@@ -1,3 +1,7 @@
+# 1.11.3 - 20/07/2026
+* Ajuste: Carregamento do construtor do gateway de pagamento Bradesco.
+* Ajuste: Parâmetro de requisição do Bradesco + C6.
+
 # 1.11.2 - 06/07/2026
 * Ajuste: Imagem do gateway de pagamento na versão do checkout por shortcode.
 
