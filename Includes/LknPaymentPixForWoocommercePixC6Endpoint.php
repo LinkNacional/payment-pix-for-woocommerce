@@ -424,13 +424,19 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         
         if ($current_status === 'pending') {
             // Obtém o valor recebido da API, ou fallback para o total do pedido
-            // API query retorna: {valor: {original: "..."}} (objeto BCB)
-            // Webhook retorna:     {valor: "..."}              (string)
+            // BCB cobrança concluída retorna array "pix" com o valor real pago
+            // Ex: {valor: {original: "..."}, pix: [{valor: "...", ...}]}
             $value_from_api = true;
-            if (isset($pix_data['valor'])) {
+
+            if (!empty($pix_data['pix']) && is_array($pix_data['pix']) && isset($pix_data['pix'][0]['valor'])) {
+                // Prioridade 1: valor real pago (do array pix) — essencial quando modalidadeAlteracao=1
+                $received_amount = floatval($pix_data['pix'][0]['valor']);
+            } elseif (isset($pix_data['valor'])) {
                 if (is_array($pix_data['valor']) && isset($pix_data['valor']['original'])) {
+                    // API query: {valor: {original: "..."}}
                     $received_amount = floatval($pix_data['valor']['original']);
                 } else {
+                    // Webhook: {valor: "..."}
                     $received_amount = floatval($pix_data['valor']);
                 }
             } else {
