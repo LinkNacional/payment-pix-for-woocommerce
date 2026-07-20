@@ -1,3 +1,6 @@
+# 1.11.4 - 20/07/2026
+* Ajuste: Rótulo de callback do C6.
+  
 # 1.11.3 - 20/07/2026
 * Ajuste: Carregamento do construtor do gateway de pagamento Bradesco.
 * Ajuste: Parâmetro de requisição do Bradesco + C6.
