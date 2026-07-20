@@ -456,7 +456,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 '[lkn_pix_for_woocommerce_c6] ' . sprintf(
                     // translators: %1$s is the payment value formatted by wc_price(), %2$s is the transaction ID.
                     $message_template,
-                    wc_price($received_amount) . ($value_from_api ? ' (C6)' : ' (Order)'),
+                    wc_price($received_amount) . ($value_from_api ? ' (C6)' : ' (Check Bank)'),
                     $pixTxID
                 )
             );
@@ -1017,7 +1017,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 '[lkn_pix_for_woocommerce_c6] ' . sprintf(
                     // translators: %1$s is the received value from C6 API, %2$s is the transaction ID.
                     __('Payment completed via PIX C6 Webhook. TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
-                    wc_price($received_amount) . ($value_from_api ? ' (C6)' : ' (Order)'),
+                    wc_price($received_amount) . ($value_from_api ? ' (C6)' : ' (Check Bank)'),
                     $transaction_data['txid']
                 )
             );
