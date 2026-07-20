@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
 Tested up to: 7.0
-Stable tag: 1.11.2
+Stable tag: 1.11.3
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -212,6 +212,10 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.11.3 - 2026/07/20
+* Fix: Bradesco payment gateway constructor loading.
+* Fix: Request parameter for Bradesco + C6.
+
 # 1.11.2 - 2026/07/06
 * Fix: Payment gateway image in the shortcode checkout version.
 
