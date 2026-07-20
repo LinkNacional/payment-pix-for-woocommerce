@@ -404,7 +404,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
         // PROCESSAR pagamento aprovado 
         if ($status === 'concluida') {
-            self::complete_payment($order_id, $pixTxID, $source);
+            self::complete_payment($order_id, $pixTxID, $source, $pix_data);
         }
 
         return array('status' => $status);
@@ -413,7 +413,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     /**
      * SOLID: Single Responsibility - completa APENAS o pagamento
      */
-    private static function complete_payment($order_id, $pixTxID, $source = 'layout')
+    private static function complete_payment($order_id, $pixTxID, $source = 'layout', $pix_data = array())
     {
         $order = wc_get_order($order_id);
         if (!$order) {
@@ -423,12 +423,30 @@ class LknPaymentPixForWoocommercePixC6Endpoint
         $current_status = $order->get_status();
         
         if ($current_status === 'pending') {
+            // Obtém o valor recebido da API, ou fallback para o total do pedido
+            // API query retorna: {valor: {original: "..."}} (objeto BCB)
+            // Webhook retorna:     {valor: "..."}              (string)
+            $value_from_api = true;
+            if (isset($pix_data['valor'])) {
+                if (is_array($pix_data['valor']) && isset($pix_data['valor']['original'])) {
+                    $received_amount = floatval($pix_data['valor']['original']);
+                } else {
+                    $received_amount = floatval($pix_data['valor']);
+                }
+            } else {
+                $received_amount = $order->get_total();
+                $value_from_api = false;
+            }
+
+            // Armazena o valor recebido no meta do pedido
+            $order->update_meta_data('_c6_pix_valor_api', $received_amount);
+
             // Define a mensagem baseada na origem da confirmação
             $messages = array(
-                // translators: %1$s is the formatted payment value, %2$s is the transaction ID
-                'cron'   => __('Payment completed via PIX C6 Cron. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
-                // translators: %1$s is the formatted payment value, %2$s is the transaction ID
-                'layout' => __('Payment completed via PIX C6 Layout. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                // translators: %1$s is the received value from C6 API, %2$s is the transaction ID
+                'cron'   => __('Payment completed via PIX C6 Cron. TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                // translators: %1$s is the received value from C6 API, %2$s is the transaction ID
+                'layout' => __('Payment completed via PIX C6 Layout. TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
             );
             
             $message_template = isset($messages[$source]) ? $messages[$source] : $messages['layout'];
@@ -438,7 +456,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 '[lkn_pix_for_woocommerce_c6] ' . sprintf(
                     // translators: %1$s is the payment value formatted by wc_price(), %2$s is the transaction ID.
                     $message_template,
-                    wc_price($order->get_total()),
+                    wc_price($received_amount) . ($value_from_api ? ' (C6)' : ' (Order)'),
                     $pixTxID
                 )
             );
@@ -991,12 +1009,15 @@ class LknPaymentPixForWoocommercePixC6Endpoint
                 $order->set_transaction_id($end_to_end_id);
             }
 
+            $received_amount = isset($transaction_data['valor']) ? floatval($transaction_data['valor']) : 0;
+            $value_from_api = isset($transaction_data['valor']);
+
             $order->update_status('processing');
             $order->add_order_note(
                 '[lkn_pix_for_woocommerce_c6] ' . sprintf(
-                    // translators: %1$s is the payment value formatted by wc_price(), %2$s is the transaction ID.
-                    __('Payment completed via PIX C6 Webhook. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
-                    wc_price($order->get_total()),
+                    // translators: %1$s is the received value from C6 API, %2$s is the transaction ID.
+                    __('Payment completed via PIX C6 Webhook. TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                    wc_price($received_amount) . ($value_from_api ? ' (C6)' : ' (Order)'),
                     $transaction_data['txid']
                 )
             );
