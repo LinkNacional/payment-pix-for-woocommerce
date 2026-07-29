@@ -87,6 +87,9 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
 
     public function init_form_fields()
     {
+        $old_settings = get_option('woocommerce_' . $this->id . '_settings', array());
+        $old_hidde = isset($old_settings['hidde_paid_pix']) ? $old_settings['hidde_paid_pix'] : 'yes';
+
         $this->form_fields = array(
             'general' => array(
                 'title' => esc_attr__('General', 'payment-gateway-pix-for-woocommerce'),
@@ -180,6 +183,18 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                 'default' => 'no',
                 'label' => __('Exibir botão de pagamento com Pix durante o checkout.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Exibe o botão "Finalizar e Gerar PIX" no checkout.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'hidde_paid_pix_statuses' => array(
+                'title' => esc_attr__('Hide Pix by order status', 'payment-gateway-pix-for-woocommerce'),
+                'label' => esc_attr__('Select which order statuses hide the Pix QRCode', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'multiselect',
+                'class' => 'wc-enhanced-select',
+                'options' => wc_get_order_statuses(),
+                'desc_tip'    => true,
+                'description' => esc_attr__('Select the order statuses where the Pix QR Code should be hidden on the My Account page.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => ('yes' === $old_hidde)
+                    ? array('wc-processing', 'wc-completed', 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-checkout-draft')
+                    : array(),
             ),
             'title_debug' => array(
                 'title' => esc_attr__('Debug', 'payment-gateway-pix-for-woocommerce'),
@@ -313,6 +328,13 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
         $paymentMethod = $order->get_payment_method();
 
         if ('lkn_rede_pix_for_woocommerce' === $paymentMethod && $order->get_total() > 0) {
+            // Check if Pix should be hidden for selected order statuses
+            $settings = get_option('woocommerce_lkn_rede_pix_for_woocommerce_settings', array());
+            $hidde_paid_pix = isset($settings['hidde_paid_pix_statuses']) ? $settings['hidde_paid_pix_statuses'] : array();
+            if (LknPaymentPixForWoocommerceHelper::shouldHidePix($order, $hidde_paid_pix)) {
+                return;
+            }
+
             $paymentId = $order->get_meta('_lkn_rede_pix_integration_transaction_tid');
             $bas64Image = $order->get_meta('_lkn_rede_pix_integration_transaction_pix_qrcode_base64');
             $pixString = $order->get_meta('_lkn_rede_pix_integration_transaction_pix_code');
@@ -390,6 +412,8 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
         foreach ($settings as $key => $value) {
             if (is_string($value)) {
                 $settings[$key] = sanitize_text_field($value);
+            } elseif (is_array($value)) {
+                $settings[$key] = map_deep($value, 'sanitize_text_field');
             }
         }
 

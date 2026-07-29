@@ -338,6 +338,13 @@ p.submit {
     transition: border-color 0.2s;
 }
 
+/* Fix select2 container width — overrides inline width set by select2 JS and other plugins */
+/* Specificity 0,6,0 — beats other plugins' .select2.select2-container.select2-container--default.select2-container--below.select2-container--focus (0,5,0) */
+.admin-gateway-page-wrapper .admin-gateway-field-component-bg .admin-gateway-field-input-wrapper .select2.select2-container.select2-container--default {
+    width: 400px !important;
+    max-width: 400px;
+}
+
 /* Card Update */
 
 .block-status-card {
@@ -526,6 +533,11 @@ p.submit {
 
     .admin-gateway-file {
         max-width: 240px;
+    }
+
+    .admin-gateway-page-wrapper .admin-gateway-field-component-bg .admin-gateway-field-input-wrapper .select2.select2-container.select2-container--default {
+        width: 250px !important;
+        max-width: 250px;
     }
 
     .admin-gateway-block {

@@ -98,6 +98,35 @@ class LknPaymentPixForWoocommerceHelper
         return $start . $censored . $end;
     }
 
+    /**
+     * Check if Pix QR Code should be hidden for a given order based on the gateway option.
+     *
+     * Supports backward compatibility with old 'yes'/'no' string values,
+     * and the new array-based multiselect of order statuses.
+     *
+     * @param \WC_Order $order       The WooCommerce order object.
+     * @param mixed     $optionValue The gateway option value (string 'yes'/'no' or array of wc-prefixed statuses).
+     * @return bool True if the QR code should be hidden.
+     */
+    public static function shouldHidePix($order, $optionValue): bool
+    {
+        // Backward compatibility: old checkbox format
+        if ('yes' === $optionValue) {
+            return in_array($order->get_status(), array('processing', 'completed'), true);
+        }
+
+        if ('no' === $optionValue || empty($optionValue)) {
+            return false;
+        }
+
+        // New multiselect format: optionValue is an array of 'wc-' prefixed statuses
+        if (is_array($optionValue)) {
+            return in_array('wc-' . $order->get_status(), $optionValue, true);
+        }
+
+        return false;
+    }
+
     public function isValidGatewayId($gateway_id): bool
     {
         if (is_array(PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS)) {

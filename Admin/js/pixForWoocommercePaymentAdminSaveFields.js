@@ -58,13 +58,19 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
     // Pega todos os campos do formulário
     jQuery('form [name^="woocommerce_' + gatewayId + '_"]').each(function () {
         var name = jQuery(this).attr('name').replace('woocommerce_' + gatewayId + '_', '');
+        // Strip [] suffix used by multiselect fields
+        name = name.replace(/\[\]$/, '');
         var type = jQuery(this).attr('type');
+        var isMultiple = jQuery(this).prop('multiple');
         if (type === 'checkbox') {
             settings[name] = jQuery(this).is(':checked') ? 'yes' : 'no';
         } else if (type === 'radio') {
             if (jQuery(this).is(':checked')) {
                 settings[name] = jQuery(this).val();
             }
+        } else if (isMultiple) {
+            // <select multiple> — .val() returns an array
+            settings[name] = jQuery(this).val() || [];
         } else if (type === 'file') {
             // Adiciona o arquivo ao FormData
             if (this.files && this.files.length > 0) {

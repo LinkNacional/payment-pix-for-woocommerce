@@ -87,7 +87,7 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     /**
      * Ocultar PIX após pagamento
      */
-    public $hidde_paid_pix;
+    public $hidde_paid_pix_statuses;
 
     /**
      * Posição de exibição do PIX
@@ -132,7 +132,7 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
         $this->pix_expiration_minutes = $this->get_option('pix_expiration_minutes', 30);
         $this->generate_pix_after_expiration = $this->get_option('generate_pix_after_expiration', 'no');
         $this->generate_pix_button = $this->get_option('generate_pix_button', 'yes');
-        $this->hidde_paid_pix = $this->get_option('hidde_paid_pix', 'no');
+        $this->hidde_paid_pix_statuses = $this->get_option('hidde_paid_pix_statuses', array());
         $this->pix_display_position = $this->get_option('pix_display_position', 'before');
         $this->debug = 'yes' === $this->get_option('debug', 'no');
 
@@ -173,6 +173,9 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
      */
     public function init_form_fields()
     {
+        $old_settings = get_option('woocommerce_' . $this->id . '_settings', array());
+        $old_hidde = isset($old_settings['hidde_paid_pix']) ? $old_settings['hidde_paid_pix'] : 'yes';
+
         $this->form_fields = array(
             'title_general' => array(
                 'title' => esc_attr__('General settings', 'payment-gateway-pix-for-woocommerce'),
@@ -327,16 +330,20 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
                 'block_sub_title' => esc_attr__('Show Pix payment button for customers.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Show Pix payment button on the checkout page.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'hidde_paid_pix' => array(
-                'title' => esc_attr__('Hide Pix after payment', 'payment-gateway-pix-for-woocommerce'),
-                'label' => esc_attr__('Hide Pix QRCode for logged in customers with processing or completed order', 'payment-gateway-pix-for-woocommerce'),
-                'type' => 'checkbox',
+            'hidde_paid_pix_statuses' => array(
+                'title' => esc_attr__('Hide Pix by order status', 'payment-gateway-pix-for-woocommerce'),
+                'label' => esc_attr__('Select which order statuses hide the Pix QRCode', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'multiselect',
+                'class' => 'wc-enhanced-select',
+                'options' => wc_get_order_statuses(),
                 'desc_tip'    => true,
-                'description' => esc_attr__('Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'payment-gateway-pix-for-woocommerce'),
-                'default' =>  'no',
+                'description' => esc_attr__('Select the order statuses where the Pix QR Code should be hidden on the My Account page.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => ('yes' === $old_hidde)
+                    ? array('wc-processing', 'wc-completed', 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-checkout-draft')
+                    : array(),
                 'block_title' => esc_attr__('Hide Pix QRCode', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => esc_attr__('Hide Pix QRCode for completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Hide Pix QRCode for customers with completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Hide Pix QRCode for selected order statuses.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Hide Pix QRCode for customers with selected order statuses.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'pix_display_position' => array(
                 'title' => esc_attr__('PIX Display Position', 'payment-gateway-pix-for-woocommerce'),
@@ -741,6 +748,8 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
         foreach ($settings as $key => $value) {
             if (is_string($value)) {
                 $settings[$key] = sanitize_text_field($value);
+            } elseif (is_array($value)) {
+                $settings[$key] = map_deep($value, 'sanitize_text_field');
             }
         }
 
@@ -1000,8 +1009,8 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
             return;
         }
 
-        // Check if Pix should be hidden for completed/processing orders
-        if ($this->hidde_paid_pix === 'yes' && in_array($order->get_status(), array('processing', 'completed'))) {
+        // Check if Pix should be hidden for selected order statuses
+        if (LknPaymentPixForWoocommerceHelper::shouldHidePix($order, $this->hidde_paid_pix_statuses)) {
             return;
         }
 
@@ -1022,8 +1031,8 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
             return;
         }
 
-        // Check if Pix should be hidden for completed/processing orders
-        if ($this->hidde_paid_pix === 'yes' && in_array($order->get_status(), array('processing', 'completed'))) {
+        // Check if Pix should be hidden for selected order statuses
+        if (LknPaymentPixForWoocommerceHelper::shouldHidePix($order, $this->hidde_paid_pix_statuses)) {
             return;
         }
 
