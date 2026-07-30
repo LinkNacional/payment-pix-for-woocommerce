@@ -47,6 +47,10 @@ jQuery(document).ready(function ($) {
             nonce = pixBradescoAdminNonces.test_integration;
             action = 'pixforwoo_test_bradesco_pix_charge';
             gatewayType = 'bradesco';
+        } else if (typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.test_integration) {
+            nonce = pixBBAdminNonces.test_integration;
+            action = 'pixforwoo_test_bb_pix_charge';
+            gatewayType = 'bb';
         }
         
         if (!nonce || !action) {
@@ -71,6 +75,9 @@ jQuery(document).ready(function ($) {
             // SICOOB uses access_token instead of client_secret
             requestData.access_token = $('#access_token').val();
         } else if (gatewayType === 'bradesco') {
+            requestData.client_id = client_id;
+            requestData.client_secret = client_secret;
+        } else if (gatewayType === 'bb') {
             requestData.client_id = client_id;
             requestData.client_secret = client_secret;
         }
@@ -158,6 +165,9 @@ jQuery(document).ready(function ($) {
             } else if (typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.register_webhook) {
                 nonce = pixBradescoAdminNonces.register_webhook;
                 action = 'pixforwoo_register_bradesco_webhook';
+            } else if (typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.register_webhook) {
+                nonce = pixBBAdminNonces.register_webhook;
+                action = 'pixforwoo_register_bb_webhook';
             }
             
             if (!nonce || !action) {
@@ -210,6 +220,14 @@ jQuery(document).ready(function ($) {
             nonce = pixSicoobAdminNonces.save_settings;
             action = 'pixforwoo_get_sicoob_webhook_status';
             bankName = 'SICOOB Bank';
+        } else if (typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.save_settings) {
+            nonce = pixBradescoAdminNonces.save_settings;
+            action = 'pixforwoo_get_bradesco_webhook_status';
+            bankName = 'Bradesco Bank';
+        } else if (typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.save_settings) {
+            nonce = pixBBAdminNonces.save_settings;
+            action = 'pixforwoo_get_bb_webhook_status';
+            bankName = 'Banco do Brasil';
         } else if (typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.save_settings) {
             nonce = pixCieloAdminNonces.save_settings;
             action = 'pixforwoo_get_cielo_webhook_status';
@@ -374,6 +392,9 @@ jQuery(document).ready(function ($) {
         } else if (typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.webhook_status) {
             webhookStatus = pixBradescoAdminNonces.webhook_status;
             bankName = 'Bradesco Bank';
+        } else if (typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.webhook_status) {
+            webhookStatus = pixBBAdminNonces.webhook_status;
+            bankName = 'Banco do Brasil';
         } else if (typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.webhook_status) {
             webhookStatus = pixCieloAdminNonces.webhook_status;
             bankName = 'Cielo';

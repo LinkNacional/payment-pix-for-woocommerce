@@ -56,7 +56,7 @@ foreach ($form_fields as $key => $field) {
                                 }
                             }
                         ?>
-                        <div class="admin-gateway-field-parent-flex">
+                        <div class="admin-gateway-field-parent-flex" data-field="<?php echo esc_attr($key); ?>">
                             <div class="admin-gateway-field-label-desc">
                                 <?php if (!empty($field['title']) && $field['type'] !== 'title'): ?>
                                     <span class="admin-gateway-label">
