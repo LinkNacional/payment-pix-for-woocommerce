@@ -89,7 +89,7 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
                     // Cria o elemento do zero se não existir
                     var $newFileCurrent = jQuery(
                         '<div class="admin-gateway-file-current">' +
-                        '<span>Last file uploaded: <strong>' + fileName + '</strong></span>' +
+                        '<span>' + (pixAdminFieldsL10n.lastFileUploaded || 'Last file uploaded: ') + ' <strong>' + fileName + '</strong></span>' +
                         '</div>'
                     );
                     // Insere logo após o campo file
@@ -125,7 +125,7 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
     }
     
     if (!nonce) {
-        alert('Erro de segurança: nonce não encontrado!');
+        alert(pixAdminFieldsL10n.nonceNotFound || 'Security error: nonce not found!');
         return;
     }
 
@@ -143,19 +143,19 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
     .success(function(response) {
         // WordPress retornou success: true
         if (response.success) {
-            alert(response.data.message || 'Configurações salvas com sucesso!');
+            alert(response.data.message || (pixAdminFieldsL10n.settingsSaved || 'Settings saved successfully!'));
             
             // WEBHOOK: Refresh webhook status indicator after save (C6, SICOOB and Bradesco)
             if ((actionSuffix === 'c6' || actionSuffix === 'sicoob' || actionSuffix === 'bradesco' || actionSuffix === 'bb') && typeof updateWebhookStatusFromServer === 'function') {
                 updateWebhookStatusFromServer();
             }
         } else {
-            alert('Erro: ' + (response.data.message || 'Ocorreu um erro ao salvar as configurações.'));
+            alert((pixAdminFieldsL10n.errorPrefix || 'Error: ') + (response.data.message || (pixAdminFieldsL10n.errorSaving || 'An error occurred while saving settings.')));
         }
     })
     .error(function(xhr) {
         const response = xhr.responseJSON;
-        const message = response?.data?.message || 'Ocorreu um erro inesperado.';
+        const message = response?.data?.message || (pixAdminFieldsL10n.unexpectedError || 'An unexpected error occurred.');
         
         console.error('Erro AJAX:', xhr.status, message);
         alert('Erro: ' + message);

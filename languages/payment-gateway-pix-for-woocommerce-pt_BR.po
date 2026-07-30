@@ -1,0 +1,2953 @@
+# Copyright (C) 2024 Link Nacional
+# This file is distributed under the GNU General Public License v3 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Pix for WooCommerce v1.0.0\n"
+"Report-Msgid-Bugs-To: Link Nacional <contato@linknacional.com>\n"
+"POT-Creation-Date: 2026-07-30 15:43-0300\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: Link Nacional <contato@linknacional.com>\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Textdomain-Support: yes\n"
+"X-Generator: Poedit 3.4.2\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: __;_e;esc_html_e;esc_html_x:1,2c;esc_html__;"
+"esc_attr_e;esc_attr_x:1,2c;esc_attr__;_ex:1,2c;_nx:4c,1,2;_nx_noop:4c,1,2;"
+"_x:1,2c;_n:1,2;_n_noop:1,2;__ngettext:1,2;__ngettext_noop:1,2;_c,_nc:4c,1,2\n"
+"X-Poedit-Basepath: ..\n"
+"X-Poedit-SearchPath-0: .\n"
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:162
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:266
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:489
+msgid "Last file uploaded:"
+msgstr "Último arquivo enviado:"
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:163
+msgid "Security error: nonce not found!"
+msgstr "Erro de segurança: nonce não encontrado!"
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:164
+#: Includes/LknPaymentPixForWoocommercePix.php:331
+#: Includes/LknPaymentPixForWoocommercePixBB.php:912
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:832
+#: Includes/LknPaymentPixForWoocommercePixC6.php:919
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:526
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:524
+#: Includes/LknPaymentPixForWoocommercePixRede.php:425
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:638
+msgid "Settings saved successfully!"
+msgstr "Configurações salvas com sucesso!"
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:165
+msgid "Error: "
+msgstr "Erro: "
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:166
+msgid "An error occurred while saving settings."
+msgstr "Ocorreu um erro ao salvar as configurações."
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:167
+msgid "An unexpected error occurred."
+msgstr "Ocorreu um erro inesperado."
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:171
+msgid "Testing integration..."
+msgstr "Testando integração..."
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:172
+msgid "Security error: nonce not found."
+msgstr "Erro de segurança: nonce não encontrado."
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:173
+msgid "PIX successfully created!"
+msgstr "PIX criado com sucesso!"
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:174
+msgid "Unknown error."
+msgstr "Erro desconhecido."
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:175
+msgid "AJAX request failed."
+msgstr "Falha na requisição AJAX."
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:176
+msgid "Processing..."
+msgstr "Processando..."
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:177
+msgid "Registering webhook..."
+msgstr "Registrando webhook..."
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:178
+msgid "Unknown error occurred while registering webhook."
+msgstr "Erro desconhecido ao registrar webhook."
+
+#: Admin/LknPaymentPixForWoocommerceAdmin.php:179
+msgid "Register Webhook with "
+msgstr "Registrar Webhook com "
+
+#: Includes/LknPaymentPixForWoocommerce.php:416
+msgid "Every 1 Minute"
+msgstr "A cada 1 minuto"
+
+#: Includes/LknPaymentPixForWoocommerce.php:464
+msgid "Settings"
+msgstr "Configurações"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:22
+#: Includes/LknPaymentPixForWoocommercePix.php:102
+msgid "Pay with the Pix QR Code"
+msgstr "Pague com o código QR do Pix"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:23
+msgid "Enables and configures payments with Pix"
+msgstr "Habilita e configura pagamentos com Pix"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:59
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1222
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1142
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:420
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:71
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:540
+#: Includes/LknPaymentPixForWoocommercePixRede.php:372
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:584
+msgid "Copied!"
+msgstr "Copiado!"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:86
+#: Includes/LknPaymentPixForWoocommercePixBB.php:190
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:181
+#: Includes/LknPaymentPixForWoocommercePixC6.php:191
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:95
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:171
+msgid "General settings"
+msgstr "Configurações gerais"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:90
+#: Includes/LknPaymentPixForWoocommercePixBB.php:194
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:185
+#: Includes/LknPaymentPixForWoocommercePixC6.php:195
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:100
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:99
+#: Includes/LknPaymentPixForWoocommercePixRede.php:99
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:175
+msgid "Enable/Disable"
+msgstr "Ativar/Desativar"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:92
+#: Includes/LknPaymentPixForWoocommercePixBB.php:196
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:187
+#: Includes/LknPaymentPixForWoocommercePixC6.php:197
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:101
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:177
+msgid "Enables payment with Pix"
+msgstr "Permite pagamento com Pix"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:94
+#: Includes/LknPaymentPixForWoocommercePixBB.php:199
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:190
+#: Includes/LknPaymentPixForWoocommercePixC6.php:200
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:103
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:180
+msgid "Enable Pix Payment"
+msgstr "Ativar Pagamento Pix"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:95
+#: Includes/LknPaymentPixForWoocommercePixBB.php:200
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:191
+#: Includes/LknPaymentPixForWoocommercePixC6.php:201
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:104
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:181
+msgid "Activate or deactivate Pix for your store."
+msgstr "Ative ou desative o Pix para sua loja."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:96
+#: Includes/LknPaymentPixForWoocommercePixBB.php:201
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:192
+#: Includes/LknPaymentPixForWoocommercePixC6.php:202
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:105
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:182
+msgid "Enable or disable Pix payment for your store."
+msgstr "Ativar ou desativar o pagamento Pix para sua loja."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:99
+#: Includes/LknPaymentPixForWoocommercePixBB.php:204
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:195
+#: Includes/LknPaymentPixForWoocommercePixC6.php:205
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:111
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:108
+#: Includes/LknPaymentPixForWoocommercePixRede.php:110
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:185
+msgid "Title"
+msgstr "Título"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:101
+#: Includes/LknPaymentPixForWoocommercePixBB.php:206
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:197
+#: Includes/LknPaymentPixForWoocommercePixC6.php:207
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:110
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:187
+msgid "This field controls the title which the user sees during checkout."
+msgstr "Este campo controla o título que o usuário vê durante o checkout."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:104
+#: Includes/LknPaymentPixForWoocommercePixBB.php:209
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:200
+#: Includes/LknPaymentPixForWoocommercePixC6.php:210
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:113
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:113
+#: Includes/LknPaymentPixForWoocommercePixRede.php:112
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:190
+msgid "Checkout Title"
+msgstr "Título no Checkout"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:105
+#: Includes/LknPaymentPixForWoocommercePixBB.php:210
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:201
+#: Includes/LknPaymentPixForWoocommercePixC6.php:211
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:114
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:123
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:114
+#: Includes/LknPaymentPixForWoocommercePixRede.php:113
+#: Includes/LknPaymentPixForWoocommercePixRede.php:122
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:191
+msgid "Displayed to customers during checkout."
+msgstr "Exibido para os clientes durante o checkout."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:106
+#: Includes/LknPaymentPixForWoocommercePixBB.php:211
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:202
+#: Includes/LknPaymentPixForWoocommercePixC6.php:212
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:115
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:192
+msgid "Set the title for Pix payment on checkout."
+msgstr "Defina o título para pagamento Pix no checkout."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:109
+#: Includes/LknPaymentPixForWoocommercePixBB.php:214
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:205
+#: Includes/LknPaymentPixForWoocommercePixC6.php:215
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:120
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:118
+#: Includes/LknPaymentPixForWoocommercePixRede.php:119
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:195
+msgid "Description"
+msgstr "Descrição"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:111
+#: Includes/LknPaymentPixForWoocommercePixBB.php:216
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:207
+#: Includes/LknPaymentPixForWoocommercePixC6.php:217
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:120
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:197
+msgid "Enter the description that will be shown to the user during checkout."
+msgstr "Digite a descrição que será exibida ao usuário durante o checkout."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:112
+msgid "Pay for your purchase with pix using Pix QR Code"
+msgstr "Pague sua compra com Pix utilizando o código QR do Pix"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:114
+#: Includes/LknPaymentPixForWoocommercePixBB.php:219
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:210
+#: Includes/LknPaymentPixForWoocommercePixC6.php:220
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:122
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:123
+#: Includes/LknPaymentPixForWoocommercePixRede.php:121
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:200
+msgid "Checkout Description"
+msgstr "Descrição no Checkout"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:115
+#: Includes/LknPaymentPixForWoocommercePixBB.php:220
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:211
+#: Includes/LknPaymentPixForWoocommercePixC6.php:221
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:124
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:201
+msgid "Shown to customers during checkout."
+msgstr "Exibida para os clientes durante o checkout."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:116
+#: Includes/LknPaymentPixForWoocommercePixBB.php:221
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:212
+#: Includes/LknPaymentPixForWoocommercePixC6.php:222
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:125
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:202
+msgid "Description shown to customers during checkout."
+msgstr "Descrição exibida para os clientes durante o checkout."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:119
+msgid "Key Type"
+msgstr "Tipo de Chave"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:121
+msgid "Select the type of PIX key."
+msgstr "Selecione o tipo de chave PIX."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:125
+msgid "Phone"
+msgstr "Telefone"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:126
+msgid "CPF"
+msgstr "CPF"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:127
+msgid "CNPJ"
+msgstr "CNPJ"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:128
+msgid "Email"
+msgstr "E-mail"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:129
+msgid "Random key"
+msgstr "Chave aleatória"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:133
+#: Includes/LknPaymentPixForWoocommercePixBB.php:246
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:237
+#: Includes/LknPaymentPixForWoocommercePixC6.php:247
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:227
+msgid "Pix Key"
+msgstr "Chave Pix"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:138
+msgid "Enter the PIX key to be used for donations."
+msgstr "Digite a chave PIX para ser usada para doações."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:143
+msgid "Beneficiary Name"
+msgstr "Nome do Beneficiário"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:145
+msgid "Enter the name of the key beneficiary."
+msgstr "Digite o nome do beneficiário da chave."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:150
+msgid "Beneficiary City"
+msgstr "Cidade do Beneficiário"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:152
+msgid "Enter the city of the key beneficiary."
+msgstr "Digite a cidade do beneficiário da chave."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:157
+#: Includes/LknPaymentPixForWoocommercePixBB.php:357
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:334
+#: Includes/LknPaymentPixForWoocommercePixC6.php:341
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:192
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:189
+#: Includes/LknPaymentPixForWoocommercePixRede.php:188
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:300
+msgid "Hide Pix by order status"
+msgstr "Ocultar Pix por status do pedido"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:158
+#: Includes/LknPaymentPixForWoocommercePixBB.php:358
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:335
+#: Includes/LknPaymentPixForWoocommercePixC6.php:342
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:193
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:190
+#: Includes/LknPaymentPixForWoocommercePixRede.php:189
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:301
+msgid "Select which order statuses hide the Pix QRCode"
+msgstr "Selecione quais status de pedido ocultam o QR Code do Pix"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:163
+#: Includes/LknPaymentPixForWoocommercePixBB.php:363
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:340
+#: Includes/LknPaymentPixForWoocommercePixC6.php:347
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:198
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:195
+#: Includes/LknPaymentPixForWoocommercePixRede.php:194
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:306
+msgid ""
+"Select the order statuses where the Pix QR Code should be hidden on the My "
+"Account page."
+msgstr ""
+"Selecione os status de pedido em que o QR Code do Pix deve ficar oculto na "
+"página Minha Conta."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:169
+#: Includes/LknPaymentPixForWoocommercePix.php:173
+#: Includes/LknPaymentPixForWoocommercePixBB.php:390
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:367
+#: Includes/LknPaymentPixForWoocommercePixC6.php:374
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:204
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:208
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:201
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:205
+#: Includes/LknPaymentPixForWoocommercePixRede.php:200
+#: Includes/LknPaymentPixForWoocommercePixRede.php:204
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:333
+msgid "Debug"
+msgstr "Depuração"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:175
+#: Includes/LknPaymentPixForWoocommercePixBB.php:392
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:369
+#: Includes/LknPaymentPixForWoocommercePixC6.php:376
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:207
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:335
+msgid "Enable debug logs."
+msgstr "Habilitar registros de depuração."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:175
+#: Includes/LknPaymentPixForWoocommercePixBB.php:392
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:369
+#: Includes/LknPaymentPixForWoocommercePixC6.php:376
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:207
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:335
+msgid "See logs"
+msgstr "Ver logs"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:176
+#: Includes/LknPaymentPixForWoocommercePixBB.php:393
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:370
+#: Includes/LknPaymentPixForWoocommercePixC6.php:377
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:209
+#: Includes/LknPaymentPixForWoocommercePixRede.php:205
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:336
+msgid "Enable this option to log Pix payment events for troubleshooting."
+msgstr ""
+"Ative esta opção para registrar eventos de pagamento Pix para solução de "
+"problemas."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:178
+#: Includes/LknPaymentPixForWoocommercePixBB.php:395
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:372
+#: Includes/LknPaymentPixForWoocommercePixC6.php:379
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:210
+#: Includes/LknPaymentPixForWoocommercePixRede.php:206
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:338
+msgid "Debug Mode"
+msgstr "Modo de Depuração"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:179
+#: Includes/LknPaymentPixForWoocommercePix.php:180
+#: Includes/LknPaymentPixForWoocommercePixBB.php:396
+#: Includes/LknPaymentPixForWoocommercePixBB.php:397
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:373
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:374
+#: Includes/LknPaymentPixForWoocommercePixC6.php:380
+#: Includes/LknPaymentPixForWoocommercePixC6.php:381
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:211
+#: Includes/LknPaymentPixForWoocommercePixRede.php:207
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:339
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:340
+msgid "Enable debug logs for troubleshooting."
+msgstr "Habilitar registros de depuração para solução de problemas."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:183
+#: Includes/LknPaymentPixForWoocommercePix.php:187
+#: Includes/LknPaymentPixForWoocommercePix.php:189
+#: Includes/LknPaymentPixForWoocommercePix.php:191
+#: Includes/LknPaymentPixForWoocommercePixBB.php:400
+#: Includes/LknPaymentPixForWoocommercePixBB.php:402
+#: Includes/LknPaymentPixForWoocommercePixBB.php:405
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:377
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:379
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:382
+#: Includes/LknPaymentPixForWoocommercePixC6.php:384
+#: Includes/LknPaymentPixForWoocommercePixC6.php:386
+#: Includes/LknPaymentPixForWoocommercePixC6.php:389
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:343
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:345
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:348
+msgid "Test Integration"
+msgstr "Testar Integração"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:190
+#: Includes/LknPaymentPixForWoocommercePixBB.php:403
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:380
+#: Includes/LknPaymentPixForWoocommercePixC6.php:387
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:346
+msgid "Click to test the integration after saving your settings."
+msgstr "Clique para testar a integração após salvar suas configurações."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:192
+#: Includes/LknPaymentPixForWoocommercePix.php:193
+#: Includes/LknPaymentPixForWoocommercePixBB.php:406
+#: Includes/LknPaymentPixForWoocommercePixBB.php:407
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:383
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:384
+#: Includes/LknPaymentPixForWoocommercePixC6.php:390
+#: Includes/LknPaymentPixForWoocommercePixC6.php:391
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:349
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:350
+msgid "Test your Pix integration after saving."
+msgstr "Teste sua integração Pix após salvar."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:234
+msgid ""
+"PIX key is not configured. Please set the PIX key in the plugin settings."
+msgstr ""
+"Chave PIX não está configurada. Por favor, defina a chave PIX nas "
+"configurações do plugin."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:282
+msgid "Download QR Code"
+msgstr "Baixar QR Code"
+
+#: Includes/LknPaymentPixForWoocommercePix.php:309
+#: Includes/LknPaymentPixForWoocommercePixBB.php:788
+#: Includes/LknPaymentPixForWoocommercePixBB.php:971
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1030
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:736
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:891
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:950
+#: Includes/LknPaymentPixForWoocommercePixC6.php:838
+#: Includes/LknPaymentPixForWoocommercePixC6.php:971
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1027
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1148
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:502
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:596
+msgid "Insufficient permissions."
+msgstr "Permissões insuficientes."
+
+#: Includes/LknPaymentPixForWoocommercePix.php:327
+#: Includes/LknPaymentPixForWoocommercePixBB.php:816
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:757
+#: Includes/LknPaymentPixForWoocommercePixC6.php:859
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:522
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:520
+#: Includes/LknPaymentPixForWoocommercePixRede.php:421
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:614
+msgid "Invalid settings data"
+msgstr "Dados de configurações inválidos"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:115
+#: Includes/LknPaymentPixForWoocommercePixBB.php:207
+msgid "Pay with Pix Banco do Brasil"
+msgstr "Pagar com Pix Banco do Brasil"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:116
+msgid "Payment via PIX through Banco do Brasil API"
+msgstr "Pagamento via PIX através da API do Banco do Brasil"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:197
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:188
+#: Includes/LknPaymentPixForWoocommercePixC6.php:198
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:178
+msgid "Enable this option to allow customers to pay using Pix."
+msgstr "Ative esta opção para permitir que os clientes paguem usando Pix."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:217
+msgid "Pay for your purchase with Pix using Banco do Brasil."
+msgstr "Pague sua compra com Pix utilizando o Banco do Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:224
+#: Includes/LknPaymentPixForWoocommercePixBB.php:233
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:215
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:224
+#: Includes/LknPaymentPixForWoocommercePixC6.php:225
+#: Includes/LknPaymentPixForWoocommercePixC6.php:234
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:129
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:131
+#: Includes/LknPaymentPixForWoocommercePixRede.php:128
+#: Includes/LknPaymentPixForWoocommercePixRede.php:130
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:205
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:214
+msgid "Environment"
+msgstr "Ambiente"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:226
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:217
+#: Includes/LknPaymentPixForWoocommercePixC6.php:227
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:130
+#: Includes/LknPaymentPixForWoocommercePixRede.php:129
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:207
+msgid "Select the environment for Pix integration."
+msgstr "Selecione o ambiente para integração Pix."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:230
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:221
+#: Includes/LknPaymentPixForWoocommercePixC6.php:231
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:211
+msgid "Sandbox"
+msgstr "Sandbox"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:231
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:222
+#: Includes/LknPaymentPixForWoocommercePixC6.php:232
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:135
+#: Includes/LknPaymentPixForWoocommercePixRede.php:135
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:212
+msgid "Production"
+msgstr "Produção"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:234
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:225
+#: Includes/LknPaymentPixForWoocommercePixC6.php:235
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:132
+#: Includes/LknPaymentPixForWoocommercePixRede.php:131
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:215
+msgid "Choose between test or production environment."
+msgstr "Escolha entre ambiente de teste ou produção."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:235
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:226
+#: Includes/LknPaymentPixForWoocommercePixC6.php:236
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:139
+#: Includes/LknPaymentPixForWoocommercePixRede.php:138
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:216
+msgid "Select the environment for Pix API requests."
+msgstr "Selecione o ambiente para requisições da API Pix."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:238
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:229
+#: Includes/LknPaymentPixForWoocommercePixC6.php:239
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:142
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:153
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:137
+#: Includes/LknPaymentPixForWoocommercePixRede.php:141
+#: Includes/LknPaymentPixForWoocommercePixRede.php:152
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:219
+msgid "Credentials"
+msgstr "Credenciais"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:243
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:234
+#: Includes/LknPaymentPixForWoocommercePixC6.php:244
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:143
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:154
+#: Includes/LknPaymentPixForWoocommercePixRede.php:142
+#: Includes/LknPaymentPixForWoocommercePixRede.php:153
+msgid "Enter your credentials."
+msgstr "Insira suas credenciais."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:247
+msgid "Your registered Pix key at Banco do Brasil."
+msgstr "Sua chave Pix registrada no Banco do Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:248
+msgid "Your Pix key registered at Banco do Brasil."
+msgstr "Sua chave Pix registrada no Banco do Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:251
+msgid "Banco do Brasil App Key"
+msgstr "App Key do Banco do Brasil"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:256
+msgid "Enter your Banco do Brasil App Key (gw-dev-app-key)."
+msgstr "Insira sua App Key do Banco do Brasil (gw-dev-app-key)."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:259
+msgid "App Key"
+msgstr "App Key"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:260
+msgid ""
+"Provided by Banco do Brasil developer portal. Sent as gw-dev-app-key query "
+"parameter."
+msgstr ""
+"Fornecida pelo portal do desenvolvedor do Banco do Brasil. Enviada como "
+"parâmetro de consulta gw-dev-app-key."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:261
+msgid "Your Banco do Brasil App Key for API requests."
+msgstr "Sua App Key do Banco do Brasil para requisições da API."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:265
+msgid "Banco do Brasil Client ID"
+msgstr "Client ID do Banco do Brasil"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:270
+msgid "Enter your Banco do Brasil Client ID."
+msgstr "Insira seu Client ID do Banco do Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:273
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:250
+#: Includes/LknPaymentPixForWoocommercePixC6.php:260
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:240
+msgid "Client ID"
+msgstr "Client ID"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:274
+#: Includes/LknPaymentPixForWoocommercePixBB.php:288
+msgid "Provided by Banco do Brasil for API access."
+msgstr "Fornecido pelo Banco do Brasil para acesso à API."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:275
+msgid "Your Banco do Brasil Client ID."
+msgstr "Seu Client ID do Banco do Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:279
+msgid "Banco do Brasil Client Secret"
+msgstr "Client Secret do Banco do Brasil"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:284
+msgid "Enter your Banco do Brasil Client Secret."
+msgstr "Insira seu Client Secret do Banco do Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:287
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:264
+#: Includes/LknPaymentPixForWoocommercePixC6.php:274
+msgid "Client Secret"
+msgstr "Client Secret"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:289
+msgid "Your Banco do Brasil Client Secret."
+msgstr "Seu Client Secret do Banco do Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:293
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:270
+#: Includes/LknPaymentPixForWoocommercePixC6.php:280
+msgid "Certificates"
+msgstr "Certificados"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:295
+msgid ""
+"Upload your certificate (.pem, .crt, .cert) and private key (.key) files."
+msgstr ""
+"Envie seus arquivos de certificado (.pem, .crt, .cert) e chave privada (."
+"key)."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:299
+msgid "Certificate (.pem/.crt)"
+msgstr "Certificado (.pem/.crt)"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:300
+#: Includes/LknPaymentPixForWoocommercePixBB.php:311
+msgid "Required for mTLS authentication with BB in production."
+msgstr "Necessário para autenticação mTLS com o BB em produção."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:301
+msgid ""
+"Upload the certificate file in PEM format. Both .pem and .crt extensions are "
+"accepted — they are the same format."
+msgstr ""
+"Envie o arquivo de certificado no formato PEM. Ambas as extensões .pem e ."
+"crt são aceitas — são o mesmo formato."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:304
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:281
+#: Includes/LknPaymentPixForWoocommercePixC6.php:290
+msgid "Certificate .key File"
+msgstr "Arquivo .key do Certificado"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:306
+msgid "Upload your private key file (.key)."
+msgstr "Envie seu arquivo de chave privada (.key)."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:310
+msgid "Private Key (.key)"
+msgstr "Chave Privada (.key)"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:312
+msgid ""
+"Upload the private key file in PEM format. Must match the certificate above."
+msgstr ""
+"Envie o arquivo de chave privada no formato PEM. Deve corresponder ao "
+"certificado acima."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:316
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:293
+#: Includes/LknPaymentPixForWoocommercePixC6.php:301
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:260
+msgid "Additional Resources"
+msgstr "Recursos adicionais"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:320
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:297
+#: Includes/LknPaymentPixForWoocommercePixC6.php:305
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:264
+msgid "Expiration option"
+msgstr "Opção de expiração"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:322
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:299
+#: Includes/LknPaymentPixForWoocommercePixC6.php:307
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:266
+msgid "Set the expiration time for Pix payment."
+msgstr "Defina o tempo de expiração para pagamento Pix."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:329
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:306
+#: Includes/LknPaymentPixForWoocommercePixC6.php:313
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:272
+msgid "Pix Expiration Time (minutes)"
+msgstr "Tempo de Expiração do Pix (minutos)"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:330
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:307
+#: Includes/LknPaymentPixForWoocommercePixC6.php:314
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:273
+msgid "Set how long Pix payment is valid."
+msgstr "Defina por quanto tempo o pagamento Pix é válido."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:331
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:308
+#: Includes/LknPaymentPixForWoocommercePixC6.php:315
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:274
+msgid ""
+"Expiration time for Pix payment in minutes. For example, 1440 minutes is "
+"equivalent to 1 day (24 hours). Adjust this value according to your business "
+"needs."
+msgstr ""
+"Tempo de expiração para pagamento Pix em minutos. Por exemplo, 1440 minutos "
+"equivalem a 1 dia (24 horas). Ajuste este valor de acordo com as "
+"necessidades do seu negócio."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:334
+#: Includes/LknPaymentPixForWoocommercePixBB.php:340
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:311
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:317
+#: Includes/LknPaymentPixForWoocommercePixC6.php:318
+#: Includes/LknPaymentPixForWoocommercePixC6.php:324
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:277
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:283
+msgid "Generate Pix After Expiration"
+msgstr "Gerar Pix Após Expiração"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:336
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:313
+#: Includes/LknPaymentPixForWoocommercePixC6.php:320
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:279
+msgid ""
+"Enable to generate a new Pix payment when the order status changes from "
+"cancelled or failed back to pending."
+msgstr ""
+"Ative para gerar um novo pagamento Pix quando o status do pedido mudar de "
+"cancelado ou falhou para pendente."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:337
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:314
+#: Includes/LknPaymentPixForWoocommercePixC6.php:321
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:280
+msgid ""
+"Enable this option to automatically generate a new Pix payment if the order "
+"returns to pending after being cancelled or failed."
+msgstr ""
+"Ative esta opção para gerar automaticamente um novo pagamento Pix se o "
+"pedido retornar para pendente após ser cancelado ou falhar."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:341
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:318
+#: Includes/LknPaymentPixForWoocommercePixC6.php:325
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:284
+msgid "Automatically generate Pix for returned orders."
+msgstr "Gerar Pix automaticamente para pedidos retornados."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:342
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:319
+#: Includes/LknPaymentPixForWoocommercePixC6.php:326
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:285
+msgid "Generate a new Pix payment if the order returns to pending."
+msgstr "Gerar um novo pagamento Pix se o pedido retornar para pendente."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:346
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:323
+#: Includes/LknPaymentPixForWoocommercePixC6.php:330
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:289
+msgid "Enable Pix Button on Checkout"
+msgstr "Ativar Botão Pix no Checkout"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:348
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:325
+#: Includes/LknPaymentPixForWoocommercePixC6.php:332
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:291
+msgid "Show Pix payment button during checkout"
+msgstr "Mostrar botão de pagamento Pix durante o checkout"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:349
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:326
+#: Includes/LknPaymentPixForWoocommercePixC6.php:333
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:183
+#: Includes/LknPaymentPixForWoocommercePixRede.php:179
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:292
+msgid ""
+"Enable this option to display the Pix payment button on the checkout page "
+"for customers."
+msgstr ""
+"Ative esta opção para exibir o botão de pagamento Pix na página de checkout "
+"para os clientes."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:352
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:329
+#: Includes/LknPaymentPixForWoocommercePixC6.php:336
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:295
+msgid "Pix Button on Checkout"
+msgstr "Botão Pix no Checkout"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:353
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:330
+#: Includes/LknPaymentPixForWoocommercePixC6.php:337
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:296
+msgid "Show Pix payment button for customers."
+msgstr "Mostrar botão de pagamento Pix para os clientes."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:354
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:331
+#: Includes/LknPaymentPixForWoocommercePixC6.php:338
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:297
+msgid "Show Pix payment button on the checkout page."
+msgstr "Mostrar botão de pagamento Pix na página de checkout."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:367
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:344
+#: Includes/LknPaymentPixForWoocommercePixC6.php:351
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:310
+msgid "Hide Pix QRCode"
+msgstr "Ocultar QR Code do Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:368
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:345
+#: Includes/LknPaymentPixForWoocommercePixC6.php:352
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:311
+msgid "Hide Pix QRCode for selected order statuses."
+msgstr "Ocultar QR Code do Pix para os status de pedido selecionados."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:369
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:346
+#: Includes/LknPaymentPixForWoocommercePixC6.php:353
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:312
+msgid "Hide Pix QRCode for customers with selected order statuses."
+msgstr ""
+"Ocultar QR Code do Pix para clientes com os status de pedido selecionados."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:372
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:349
+#: Includes/LknPaymentPixForWoocommercePixC6.php:356
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:315
+msgid "PIX Display Position"
+msgstr "Posição de Exibição do PIX"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:374
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:351
+#: Includes/LknPaymentPixForWoocommercePixC6.php:358
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:317
+msgid "Choose where to display the PIX QR Code on order details page."
+msgstr "Escolha onde exibir o QR Code do PIX na página de detalhes do pedido."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:378
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:355
+#: Includes/LknPaymentPixForWoocommercePixC6.php:362
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:321
+msgid "Before Order Table"
+msgstr "Antes da Tabela do Pedido"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:379
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:356
+#: Includes/LknPaymentPixForWoocommercePixC6.php:363
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:322
+msgid "After Order Table"
+msgstr "Depois da Tabela do Pedido"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:381
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:358
+#: Includes/LknPaymentPixForWoocommercePixC6.php:365
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:324
+msgid "PIX Position"
+msgstr "Posição do PIX"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:382
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:359
+#: Includes/LknPaymentPixForWoocommercePixC6.php:366
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:325
+msgid "Control where PIX appears on order page."
+msgstr "Controle onde o PIX aparece na página do pedido."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:383
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:360
+#: Includes/LknPaymentPixForWoocommercePixC6.php:367
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:326
+msgid "Select position for PIX display on customer order details."
+msgstr ""
+"Selecione a posição para exibição do PIX nos detalhes do pedido do cliente."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:386
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:363
+#: Includes/LknPaymentPixForWoocommercePixC6.php:370
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:161
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:329
+msgid "Developer"
+msgstr "Desenvolvedor"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:410
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:387
+#: Includes/LknPaymentPixForWoocommercePixC6.php:394
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:353
+msgid "Webhook"
+msgstr "Webhook"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:412
+msgid ""
+"Set up your webhook to automatically update WooCommerce order statuses when "
+"Pix payments are confirmed by Banco do Brasil."
+msgstr ""
+"Configure seu webhook para atualizar automaticamente os status dos pedidos "
+"do WooCommerce quando os pagamentos Pix forem confirmados pelo Banco do "
+"Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:415
+#: Includes/LknPaymentPixForWoocommercePixBB.php:422
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:392
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:399
+#: Includes/LknPaymentPixForWoocommercePixC6.php:399
+#: Includes/LknPaymentPixForWoocommercePixC6.php:406
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:358
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:365
+msgid "Webhook URL"
+msgstr "URL do Webhook"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:417
+msgid ""
+"Banco do Brasil will send instant payment notifications to this endpoint. "
+"You do not need to edit this manually."
+msgstr ""
+"O Banco do Brasil enviará notificações de pagamento instantâneas para este "
+"endpoint. Você não precisa editar isso manualmente."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:423
+msgid "URL for Banco do Brasil notifications is used for payment confirmation"
+msgstr ""
+"URL para notificações do Banco do Brasil é usada para confirmação de "
+"pagamento"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:424
+msgid "This URL receives automatic payment confirmations from Banco do Brasil."
+msgstr ""
+"Esta URL recebe confirmações automáticas de pagamento do Banco do Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:427
+#: Includes/LknPaymentPixForWoocommercePixBB.php:432
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:404
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:409
+#: Includes/LknPaymentPixForWoocommercePixC6.php:411
+#: Includes/LknPaymentPixForWoocommercePixC6.php:416
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:370
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:372
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:375
+msgid "Register Webhook"
+msgstr "Registrar Webhook"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:430
+msgid ""
+"Click to register this webhook URL in Banco do Brasil. This should be done "
+"once after configuration."
+msgstr ""
+"Clique para registrar esta URL de webhook no Banco do Brasil. Isso deve ser "
+"feito uma vez após a configuração."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:433
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:410
+msgid "Register your notification endpoint."
+msgstr "Registre seu endpoint de notificação."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:434
+msgid "Register your webhook endpoint with Banco do Brasil."
+msgstr "Registre seu endpoint de webhook no Banco do Brasil."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:536
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:493
+msgid "Certificate"
+msgstr "Certificado"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:539
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:496
+msgid "Private Key"
+msgstr "Chave Privada"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:548
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:505
+#, php-format
+msgid "Invalid file type for %1$s. Allowed: %2$s"
+msgstr "Tipo de arquivo inválido para %1$s. Permitido: %2$s"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:561
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:518
+#, php-format
+msgid "Error reading %s file."
+msgstr "Erro ao ler o arquivo %s."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:568
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:525
+msgid "Invalid certificate format. Must be PEM format."
+msgstr "Formato de certificado inválido. Deve estar no formato PEM."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:573
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:530
+msgid "Invalid private key format. Must be PEM format."
+msgstr "Formato de chave privada inválido. Deve estar no formato PEM."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:588
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:545
+#, php-format
+msgid "%s uploaded successfully."
+msgstr "%s enviado com sucesso."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:637
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:594
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:450
+msgid "Order not found."
+msgstr "Pedido não encontrado."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:653
+msgid "BB credentials not configured properly."
+msgstr "Credenciais do BB não configuradas corretamente."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:703
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:659
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:518
+msgid "Awaiting Pix payment."
+msgstr "Aguardando pagamento Pix."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:709
+#: Includes/LknPaymentPixForWoocommercePixC6.php:584
+msgid "PIX created successfully"
+msgstr "PIX criado com sucesso"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:710
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:255
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2174
+#: Includes/LknPaymentPixForWoocommercePixC6.php:585
+msgid "TXID"
+msgstr "TXID"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:712
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:257
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2176
+#: Includes/LknPaymentPixForWoocommercePixC6.php:587
+msgid "Amount"
+msgstr "Valor"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:736
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:684
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:543
+msgid "Payment error: "
+msgstr "Erro de pagamento: "
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:826
+msgid "Client ID is required when Banco do Brasil is enabled."
+msgstr "Client ID é obrigatório quando o Banco do Brasil está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:829
+msgid "Client Secret is required when Banco do Brasil is enabled."
+msgstr "Client Secret é obrigatório quando o Banco do Brasil está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:832
+msgid "PIX Key is required when Banco do Brasil is enabled."
+msgstr "Chave PIX é obrigatória quando o Banco do Brasil está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:835
+msgid "App Key (gw-dev-app-key) is required when Banco do Brasil is enabled."
+msgstr ""
+"App Key (gw-dev-app-key) é obrigatória quando o Banco do Brasil está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:858
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:792
+msgid "Failed to read certificate file."
+msgstr "Falha ao ler o arquivo de certificado."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:861
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:795
+msgid "Failed to upload certificate file."
+msgstr "Falha ao enviar o arquivo de certificado."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:876
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:810
+msgid "Failed to read private key file."
+msgstr "Falha ao ler o arquivo de chave privada."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:879
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:813
+msgid "Failed to upload private key file."
+msgstr "Falha ao enviar o arquivo de chave privada."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:923
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:843
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:646
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:758
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:775
+msgid "Insufficient permissions"
+msgstr "Permissões insuficientes"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:934
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:854
+msgid "Client ID and Client Secret are required for testing."
+msgstr "Client ID e Client Secret são necessários para testes."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:958
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:878
+msgid "Test failed: "
+msgstr "Teste falhou: "
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:989
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:909
+#: Includes/LknPaymentPixForWoocommercePixC6.php:998
+msgid "Missing required parameters: client_id, client_secret or pix_key."
+msgstr "Parâmetros obrigatórios ausentes: client_id, client_secret ou pix_key."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1016
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:936
+msgid "Failed to register webhook"
+msgstr "Falha ao registrar webhook"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1072
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:992
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1190
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:852
+msgid "Webhook Already Registered"
+msgstr "Webhook Já Registrado"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1075
+msgid "Register Webhook with Banco do Brasil"
+msgstr "Registrar Webhook no Banco do Brasil"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1149
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1069
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:58
+#, php-format
+msgid "Valid until: %s"
+msgstr "Válido até: %s"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1212
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1132
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:565
+msgid "PIX payment expired"
+msgstr "Pagamento PIX expirado"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1219
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1139
+#: Includes/LknPaymentPixForWoocommercePixC6.php:787
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:410
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:73
+#: Includes/LknPaymentPixForWoocommercePixRede.php:362
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:572
+msgid "Next verification in (Number of attempts:"
+msgstr "Próxima verificação em (Número de tentativas:"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1220
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1140
+#: Includes/LknPaymentPixForWoocommercePixC6.php:788
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:411
+#: Includes/LknPaymentPixForWoocommercePixRede.php:363
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:573
+msgid "Payment confirmed!"
+msgstr "Pagamento confirmado!"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1221
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1141
+#: Includes/LknPaymentPixForWoocommercePixC6.php:789
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:412
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:77
+#: Includes/LknPaymentPixForWoocommercePixRede.php:364
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:574
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBB.php:27
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBradesco.php:27
+#: Includes/templates/pixForWoocommercePaymentQRCodePixC6.php:27
+#: Includes/templates/pixForWoocommercePaymentQRCodePixCielo.php:27
+#: Includes/templates/pixForWoocommercePaymentQRCodePixPagHiper.php:27
+#: Includes/templates/pixForWoocommercePaymentQRCodePixRede.php:27
+#: Includes/templates/pixForWoocommercePaymentQRCodePixSicoob.php:27
+msgid "I have already paid the PIX"
+msgstr "Já paguei o PIX"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1223
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1143
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:585
+msgid "Copy error"
+msgstr "Erro ao copiar"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1225
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1145
+msgid "PIX expired at:"
+msgstr "PIX expirado em:"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1226
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1146
+msgid "Payment rejected"
+msgstr "Pagamento rejeitado"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1227
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1147
+msgid "Rejected on:"
+msgstr "Rejeitado em:"
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1282
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1202
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1275
+msgid "Certificate file is too large. Maximum size is 2MB."
+msgstr "Arquivo de certificado muito grande. O tamanho máximo é 2MB."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1291
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1211
+msgid ""
+"Invalid file extension. Only .pem, .crt, .key, and .txt files are allowed."
+msgstr ""
+"Extensão de arquivo inválida. Apenas arquivos .pem, .crt, .key e .txt são "
+"permitidos."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1306
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1226
+msgid "File type mismatch. Expected .pem, .crt or .txt file for certificate."
+msgstr ""
+"Tipo de arquivo incompatível. Esperado arquivo .pem, .crt ou .txt para "
+"certificado."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1310
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1230
+msgid "File type mismatch. Expected .key, .pem or .txt file for private key."
+msgstr ""
+"Tipo de arquivo incompatível. Esperado arquivo .key, .pem ou .txt para chave "
+"privada."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1317
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1237
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1310
+msgid "Invalid filename."
+msgstr "Nome de arquivo inválido."
+
+#: Includes/LknPaymentPixForWoocommercePixBB.php:1324
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:1244
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1317
+msgid "Invalid certificate file content detected."
+msgstr "Conteúdo de arquivo de certificado inválido detectado."
+
+#: Includes/LknPaymentPixForWoocommercePixBBBlocks.php:101
+#: Includes/LknPaymentPixForWoocommercePixBradescoBlocks.php:101
+#: Includes/LknPaymentPixForWoocommercePixC6Blocks.php:53
+#: Includes/LknPaymentPixForWoocommercePixCieloBlocks.php:56
+#: Includes/LknPaymentPixForWoocommercePixPagHiperBlocks.php:56
+#: Includes/LknPaymentPixForWoocommercePixRedeBlocks.php:54
+#: Includes/LknPaymentPixForWoocommerceSicoobBlocks.php:53
+#: Includes/templates/pixForWoocommercePaymentFieldsPixBB.php:37
+#: Includes/templates/pixForWoocommercePaymentFieldsPixBradesco.php:37
+#: Includes/templates/pixForWoocommercePaymentFieldsPixC6.php:76
+#: Includes/templates/pixForWoocommercePaymentFieldsPixCielo.php:32
+#: Includes/templates/pixForWoocommercePaymentFieldsPixPagHiper.php:74
+#: Includes/templates/pixForWoocommercePaymentFieldsPixRede.php:30
+#: Includes/templates/pixForWoocommercePaymentFieldsPixSicoob.php:34
+msgid "Complete and Generate PIX"
+msgstr "Completar e Gerar PIX"
+
+#: Includes/LknPaymentPixForWoocommercePixBBBlocks.php:103
+#: Includes/LknPaymentPixForWoocommercePixBradescoBlocks.php:103
+#: Includes/LknPaymentPixForWoocommercePixC6Blocks.php:55
+#: Includes/LknPaymentPixForWoocommercePixCieloBlocks.php:58
+#: Includes/LknPaymentPixForWoocommercePixPagHiperBlocks.php:58
+#: Includes/LknPaymentPixForWoocommerceSicoobBlocks.php:55
+msgid "CPF/CNPJ will be obtained from the form above."
+msgstr "CPF/CNPJ será obtido do formulário acima."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:226
+msgid "PIX payment confirmed via BB webhook."
+msgstr "Pagamento PIX confirmado via webhook do BB."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:254
+msgid "PIX payment confirmed via webhook"
+msgstr "Pagamento PIX confirmado via webhook"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:506
+msgid "BB PIX expired."
+msgstr "PIX do BB expirado."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:510
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:499
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:149
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:151
+#, php-format
+msgid "Order automatically cancelled: %s"
+msgstr "Pedido cancelado automaticamente: %s"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:754
+#, php-format
+msgid "Payment completed via PIX BB Cron. TxID: %2$s. Order Value: %1$s"
+msgstr "Pagamento concluído via PIX BB Cron. TxID: %2$s. Valor do Pedido: %1$s"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:756
+#, php-format
+msgid "Payment completed via PIX BB Layout. TxID: %2$s. Order Value: %1$s"
+msgstr ""
+"Pagamento concluído via PIX BB Layout. TxID: %2$s. Valor do Pedido: %1$s"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:769
+#, php-format
+msgid "Payment completed via PIX BB %s"
+msgstr "Pagamento concluído via PIX BB %s"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:772
+msgid "TxID"
+msgstr "TxID"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:774
+msgid "Order Value"
+msgstr "Valor do Pedido"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1079
+msgid "Connection error with BB API: "
+msgstr "Erro de conexão com a API do BB: "
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1174
+msgid "Connection error with BB API."
+msgstr "Erro de conexão com a API do BB."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1806
+#, php-format
+msgid "Missing required field: %s. Please configure all BB settings first."
+msgstr ""
+"Campo obrigatório ausente: %s. Por favor, configure todas as configurações "
+"do BB primeiro."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1818
+msgid ""
+"Certificate files (.pem/.key) are required for BB mTLS authentication in "
+"production. Please upload your certificates first."
+msgstr ""
+"Arquivos de certificado (.pem/.key) são necessários para autenticação mTLS "
+"do BB em produção. Por favor, envie seus certificados primeiro."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1843
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1735
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1100
+msgid "Authentication failed: "
+msgstr "Autenticação falhou: "
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1900
+msgid ""
+"BB webhook registration failed. In production, you must register your SSL "
+"certificate with BB at governancaapis@bb.com.br before webhook registration "
+"will work. In sandbox, check your credentials."
+msgstr ""
+"Registro de webhook do BB falhou. Em produção, você deve registrar seu "
+"certificado SSL no BB em governancaapis@bb.com.br antes que o registro do "
+"webhook funcione. No sandbox, verifique suas credenciais."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1905
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1790
+msgid "Webhook registration failed: "
+msgstr "Registro de webhook falhou: "
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1921
+msgid ""
+"✅ Webhook registered successfully with BB Bank following official "
+"documentation!"
+msgstr ""
+"✅ Webhook registrado com sucesso no Banco do Brasil seguindo a documentação "
+"oficial!"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1926
+#, php-format
+msgid "(Method: %s as per BB docs)"
+msgstr "(Método: %s conforme documentação do BB)"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2018
+#, php-format
+msgid "✅ Webhook active on BB Bank (Registered: %1$s)\\n📡 URL: %2$s"
+msgstr "✅ Webhook ativo no Banco do Brasil (Registrado: %1$s)\\n📡 URL: %2$s"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2019
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2046
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2061
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2076
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2091
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1897
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1924
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1939
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1954
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1969
+msgid "unknown date"
+msgstr "data desconhecida"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2033
+msgid "⚠️ Webhook not found on BB Bank. Local status updated."
+msgstr "⚠️ Webhook não encontrado no Banco do Brasil. Status local atualizado."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2045
+#, php-format
+msgid ""
+"✅ Webhook registered locally on %s\\n⚠️ Unable to verify with BB API at this "
+"time"
+msgstr ""
+"✅ Webhook registrado localmente em %s\\n⚠️ Não foi possível verificar com a "
+"API do BB neste momento"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2060
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1938
+#, php-format
+msgid ""
+"✅ Webhook registered locally on %s\\n⚠️ Authentication failed for API "
+"verification"
+msgstr ""
+"✅ Webhook registrado localmente em %s\\n⚠️ Falha na autenticação para "
+"verificação da API"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2075
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1953
+#, php-format
+msgid "✅ Webhook registered locally on %s\\n⚠️ API verification unavailable"
+msgstr ""
+"✅ Webhook registrado localmente em %s\\n⚠️ Verificação da API indisponível"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2090
+#, php-format
+msgid ""
+"✅ Webhook registered locally on %s\\n⚠️ Configure credentials to verify with "
+"BB API"
+msgstr ""
+"✅ Webhook registrado localmente em %s\\n⚠️ Configure as credenciais para "
+"verificar com a API do BB"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2104
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1982
+msgid "⚠️ Webhook not registered yet. Please register your webhook first."
+msgstr ""
+"⚠️ Webhook ainda não registrado. Por favor, registre seu webhook primeiro."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2169
+msgid "PIX payment confirmed via BB API query."
+msgstr "Pagamento PIX confirmado via consulta à API do BB."
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2173
+msgid "PIX payment confirmed via API query"
+msgstr "Pagamento PIX confirmado via consulta à API"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2184
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2060
+msgid "PIX payment confirmed"
+msgstr "Pagamento PIX confirmado"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2191
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2067
+msgid "PIX status updated"
+msgstr "Status do PIX atualizado"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2198
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2074
+msgid "PIX status check unavailable"
+msgstr "Verificação de status do PIX indisponível"
+
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2206
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2082
+msgid "PIX status check error"
+msgstr "Erro na verificação de status do PIX"
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:110
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:198
+msgid "Pay with Pix Bradesco"
+msgstr "Pagar com Pix Bradesco"
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:111
+msgid "Payment via PIX through Bradesco API"
+msgstr "Pagamento via PIX através da API do Bradesco"
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:208
+msgid "Pay for your purchase with Pix using Bradesco Bank."
+msgstr "Pague sua compra com Pix utilizando o Banco Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:238
+msgid "Your registered Pix key at Bradesco Bank."
+msgstr "Sua chave Pix registrada no Banco Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:239
+msgid "Your Pix key registered at Bradesco Bank."
+msgstr "Sua chave Pix registrada no Banco Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:242
+msgid "Bradesco Client ID"
+msgstr "Client ID do Bradesco"
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:247
+msgid "Enter your Bradesco Client ID."
+msgstr "Insira seu Client ID do Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:251
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:265
+msgid "Provided by Bradesco Bank for API access."
+msgstr "Fornecido pelo Banco Bradesco para acesso à API."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:252
+msgid "Your Bradesco Bank Client ID."
+msgstr "Seu Client ID do Banco Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:256
+msgid "Bradesco Client Secret"
+msgstr "Client Secret do Bradesco"
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:261
+msgid "Enter your Bradesco Client Secret."
+msgstr "Insira seu Client Secret do Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:266
+msgid "Your Bradesco Bank Client Secret."
+msgstr "Seu Client Secret do Banco Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:272
+msgid "Upload your .pem and .key certificates files."
+msgstr "Envie seus arquivos de certificado .pem e .key."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:276
+msgid "Certificate .pem"
+msgstr "Certificado .pem"
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:277
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:288
+#: Includes/LknPaymentPixForWoocommercePixC6.php:286
+#: Includes/LknPaymentPixForWoocommercePixC6.php:296
+msgid "Required for secure Pix transactions."
+msgstr "Necessário para transações Pix seguras."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:278
+msgid "Upload the .pem certificate file for secure Pix transactions."
+msgstr "Envie o arquivo de certificado .pem para transações Pix seguras."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:283
+#: Includes/LknPaymentPixForWoocommercePixC6.php:292
+msgid "Upload your .key certificate file."
+msgstr "Envie seu arquivo de certificado .key."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:287
+#: Includes/LknPaymentPixForWoocommercePixC6.php:295
+msgid "Certificate .key"
+msgstr "Certificado .key"
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:289
+#: Includes/LknPaymentPixForWoocommercePixC6.php:297
+msgid "Upload the .key certificate file for secure Pix transactions."
+msgstr "Envie o arquivo de certificado .key para transações Pix seguras."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:389
+msgid ""
+"Set up your webhook to automatically update WooCommerce order statuses when "
+"Pix payments are confirmed by Bradesco Bank."
+msgstr ""
+"Configure seu webhook para atualizar automaticamente os status dos pedidos "
+"do WooCommerce quando os pagamentos Pix forem confirmados pelo Banco "
+"Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:394
+msgid ""
+"Bradesco Bank will send instant payment notifications to this endpoint. You "
+"do not need to edit this manually."
+msgstr ""
+"O Banco Bradesco enviará notificações de pagamento instantâneas para este "
+"endpoint. Você não precisa editar isso manualmente."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:400
+msgid "URL for Bradesco Bank notifications is used for payment confirmation"
+msgstr ""
+"URL para notificações do Banco Bradesco é usada para confirmação de pagamento"
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:401
+msgid "This URL receives automatic payment confirmations from Bradesco Bank."
+msgstr ""
+"Esta URL recebe confirmações automáticas de pagamento do Banco Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:407
+msgid ""
+"Click to register this webhook URL in Bradesco Bank. This should be done "
+"once after configuration."
+msgstr ""
+"Clique para registrar esta URL de webhook no Banco Bradesco. Isso deve ser "
+"feito uma vez após a configuração."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:411
+msgid "Register your webhook endpoint with Bradesco."
+msgstr "Registre seu endpoint de webhook no Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:610
+msgid "Bradesco credentials not configured properly."
+msgstr "Credenciais do Bradesco não configuradas corretamente."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:662
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:521
+#, php-format
+msgid "Pix payment generated. TxID: %s"
+msgstr "Pagamento Pix gerado. TxID: %s"
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:767
+msgid "Client ID is required when Bradesco is enabled."
+msgstr "Client ID é obrigatório quando o Bradesco está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:770
+msgid "Client Secret is required when Bradesco is enabled."
+msgstr "Client Secret é obrigatório quando o Bradesco está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:773
+msgid "PIX Key is required when Bradesco is enabled."
+msgstr "Chave PIX é obrigatória quando o Bradesco está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixBradesco.php:995
+msgid "Register Webhook with Bradesco Bank"
+msgstr "Registrar Webhook no Banco Bradesco"
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:240
+msgid "PIX payment confirmed via Bradesco webhook."
+msgstr "Pagamento PIX confirmado via webhook do Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:267
+#, php-format
+msgid ""
+"[Bradesco PIX] Payment confirmed via webhook. TXID: %1$s, EndToEndId: %2$s, "
+"Value: %3$s"
+msgstr ""
+"[Bradesco PIX] Pagamento confirmado via webhook. TXID: %1$s, EndToEndId: "
+"%2$s, Valor: %3$s"
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:495
+msgid "Bradesco PIX expired."
+msgstr "PIX do Bradesco expirado."
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:727
+#, php-format
+msgid "Payment completed via PIX Bradesco Cron. TxID: %2$s. Order Value: %1$s"
+msgstr ""
+"Pagamento concluído via PIX Bradesco Cron. TxID: %2$s. Valor do Pedido: %1$s"
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:729
+#, php-format
+msgid ""
+"Payment completed via PIX Bradesco Layout. TxID: %2$s. Order Value: %1$s"
+msgstr ""
+"Pagamento concluído via PIX Bradesco Layout. TxID: %2$s. Valor do Pedido: "
+"%1$s"
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1018
+msgid "Connection error with Bradesco API: "
+msgstr "Erro de conexão com a API do Bradesco: "
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1093
+msgid "Connection error with Bradesco API."
+msgstr "Erro de conexão com a API do Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1701
+#, php-format
+msgid ""
+"Missing required field: %s. Please configure all Bradesco settings first."
+msgstr ""
+"Campo obrigatório ausente: %s. Por favor, configure todas as configurações "
+"do Bradesco primeiro."
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1712
+msgid ""
+"Certificate files (.pem/.key) are required for Bradesco mTLS authentication. "
+"Please upload your certificates first."
+msgstr ""
+"Arquivos de certificado (.pem/.key) são necessários para autenticação mTLS "
+"do Bradesco. Por favor, envie seus certificados primeiro."
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1785
+msgid ""
+"Bradesco webhook registration failed. In production, you must register your "
+"SSL certificate with Bradesco at governancaapis@bradesco.com.br before "
+"webhook registration will work. In sandbox, check your credentials."
+msgstr ""
+"Registro de webhook do Bradesco falhou. Em produção, você deve registrar seu "
+"certificado SSL no Bradesco em governancaapis@bradesco.com.br antes que o "
+"registro do webhook funcione. No sandbox, verifique suas credenciais."
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1803
+msgid ""
+"✅ Webhook registered successfully with Bradesco Bank following official "
+"documentation!"
+msgstr ""
+"✅ Webhook registrado com sucesso no Banco Bradesco seguindo a documentação "
+"oficial!"
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1808
+#, php-format
+msgid "(Method: %s as per Bradesco docs)"
+msgstr "(Método: %s conforme documentação do Bradesco)"
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1896
+#, php-format
+msgid "✅ Webhook active on Bradesco Bank (Registered: %1$s)\\n📡 URL: %2$s"
+msgstr "✅ Webhook ativo no Banco Bradesco (Registrado: %1$s)\\n📡 URL: %2$s"
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1911
+msgid "⚠️ Webhook not found on Bradesco Bank. Local status updated."
+msgstr "⚠️ Webhook não encontrado no Banco Bradesco. Status local atualizado."
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1923
+#, php-format
+msgid ""
+"✅ Webhook registered locally on %s\\n⚠️ Unable to verify with Bradesco API "
+"at this time"
+msgstr ""
+"✅ Webhook registrado localmente em %s\\n⚠️ Não foi possível verificar com a "
+"API do Bradesco neste momento"
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1968
+#, php-format
+msgid ""
+"✅ Webhook registered locally on %s\\n⚠️ Configure credentials to verify with "
+"Bradesco API"
+msgstr ""
+"✅ Webhook registrado localmente em %s\\n⚠️ Configure as credenciais para "
+"verificar com a API do Bradesco"
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2047
+msgid "PIX payment confirmed via Bradesco API query."
+msgstr "Pagamento PIX confirmado via consulta à API do Bradesco."
+
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2051
+#, php-format
+msgid "[%1$s] PIX payment confirmed via API query. TXID: %2$s"
+msgstr "[%1$s] Pagamento PIX confirmado via consulta à API. TXID: %2$s"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:24
+#: Includes/LknPaymentPixForWoocommercePixC6.php:208
+msgid "Pay with Pix C6"
+msgstr "Pagar com Pix C6"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:25
+msgid "Enable automatic payment confirmation through a C6 account"
+msgstr "Habilitar confirmação automática de pagamento através de uma conta C6"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:86
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:86
+msgid "Awaiting payment - PIX regenerated after expiration."
+msgstr "Aguardando pagamento - PIX regenerado após expiração."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:87
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:87
+msgid ""
+"Order returned to pending payment and new Pix generated after expiration."
+msgstr ""
+"Pedido retornou para pagamento pendente e novo Pix gerado após expiração."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:112
+#: Includes/LknPaymentPixForWoocommercePixC6.php:142
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:122
+msgid "Error generating new Pix: "
+msgstr "Erro ao gerar novo Pix: "
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:218
+msgid "Pay for your purchase with Pix using C6 Bank."
+msgstr "Pague sua compra com Pix utilizando o Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:248
+msgid "Your registered Pix key at C6 Bank."
+msgstr "Sua chave Pix registrada no Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:249
+msgid "Your Pix key registered at C6 Bank."
+msgstr "Sua chave Pix registrada no Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:252
+msgid "C6 Client ID"
+msgstr "Client ID do C6"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:257
+msgid "Enter your C6 Client ID."
+msgstr "Insira seu Client ID do C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:261
+#: Includes/LknPaymentPixForWoocommercePixC6.php:275
+msgid "Provided by C6 Bank for API access."
+msgstr "Fornecido pelo Banco C6 para acesso à API."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:262
+msgid "Your C6 Bank Client ID."
+msgstr "Seu Client ID do Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:266
+msgid "C6 Client Secret"
+msgstr "Client Secret do C6"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:271
+msgid "Enter your C6 Client Secret."
+msgstr "Insira seu Client Secret do C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:276
+msgid "Your C6 Bank Client Secret."
+msgstr "Seu Client Secret do Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:282
+msgid "Upload your .crt and .key certificates files."
+msgstr "Envie seus arquivos de certificado .crt e .key."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:285
+msgid "Certificate .crt"
+msgstr "Certificado .crt"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:287
+msgid "Upload the .crt certificate file for secure Pix transactions."
+msgstr "Envie o arquivo de certificado .crt para transações Pix seguras."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:396
+msgid ""
+"Set up your webhook to automatically update WooCommerce order statuses when "
+"Pix payments are confirmed by C6 Bank."
+msgstr ""
+"Configure seu webhook para atualizar automaticamente os status dos pedidos "
+"do WooCommerce quando os pagamentos Pix forem confirmados pelo Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:401
+msgid ""
+"C6 Bank will send instant payment notifications to this endpoint. You do not "
+"need to edit this manually."
+msgstr ""
+"O Banco C6 enviará notificações de pagamento instantâneas para este "
+"endpoint. Você não precisa editar isso manualmente."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:407
+msgid "URL for C6 Bank notifications is used for payment confirmation"
+msgstr ""
+"URL para notificações do Banco C6 é usada para confirmação de pagamento"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:408
+msgid "This URL receives automatic payment confirmations from C6 Bank."
+msgstr "Esta URL recebe confirmações automáticas de pagamento do Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:414
+msgid ""
+"Important: Please save your API credentials before registering. Click to "
+"automatically link this webhook with C6 Bank."
+msgstr ""
+"Importante: Por favor, salve suas credenciais da API antes de registrar. "
+"Clique para vincular automaticamente este webhook ao Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:417
+msgid "Sync webhook with C6 Bank."
+msgstr "Sincronizar webhook com o Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:418
+msgid ""
+"Registers the URL above with the C6 API to enable automatic order updates."
+msgstr ""
+"Registra a URL acima na API do C6 para habilitar atualizações automáticas de "
+"pedidos."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:512
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:326
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:265
+msgid "Please enter a valid CPF or CNPJ."
+msgstr "Por favor, insira um CPF ou CNPJ válido."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:576
+msgid "Awaiting PIX payment"
+msgstr "Aguardando pagamento PIX"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:778
+msgid "Pix expired, please refresh the page to update the payment order."
+msgstr ""
+"Pix expirado, por favor, atualize a página para renovar o pedido de "
+"pagamento."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:780
+msgid "Pix expired, please generate a new order."
+msgstr "Pix expirado, por favor, gere um novo pedido."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:790
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:413
+#: Includes/LknPaymentPixForWoocommercePixRede.php:365
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:575
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:54
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBB.php:66
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBradesco.php:66
+#: Includes/templates/pixForWoocommercePaymentQRCodePixC6.php:66
+#: Includes/templates/pixForWoocommercePaymentQRCodePixCielo.php:65
+#: Includes/templates/pixForWoocommercePaymentQRCodePixPagHiper.php:66
+#: Includes/templates/pixForWoocommercePaymentQRCodePixRede.php:65
+#: Includes/templates/pixForWoocommercePaymentQRCodePixSicoob.php:66
+msgid "COPY"
+msgstr "COPIAR"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:791
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:414
+#: Includes/LknPaymentPixForWoocommercePixRede.php:366
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:576
+msgid "COPIED!"
+msgstr "COPIADO!"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:792
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:415
+#: Includes/LknPaymentPixForWoocommercePixRede.php:367
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:577
+msgid "Share PIX code"
+msgstr "Compartilhar código PIX"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:793
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:416
+#: Includes/LknPaymentPixForWoocommercePixRede.php:368
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:578
+msgid "Your browser does not support sharing."
+msgstr "Seu navegador não suporta compartilhamento."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:795
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:418
+#: Includes/LknPaymentPixForWoocommercePixRede.php:370
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:580
+msgid "Pix expired at:"
+msgstr "Pix expirado em:"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:880
+msgid "Failed to read .crt certificate file."
+msgstr "Falha ao ler o arquivo de certificado .crt."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:883
+msgid "Failed to upload .crt certificate file."
+msgstr "Falha ao enviar o arquivo de certificado .crt."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:898
+msgid "Failed to read .key certificate file."
+msgstr "Falha ao ler o arquivo de certificado .key."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:901
+msgid "Failed to upload .key certificate file."
+msgstr "Falha ao enviar o arquivo de certificado .key."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:983
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1039
+msgid "Invalid nonce. Please reload the page and try again."
+msgstr "Nonce inválido. Por favor, recarregue a página e tente novamente."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1060
+msgid ""
+"Missing required credentials. Please save your Client ID, Client Secret, and "
+"Pix Key first."
+msgstr ""
+"Credenciais obrigatórias ausentes. Por favor, salve seu Client ID, Client "
+"Secret e Chave Pix primeiro."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1068
+msgid ""
+"Missing certificates. Please upload your .crt and .key certificate files "
+"first."
+msgstr ""
+"Certificados ausentes. Por favor, envie seus arquivos de certificado .crt e ."
+"key primeiro."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1080
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:199
+msgid "Failed to create temporary certificate files."
+msgstr "Falha ao criar arquivos de certificado temporários."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1193
+msgid "Register Webhook with C6 Bank"
+msgstr "Registrar Webhook no Banco C6"
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1208
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:870
+msgid "Webhook is already registered. Unregister first to register again."
+msgstr ""
+"Webhook já está registrado. Cancele o registro primeiro para registrar "
+"novamente."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1284
+msgid "Invalid file extension. Only .crt, .key, and .txt files are allowed."
+msgstr ""
+"Extensão de arquivo inválida. Apenas arquivos .crt, .key e .txt são "
+"permitidos."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1299
+msgid "File type mismatch. Expected .crt or .txt file for certificate."
+msgstr ""
+"Tipo de arquivo incompatível. Esperado arquivo .crt ou .txt para certificado."
+
+#: Includes/LknPaymentPixForWoocommercePixC6.php:1303
+msgid "File type mismatch. Expected .key or .txt file for private key."
+msgstr ""
+"Tipo de arquivo incompatível. Esperado arquivo .key ou .txt para chave "
+"privada."
+
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:192
+msgid "Certificates not configured in database."
+msgstr "Certificados não configurados no banco de dados."
+
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:242
+msgid "Authentication error: "
+msgstr "Erro de autenticação: "
+
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:247
+msgid "No token received from C6 API."
+msgstr "Nenhum token recebido da API do C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:453
+#, php-format
+msgid "Payment completed via PIX C6 Cron. TxID: %2$s. Received Value: %1$s"
+msgstr "Pagamento concluído via PIX C6 Cron. TxID: %2$s. Valor Recebido: %1$s"
+
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:455
+#, php-format
+msgid "Payment completed via PIX C6 Layout. TxID: %2$s. Received Value: %1$s"
+msgstr ""
+"Pagamento concluído via PIX C6 Layout. TxID: %2$s. Valor Recebido: %1$s"
+
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1025
+#, php-format
+msgid "Payment completed via PIX C6 Webhook. TxID: %2$s. Received Value: %1$s"
+msgstr ""
+"Pagamento concluído via PIX C6 Webhook. TxID: %2$s. Valor Recebido: %1$s"
+
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1148
+msgid "Webhook registration error: "
+msgstr "Erro no registro de webhook: "
+
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1158
+msgid "Webhook registered successfully with C6 Bank."
+msgstr "Webhook registrado com sucesso no Banco C6."
+
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1166
+#, php-format
+msgid "Failed to register webhook (HTTP %1$d): %2$s"
+msgstr "Falha ao registrar webhook (HTTP %1$d): %2$s"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:27
+msgid "Pay with Cielo Pix"
+msgstr "Pagar com Cielo Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:28
+msgid "Enables and configures payments with  Cielo Pix"
+msgstr "Habilita e configura pagamentos com Cielo Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:96
+#: Includes/LknPaymentPixForWoocommercePixRede.php:95
+msgid "General"
+msgstr "Geral"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:101
+#: Includes/LknPaymentPixForWoocommercePixRede.php:100
+msgid "Enable this option to allow customers to pay with Pix."
+msgstr "Ative esta opção para permitir que os clientes paguem com Pix."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:102
+msgid "Enable Cielo Pix payment"
+msgstr "Ativar pagamento Cielo Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:103
+msgid ""
+"Enable or disable Pix in your store. For more options, use the <a "
+"target=\"_blank\" href=\"https://br.wordpress.org/plugins/lkn-wc-gateway-"
+"cielo/\">Cielo Plugin</a>"
+msgstr ""
+"Ative ou desative o Pix em sua loja. Para mais opções, use o <a "
+"target=\"_blank\" href=\"https://br.wordpress.org/plugins/lkn-wc-gateway-"
+"cielo/\">Plugin Cielo</a>"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:105
+#: Includes/LknPaymentPixForWoocommercePixRede.php:104
+msgid "Allows payment with Pix"
+msgstr "Permite pagamento com Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:106
+#: Includes/LknPaymentPixForWoocommercePixRede.php:105
+msgid "Enable or disable Pix payment in your store."
+msgstr "Ative ou desative o pagamento Pix em sua loja."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:108
+#: Includes/LknPaymentPixForWoocommercePixRede.php:107
+msgid "Select this option to enable Pix payment method."
+msgstr "Selecione esta opção para ativar o método de pagamento Pix."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:112
+#: Includes/LknPaymentPixForWoocommercePixRede.php:111
+msgid "This field controls the title the user sees during checkout."
+msgstr "Este campo controla o título que o usuário vê durante o checkout."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:116
+msgid "Pix Cielo"
+msgstr "Pix Cielo"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:117
+#: Includes/LknPaymentPixForWoocommercePixRede.php:116
+msgid "Set the title for Pix payment at checkout."
+msgstr "Defina o título para pagamento Pix no checkout."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:121
+#: Includes/LknPaymentPixForWoocommercePixRede.php:120
+msgid ""
+"Enter the description that will be displayed to the user during checkout."
+msgstr "Digite a descrição que será exibida ao usuário durante o checkout."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:125
+msgid "Pay for your purchase with Pix using Cielo."
+msgstr "Pague sua compra com Pix usando a Cielo."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:126
+#: Includes/LknPaymentPixForWoocommercePixRede.php:125
+msgid "Description displayed to customers during checkout."
+msgstr "Descrição exibida para os clientes durante o checkout."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:136
+msgid "Development"
+msgstr "Desenvolvimento"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:144
+msgid "Merchant Id"
+msgstr "Merchant Id"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:145
+msgid "Enter your Cielo API 3.0 Merchant ID."
+msgstr "Digite seu Merchant ID da Cielo API 3.0."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:147
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:158
+msgid "Cielo credential."
+msgstr "Credencial Cielo."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:155
+msgid "Merchant Key"
+msgstr "Merchant Key"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:156
+msgid "Enter your Cielo API 3.0 Merchant Key."
+msgstr "Digite sua Merchant Key da Cielo API 3.0."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:165
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:167
+#: Includes/LknPaymentPixForWoocommercePixRede.php:164
+#: Includes/LknPaymentPixForWoocommercePixRede.php:166
+msgid "Completed Payment Status"
+msgstr "Status de Pagamento Concluído"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:166
+#: Includes/LknPaymentPixForWoocommercePixRede.php:165
+msgid ""
+"Choose the status that will be automatically assigned after payment "
+"confirmation."
+msgstr ""
+"Escolha o status que será atribuído automaticamente após a confirmação do "
+"pagamento."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:168
+#: Includes/LknPaymentPixForWoocommercePixRede.php:167
+msgid "Automatically sets the order status after payment."
+msgstr "Define automaticamente o status do pedido após o pagamento."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:172
+#: Includes/LknPaymentPixForWoocommercePixRede.php:170
+msgctxt "Order status"
+msgid "Processing"
+msgstr "Processando"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:174
+#: Includes/LknPaymentPixForWoocommercePixRede.php:171
+msgctxt "Order status"
+msgid "On hold"
+msgstr "Em espera"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:176
+#: Includes/LknPaymentPixForWoocommercePixRede.php:172
+msgctxt "Order status"
+msgid "Completed"
+msgstr "Concluído"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:179
+#: Includes/LknPaymentPixForWoocommercePixRede.php:175
+msgid ""
+"Defines the status that WooCommerce should assign to the order after a "
+"successful payment using this gateway."
+msgstr ""
+"Define o status que o WooCommerce deve atribuir ao pedido após um pagamento "
+"bem-sucedido usando este gateway."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:182
+#: Includes/LknPaymentPixForWoocommercePixRede.php:178
+msgid "Enable Pix button at checkout"
+msgstr "Ativar botão Pix no checkout"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:184
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:132
+#: Includes/LknPaymentPixForWoocommercePixRede.php:180
+msgid "Generate PIX Button"
+msgstr "Botão Gerar PIX"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:185
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:133
+#: Includes/LknPaymentPixForWoocommercePixRede.php:181
+msgid "Display Pix payment button for customers."
+msgstr "Exibir botão de pagamento Pix para os clientes."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:188
+#: Includes/LknPaymentPixForWoocommercePixRede.php:184
+msgid "Display Pix payment button during checkout."
+msgstr "Exibir botão de pagamento Pix durante o checkout."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:189
+#: Includes/LknPaymentPixForWoocommercePixRede.php:185
+msgid "Displays the \"Finish and Generate PIX\" button at checkout."
+msgstr "Exibe o botão \"Finalizar e Gerar PIX\" no checkout."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:216
+#: Includes/LknPaymentPixForWoocommercePixRede.php:212
+msgid "Enable debug logging"
+msgstr "Habilitar registros de depuração"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:218
+#: Includes/LknPaymentPixForWoocommercePixRede.php:214
+msgid "Ver logs"
+msgstr "Ver logs"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:221
+#: Includes/LknPaymentPixForWoocommercePixRede.php:217
+msgid "Enables log recording to help with troubleshooting."
+msgstr "Habilita o registro de logs para ajudar na solução de problemas."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:224
+#: Includes/LknPaymentPixForWoocommercePixRede.php:220
+msgid "Show Order Logs"
+msgstr "Mostrar Logs do Pedido"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:225
+#: Includes/LknPaymentPixForWoocommercePixRede.php:221
+msgid "Enable to help monitor and troubleshoot transactions."
+msgstr "Ative para ajudar a monitorar e solucionar problemas em transações."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:226
+#: Includes/LknPaymentPixForWoocommercePixRede.php:222
+msgid "Enable Order Logs"
+msgstr "Habilitar registros de depuração"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:227
+#: Includes/LknPaymentPixForWoocommercePixRede.php:223
+msgid "Displays log records associated with the order for analysis."
+msgstr "Exibe registros de log associados ao pedido para análise."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:229
+#: Includes/LknPaymentPixForWoocommercePixRede.php:225
+msgid "Enable viewing transaction logs on the order page."
+msgstr "Habilitar visualização de logs de transação na página do pedido."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:231
+#: Includes/LknPaymentPixForWoocommercePixRede.php:227
+msgid ""
+"Allows the administrator to view transaction logs directly on the order page."
+msgstr ""
+"Permite que o administrador visualize logs de transação diretamente na "
+"página do pedido."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:235
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:237
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:241
+#: Includes/LknPaymentPixForWoocommercePixRede.php:231
+#: Includes/LknPaymentPixForWoocommercePixRede.php:233
+#: Includes/LknPaymentPixForWoocommercePixRede.php:237
+msgid "Clear Order Logs"
+msgstr "Limpar Logs do Pedido"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:236
+#: Includes/LknPaymentPixForWoocommercePixRede.php:232
+msgid "Use with caution, as this action is irreversible."
+msgstr "Use com cautela, pois esta ação é irreversível."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:238
+msgid "Clicking will clear all Cielo Pix order logs"
+msgstr "Clicar limpará todos os logs de pedidos do Cielo Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:242
+#: Includes/LknPaymentPixForWoocommercePixRede.php:238
+msgid "Clears all logs stored on order pages to free up space or reset data."
+msgstr ""
+"Limpa todos os logs armazenados nas páginas de pedido para liberar espaço ou "
+"redefinir dados."
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:368
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:369
+msgid "PIX Payment Failed"
+msgstr "Pagamento PIX Falhou"
+
+#: Includes/LknPaymentPixForWoocommercePixCielo.php:417
+#: Includes/LknPaymentPixForWoocommercePixRede.php:369
+msgid "PIX expired, please generate a new order."
+msgstr "PIX expirado, por favor, gere um novo pedido."
+
+#: Includes/LknPaymentPixForWoocommercePixCieloEndpoint.php:94
+msgid "PIX payment confirmed automatically via API verification."
+msgstr "Pagamento PIX confirmado automaticamente via verificação da API."
+
+#: Includes/LknPaymentPixForWoocommercePixCieloRequest.php:46
+msgid "MerchantId or MerchantKey not set."
+msgstr "MerchantId ou MerchantKey não definido."
+
+#: Includes/LknPaymentPixForWoocommercePixCieloRequest.php:73
+msgid "Error on merchantResponse integration."
+msgstr "Erro na integração merchantResponse."
+
+#: Includes/LknPaymentPixForWoocommercePixCieloRequest.php:84
+msgid "Invalid credential(s)."
+msgstr "Credencial(is) inválida(s)."
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:22
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:111
+msgid "Pay with the Pix PagHiper"
+msgstr "Pague com o Pix PagHiper"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:23
+msgid "Enable automatic payment confirmation through a PagHiper account"
+msgstr ""
+"Habilitar o recebimento com confirmação de pagamento automática através de "
+"uma conta PagHiper"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:74
+msgid "Payment successful!"
+msgstr "Pagamento bem-sucedido!"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:75
+msgid "Payment expired"
+msgstr "Pagamento expirado"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:76
+msgid "Expired on:"
+msgstr "Expirado em:"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:121
+msgid "Pay for your purchase with pix using PagHiper."
+msgstr "Pague sua compra com pix usando o PagHiper."
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:128
+msgid "Generate Pix button"
+msgstr "Botão Gerar Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:130
+msgid "Enable the \"Complete and Generate PIX\" button for faster checkout."
+msgstr "Ative o botão \"Completar e Gerar PIX\" para um checkout mais rápido."
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:134
+msgid "Shows \"Complete and Generate PIX\" button on checkout."
+msgstr "Mostra o botão \"Completar e Gerar PIX\" no checkout."
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:141
+msgid "PagHiper API Key"
+msgstr "Chave da API PagHiper"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:146
+msgid "Enter your PagHiper API key."
+msgstr "Digite sua chave da API PagHiper."
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:151
+msgid "PagHiper API Token"
+msgstr "Token da API PagHiper"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:156
+msgid "Enter your PagHiper API token."
+msgstr "Digite seu token da API PagHiper."
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:165
+msgid "Pix validity in days"
+msgstr "Validade do Pix em dias"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:167
+msgid ""
+"Enter the validity of the pix in days. By default, the validity lasts until "
+"the end of the day."
+msgstr ""
+"Digite a validade do Pix em dias. Por padrão, a validade dura até o final do "
+"dia."
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:176
+msgid "Minimum value to generate Pix"
+msgstr "Valor mínimo para gerar Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:178
+msgid "Enter the minimum purchase value to generate the pix"
+msgstr "Digite o valor mínimo da compra para gerar o pix"
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiper.php:268
+msgid ""
+"API key is not configured. Please set the api key in the plugin settings."
+msgstr ""
+"Chave da API não está configurada. Por favor, defina a chave da API nas "
+"configurações do plugin."
+
+#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:143
+msgid "Payment confirmed via PagHiper API"
+msgstr "Pagamento confirmado via API PagHiper"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:26
+msgid "Pay with Rede Pix"
+msgstr "Pagar com Rede Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:27
+msgid "Enables and configures payments with  Rede Pix"
+msgstr "Habilita e configura pagamentos com Rede Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:101
+msgid "Enable Rede Pix payment"
+msgstr "Ativar pagamento Rede Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:102
+msgid ""
+"Enable or disable Pix in your store. For more options, use the <a "
+"target=\"_blank\" href=\"https://br.wordpress.org/plugins/woo-rede/\">Rede "
+"Plugin</a>"
+msgstr ""
+"Ative ou desative o Pix em sua loja. Para mais opções, use o <a "
+"target=\"_blank\" href=\"https://br.wordpress.org/plugins/woo-rede/\">Plugin "
+"Rede</a>"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:115
+msgid "Pix Rede"
+msgstr "Pix Rede"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:124
+#: Includes/LknPaymentPixForWoocommercePixRedeBlocks.php:52
+msgid "Pay for your purchase with Pix using Rede."
+msgstr "Pague sua compra com Pix usando a Rede."
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:134
+msgid "Tests"
+msgstr "Testes"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:143
+msgid "Pv"
+msgstr "Pv"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:144
+msgid "Enter your Rede API Pv."
+msgstr "Digite seu Pv da API Rede."
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:146
+#: Includes/LknPaymentPixForWoocommercePixRede.php:157
+msgid "Rede credential."
+msgstr "Credencial Rede."
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:154
+msgid "Token"
+msgstr "Token"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:155
+msgid "Enter your Rede API Token."
+msgstr "Digite seu Token da API Rede."
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:234
+msgid "Clicking will clear all Rede Pix order logs"
+msgstr "Clicar limpará todos os logs de pedidos do Rede Pix"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:265
+msgid "PV or Token is invalid!"
+msgstr "PV ou Token é inválido!"
+
+#: Includes/LknPaymentPixForWoocommercePixRede.php:275
+msgid "An error occurred while processing the payment."
+msgstr "Ocorreu um erro ao processar o pagamento."
+
+#: Includes/LknPaymentPixForWoocommercePixRedeEndpoint.php:82
+msgid "PIX payment confirmed via automatic verification."
+msgstr "Pagamento PIX confirmado via verificação automática."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:24
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:188
+msgid "Pay with Pix SICOOB"
+msgstr "Pagar com Pix SICOOB"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:25
+msgid "Enable automatic payment confirmation through a SICOOB account"
+msgstr ""
+"Habilitar confirmação automática de pagamento através de uma conta SICOOB"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:198
+msgid "Pay for your purchase with Pix using SICOOB Bank."
+msgstr "Pague sua compra com Pix utilizando o Banco SICOOB."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:224
+msgid ""
+"Enter your PIX key registered at SICOOB. For sandbox testing, you can use "
+"any valid format like CPF (12345678901), email, phone, or random key."
+msgstr ""
+"Digite sua chave PIX registrada no SICOOB. Para testes no sandbox, você pode "
+"usar qualquer formato válido como CPF (12345678901), e-mail, telefone ou "
+"chave aleatória."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:228
+msgid "Your registered Pix key at SICOOB."
+msgstr "Sua chave Pix registrada no SICOOB."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:229
+msgid ""
+"Production: Use your real PIX key registered at SICOOB. Sandbox: Use any "
+"valid format (ex: 12345678901)."
+msgstr ""
+"Produção: Use sua chave PIX real registrada no SICOOB. Sandbox: Use qualquer "
+"formato válido (ex: 12345678901)."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:232
+msgid "SICOOB Client ID"
+msgstr "Client ID do SICOOB"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:237
+msgid "Enter your SICOOB Client ID."
+msgstr "Insira seu Client ID do SICOOB."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:241
+msgid "Provided by SICOOB for API access."
+msgstr "Fornecido pelo SICOOB para acesso à API."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:242
+msgid "Your SICOOB Client ID."
+msgstr "Seu Client ID do SICOOB."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:246
+msgid "SICOOB Access Token"
+msgstr "Access Token do SICOOB"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:251
+msgid "Enter your SICOOB Access Token (Bearer token)."
+msgstr "Insira seu Access Token do SICOOB (Bearer token)."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:254
+msgid "Access Token"
+msgstr "Access Token"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:255
+msgid "Bearer token provided by SICOOB for API access."
+msgstr "Bearer token fornecido pelo SICOOB para acesso à API."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:256
+msgid "Your SICOOB Bearer Access Token."
+msgstr "Seu Bearer Access Token do SICOOB."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:355
+msgid ""
+"Set up your webhook to automatically update WooCommerce order statuses when "
+"Pix payments are confirmed by SICOOB."
+msgstr ""
+"Configure seu webhook para atualizar automaticamente os status dos pedidos "
+"do WooCommerce quando os pagamentos Pix forem confirmados pelo SICOOB."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:360
+msgid ""
+"SICOOB will send instant payment notifications to this endpoint. You do not "
+"need to edit this manually."
+msgstr ""
+"O SICOOB enviará notificações de pagamento instantâneas para este endpoint. "
+"Você não precisa editar isso manualmente."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:366
+msgid "URL for SICOOB notifications is used for payment confirmation"
+msgstr "URL para notificações do SICOOB é usada para confirmação de pagamento"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:367
+msgid "This URL receives automatic payment confirmations from SICOOB."
+msgstr "Esta URL recebe confirmações automáticas de pagamento do SICOOB."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:373
+msgid ""
+"Register the webhook URL with SICOOB to receive automatic payment "
+"confirmations."
+msgstr ""
+"Registre a URL do webhook no SICOOB para receber confirmações automáticas de "
+"pagamento."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:376
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:377
+msgid "Configure automatic payment notifications."
+msgstr "Configurar notificações automáticas de pagamento."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:468
+msgid "SICOOB credentials not configured properly."
+msgstr "Credenciais do SICOOB não configuradas corretamente."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:581
+msgid "PIX payment rejected"
+msgstr "Pagamento PIX rejeitado"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:582
+msgid "Pix rejected at:"
+msgstr "Pix rejeitado em:"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:583
+msgid "Checking..."
+msgstr "Verificando..."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:625
+msgid "Client ID is required when SICOOB is enabled."
+msgstr "Client ID é obrigatório quando o SICOOB está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:628
+msgid "Access Token is required when SICOOB is enabled."
+msgstr "Access Token é obrigatório quando o SICOOB está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:631
+msgid "PIX Key is required when SICOOB is enabled."
+msgstr "Chave PIX é obrigatória quando o SICOOB está ativado."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:662
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:838
+msgid "Access token not configured."
+msgstr "Access token não configurado."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:666
+msgid "Client ID not configured."
+msgstr "Client ID não configurado."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:670
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:842
+msgid "PIX key not configured."
+msgstr "Chave PIX não configurada."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:727
+msgid "PIX creation test failed: "
+msgstr "Teste de criação de PIX falhou: "
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:732
+msgid "Invalid PIX response - missing required fields"
+msgstr "Resposta PIX inválida - campos obrigatórios ausentes"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:742
+msgid "PIX test successfully created."
+msgstr "Teste PIX criado com sucesso."
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:749
+msgid "Test error: "
+msgstr "Erro de teste: "
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:764
+msgid "Webhook registered successfully!"
+msgstr "Webhook registrado com sucesso!"
+
+#: Includes/LknPaymentPixForWoocommercePixSicoob.php:855
+msgid "Register Webhook with SICOOB Bank"
+msgstr "Registrar Webhook no Banco SICOOB"
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:234
+msgid "Missing SICOOB credentials."
+msgstr "Credenciais do SICOOB ausentes."
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:275
+#, php-format
+msgid "Payment for order #%s"
+msgstr "Pagamento do pedido #%s"
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:329
+msgid "SICOOB API connection error: "
+msgstr "Erro de conexão com a API do SICOOB: "
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:354
+msgid "Unknown error creating PIX charge"
+msgstr "Erro desconhecido ao criar cobrança PIX"
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:363
+msgid "Invalid response from SICOOB API: missing QR code"
+msgstr "Resposta inválida da API do SICOOB: QR code ausente"
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:592
+#, php-format
+msgid "Payment completed via PIX SICOOB Cron. TxID: %2$s. Order Value: %1$s"
+msgstr ""
+"Pagamento concluído via PIX SICOOB Cron. TxID: %2$s. Valor do Pedido: %1$s"
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:594
+#, php-format
+msgid "Payment completed via PIX SICOOB Layout. TxID: %2$s. Order Value: %1$s"
+msgstr ""
+"Pagamento concluído via PIX SICOOB Layout. TxID: %2$s. Valor do Pedido: %1$s"
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:596
+#, php-format
+msgid "Payment completed via PIX SICOOB Webhook. TxID: %2$s. Order Value: %1$s"
+msgstr ""
+"Pagamento concluído via PIX SICOOB Webhook. TxID: %2$s. Valor do Pedido: %1$s"
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:797
+#, php-format
+msgid "PIX payment rejected via webhook. TxID: %s"
+msgstr "Pagamento PIX rejeitado via webhook. TxID: %s"
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:909
+msgid "Credentials not configured."
+msgstr "Credenciais não configuradas."
+
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:962
+msgid "Access token required."
+msgstr "Access token obrigatório."
+
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:512
+msgid "Save changes"
+msgstr "Salvar alterações"
+
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:543
+msgid "NEW: Bradesco PIX Gateway"
+msgstr "NOVO: Gateway PIX Bradesco"
+
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:546
+msgid ""
+"Now you can integrate PIX payments directly with Bradesco Bank in "
+"WooCommerce."
+msgstr ""
+"Agora você pode integrar pagamentos PIX diretamente com o Banco Bradesco no "
+"WooCommerce."
+
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:553
+msgid "NEW: Robust and Custom Template"
+msgstr "NOVO: Template Robusto e Personalizado"
+
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:556
+msgid ""
+"Try the new admin interface, more modern and intuitive for managing your "
+"payments."
+msgstr ""
+"Experimente a nova interface administrativa, mais moderna e intuitiva para "
+"gerenciar seus pagamentos."
+
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:564
+msgid "Plugin: Invoice Payment Link for WooCommerce"
+msgstr "Plugin: Link de Pagamento por Fatura para WooCommerce"
+
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:567
+msgid ""
+"The Invoice Payment Plugin is the complete solution for your business. With "
+"it, you can generate payment links, split purchases across multiple cards, "
+"set up recurring charges, apply discounts and fees, and create detailed "
+"quotes."
+msgstr ""
+"O Plugin de Pagamento por Fatura é a solução completa para o seu negócio. "
+"Com ele, você pode gerar links de pagamento, dividir compras em vários "
+"cartões, configurar cobranças recorrentes, aplicar descontos e taxas e criar "
+"orçamentos detalhados."
+
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:571
+msgid "Learn more"
+msgstr "Saiba mais"
+
+#: Includes/templates/pixForWoocommercePaymentAdminFields.php:578
+msgid "Install"
+msgstr "Instalar"
+
+#: Includes/templates/pixForWoocommercePaymentFieldsPixBB.php:25
+#: Includes/templates/pixForWoocommercePaymentFieldsPixBradesco.php:25
+#: Includes/templates/pixForWoocommercePaymentFieldsPixC6.php:57
+#: Includes/templates/pixForWoocommercePaymentFieldsPixCielo.php:20
+#: Includes/templates/pixForWoocommercePaymentFieldsPixPagHiper.php:56
+#: Includes/templates/pixForWoocommercePaymentFieldsPixSicoob.php:22
+msgid "Enter your CPF or CNPJ"
+msgstr "Digite seu CPF ou CNPJ"
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:12
+msgid "Payment Instructions (PIX):"
+msgstr "Instruções de Pagamento (PIX):"
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:17
+msgid "Click the \"Copy\" button (PIX code)."
+msgstr "Clique no botão \"Copiar\" (código PIX)."
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:18
+msgid "Access your bank app."
+msgstr "Acesse o aplicativo do seu banco."
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:19
+msgid "Go to the PIX option."
+msgstr "Vá para a opção PIX."
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:20
+msgid "Select the PIX QR Code or Copy and Paste option."
+msgstr "Selecione a opção QR Code do PIX ou Copiar e Colar."
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:21
+msgid ""
+"For QR Code payment, use your phone camera and point it at the code shown on "
+"screen."
+msgstr ""
+"Para pagamento por QR Code, use a câmera do seu celular e aponte para o "
+"código mostrado na tela."
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:22
+msgid "Confirm all data, check the amount and payment recipient."
+msgstr ""
+"Confirme todos os dados, verifique o valor e o destinatário do pagamento."
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:23
+msgid "Complete the PIX transaction."
+msgstr "Conclua a transação PIX."
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:24
+msgid "Payment completed in seconds."
+msgstr "Pagamento concluído em segundos."
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:27
+msgid "Important Notice:"
+msgstr "Aviso Importante:"
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:28
+msgid ""
+"This payment method does not have automatic confirmation. You must contact "
+"the store and send proof of payment for your order to be processed."
+msgstr ""
+"Este método de pagamento não possui confirmação automática. Você deve entrar "
+"em contato com a loja e enviar o comprovante de pagamento para que seu "
+"pedido seja processado."
+
+#: Includes/templates/pixForWoocommercePaymentQRCode.php:35
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBB.php:37
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBradesco.php:37
+#: Includes/templates/pixForWoocommercePaymentQRCodePixC6.php:37
+#: Includes/templates/pixForWoocommercePaymentQRCodePixCielo.php:37
+#: Includes/templates/pixForWoocommercePaymentQRCodePixPagHiper.php:37
+#: Includes/templates/pixForWoocommercePaymentQRCodePixRede.php:37
+#: Includes/templates/pixForWoocommercePaymentQRCodePixSicoob.php:37
+msgid "Total"
+msgstr "Total"
+
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBB.php:12
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBradesco.php:12
+#: Includes/templates/pixForWoocommercePaymentQRCodePixC6.php:12
+#: Includes/templates/pixForWoocommercePaymentQRCodePixCielo.php:12
+#: Includes/templates/pixForWoocommercePaymentQRCodePixPagHiper.php:12
+#: Includes/templates/pixForWoocommercePaymentQRCodePixRede.php:12
+#: Includes/templates/pixForWoocommercePaymentQRCodePixSicoob.php:12
+msgid "Instructions"
+msgstr "Instruções"
+
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBB.php:16
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBradesco.php:16
+#: Includes/templates/pixForWoocommercePaymentQRCodePixC6.php:16
+#: Includes/templates/pixForWoocommercePaymentQRCodePixCielo.php:16
+#: Includes/templates/pixForWoocommercePaymentQRCodePixPagHiper.php:16
+#: Includes/templates/pixForWoocommercePaymentQRCodePixRede.php:16
+#: Includes/templates/pixForWoocommercePaymentQRCodePixSicoob.php:16
+msgid "In your bank app, scan the QR Code or copy and paste the PIX code."
+msgstr ""
+"No aplicativo do seu banco, escaneie o QR Code ou copie e cole o código PIX."
+
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBB.php:17
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBradesco.php:17
+#: Includes/templates/pixForWoocommercePaymentQRCodePixC6.php:17
+#: Includes/templates/pixForWoocommercePaymentQRCodePixCielo.php:17
+#: Includes/templates/pixForWoocommercePaymentQRCodePixPagHiper.php:17
+#: Includes/templates/pixForWoocommercePaymentQRCodePixRede.php:17
+#: Includes/templates/pixForWoocommercePaymentQRCodePixSicoob.php:17
+msgid "Payment confirmation is automatic."
+msgstr "A confirmação do pagamento é automática."
+
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBB.php:21
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBradesco.php:21
+#: Includes/templates/pixForWoocommercePaymentQRCodePixC6.php:21
+#: Includes/templates/pixForWoocommercePaymentQRCodePixCielo.php:21
+#: Includes/templates/pixForWoocommercePaymentQRCodePixPagHiper.php:21
+#: Includes/templates/pixForWoocommercePaymentQRCodePixRede.php:21
+#: Includes/templates/pixForWoocommercePaymentQRCodePixSicoob.php:21
+msgid "Next verification in (Number of attempts: 5):"
+msgstr "Próxima verificação em (Número de tentativas: 5):"
+
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBB.php:31
+#: Includes/templates/pixForWoocommercePaymentQRCodePixBradesco.php:31
+#: Includes/templates/pixForWoocommercePaymentQRCodePixC6.php:31
+#: Includes/templates/pixForWoocommercePaymentQRCodePixCielo.php:31
+#: Includes/templates/pixForWoocommercePaymentQRCodePixPagHiper.php:31
+#: Includes/templates/pixForWoocommercePaymentQRCodePixRede.php:31
+#: Includes/templates/pixForWoocommercePaymentQRCodePixSicoob.php:31
+msgid ""
+"By clicking this button, we will check if the payment has been successfully "
+"confirmed."
+msgstr ""
+"Ao clicar neste botão, verificaremos se o pagamento foi confirmado com "
+"sucesso."
+
+#: Includes/templates/woocommercePaymentAdminSettingLinkCard.php:18
+msgid "Documentation"
+msgstr "Documentação"
+
+#: Includes/templates/woocommercePaymentAdminSettingLinkCard.php:21
+msgid "Hosting"
+msgstr "Hospedagem"
+
+#: Includes/templates/woocommercePaymentAdminSettingLinkCard.php:26
+msgid "WP Plugin"
+msgstr "Plugin WP"
+
+#: Includes/templates/woocommercePaymentAdminSettingLinkCard.php:29
+msgid "WP Support"
+msgstr "Suporte WP"
+
+#: Includes/templates/woocommercePaymentAdminSettingLinkCard.php:36
+msgid "Rate the plugin"
+msgstr "Avalie o plugin"

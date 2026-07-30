@@ -581,10 +581,10 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     /* translators: %1$s: gateway ID, %2$s: success message, %3$s: transaction label, %4$s: transaction ID, %5$s: amount label, %6$s: formatted price */
                     '[%s] %s - %s: %s - %s: %s',
                     $this->id,
-                    __('PIX criado com sucesso', 'payment-gateway-pix-for-woocommerce'),
+                    __('PIX created successfully', 'payment-gateway-pix-for-woocommerce'),
                     __('TXID', 'payment-gateway-pix-for-woocommerce'),
                     $pixTxID,
-                    __('Valor', 'payment-gateway-pix-for-woocommerce'),
+                    __('Amount', 'payment-gateway-pix-for-woocommerce'),
                     wc_price($order->get_total())
                 )
             );

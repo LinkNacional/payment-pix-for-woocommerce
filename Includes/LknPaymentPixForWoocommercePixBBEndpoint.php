@@ -251,10 +251,10 @@ class LknPaymentPixForWoocommercePixBBEndpoint
         $note = sprintf(
             '[%s] %s - %s: %s - %s: %s',
             'lkn_pix_bb',
-            __('Pagamento PIX confirmado via webhook', 'payment-gateway-pix-for-woocommerce'),
+            __('PIX payment confirmed via webhook', 'payment-gateway-pix-for-woocommerce'),
             __('TXID', 'payment-gateway-pix-for-woocommerce'),
             $txid,
-            __('Valor', 'payment-gateway-pix-for-woocommerce'),
+            __('Amount', 'payment-gateway-pix-for-woocommerce'),
             wc_price($order->get_total())
         );
         $order->add_order_note($note);
@@ -503,7 +503,7 @@ class LknPaymentPixForWoocommercePixBBEndpoint
             return; // Pedido já processado
         }
 
-        $order->update_status('cancelled', __('PIX BB expirado.', 'payment-pix-for-woocommerce'));
+        $order->update_status('cancelled', __('BB PIX expired.', 'payment-pix-for-woocommerce'));
         $order->add_order_note(
             '[lkn_pix_bb] ' . sprintf(
                 // translators: %s is the reason for automatic cancellation
@@ -2166,14 +2166,14 @@ class LknPaymentPixForWoocommercePixBBEndpoint
                 if ($api_status === 'CONCLUIDA' || $api_status === 'PAID') {
                     if ($order->get_status() === 'pending') {
                         $order->payment_complete();
-                        $order->update_status('processing', __('Pagamento PIX confirmado via consulta API BB.', 'payment-pix-for-woocommerce'));
+                        $order->update_status('processing', __('PIX payment confirmed via BB API query.', 'payment-pix-for-woocommerce'));
                         $order->add_order_note(
                             sprintf(
                                 '[lkn_pix_bb] %s - %s: %s - %s: %s',
-                                __('Pagamento PIX confirmado via consulta API', 'payment-pix-for-woocommerce'),
+                                __('PIX payment confirmed via API query', 'payment-pix-for-woocommerce'),
                                 __('TXID', 'payment-pix-for-woocommerce'),
                                 $txid,
-                                __('Valor', 'payment-pix-for-woocommerce'),
+                                __('Amount', 'payment-pix-for-woocommerce'),
                                 wc_price($order->get_total())
                             )
                         );

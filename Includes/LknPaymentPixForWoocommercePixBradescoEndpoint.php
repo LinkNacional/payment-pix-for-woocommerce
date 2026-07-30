@@ -492,7 +492,7 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
             return; // Pedido já processado
         }
 
-        $order->update_status('cancelled', __('PIX Bradesco expirado.', 'payment-pix-for-woocommerce'));
+        $order->update_status('cancelled', __('Bradesco PIX expired.', 'payment-pix-for-woocommerce'));
         $order->add_order_note(
             '[Bradesco PIX] ' . sprintf(
                 // translators: %s is the reason for automatic cancellation
@@ -2044,11 +2044,11 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
                 if ($api_status === 'CONCLUIDA' || $api_status === 'PAID') {
                     if ($order->get_status() === 'pending') {
                         $order->payment_complete();
-                        $order->update_status('processing', __('Pagamento PIX confirmado via consulta API Bradesco.', 'payment-pix-for-woocommerce'));
+                        $order->update_status('processing', __('PIX payment confirmed via Bradesco API query.', 'payment-pix-for-woocommerce'));
                         $order->add_order_note(
                             sprintf(
                                 // translators: %1$s is the payment gateway name, %2$s is the PIX transaction ID
-                                __('[%1$s] Pagamento PIX confirmado via consulta API. TXID: %2$s', 'payment-pix-for-woocommerce'),
+                                __('[%1$s] PIX payment confirmed via API query. TXID: %2$s', 'payment-pix-for-woocommerce'),
                                 'bradesco',
                                 $txid
                             )

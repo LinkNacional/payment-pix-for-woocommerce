@@ -22,7 +22,7 @@
  * Author URI:        https://linknacional.com.br/
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
- * Text Domain:       lkn-payment-pix-for-woocommerce
+ * Text Domain:       payment-gateway-pix-for-woocommerce
  * Domain Path:       /languages
  */
 
