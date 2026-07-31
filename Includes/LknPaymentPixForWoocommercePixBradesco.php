@@ -661,9 +661,16 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
 
             // Atualizar status do pedido
             $order->update_status('pending', __('Awaiting Pix payment.', 'payment-gateway-pix-for-woocommerce'));
-            $order->add_order_note('[' . $this->id . '] ' . 
-                // translators: %s is the PIX transaction ID (TxID)
-                sprintf(__('Pix payment generated. TxID: %s', 'payment-gateway-pix-for-woocommerce'), $pixTxID)
+            $order->add_order_note(
+                sprintf(
+                    '[%s] %s - %s: %s - %s: %s',
+                    $this->id,
+                    __('PIX created successfully', 'payment-gateway-pix-for-woocommerce'),
+                    __('TXID', 'payment-gateway-pix-for-woocommerce'),
+                    $pixTxID,
+                    __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                    wc_price($order->get_total())
+                )
             );
             $order->save();
 

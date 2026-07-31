@@ -132,6 +132,7 @@ final class LknPaymentPixForWoocommercePixRedeRequest
             if ($order->get_status() === self::WC_STATUS_PENDING) {
                 if ($instance->update_status($response)) {
                     $order->update_status($instance->pixCompleteStatus());
+                    $order->add_order_note('[lkn_rede_pix_for_woocommerce] ' . __('PIX payment confirmed via Rede API verification.', 'payment-gateway-pix-for-woocommerce'));
                 }
             }
         }

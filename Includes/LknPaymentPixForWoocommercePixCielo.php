@@ -359,6 +359,19 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
             $order->update_meta_data('_pix_wc_cielo_qrcode_string', $response['response']['qrcodeString']);
             $order->update_meta_data('_pix_wc_cielo_qrcode_payment_id', $response['response']['paymentId']);
 
+            $order->update_status('pending', __('Awaiting PIX payment', 'payment-gateway-pix-for-woocommerce'));
+            $order->add_order_note(
+                sprintf(
+                    '[%s] %s - %s: %s - %s: %s',
+                    $this->id,
+                    __('PIX created successfully', 'payment-gateway-pix-for-woocommerce'),
+                    __('PaymentId', 'payment-gateway-pix-for-woocommerce'),
+                    $response['response']['paymentId'],
+                    __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                    wc_price($order->get_total())
+                )
+            );
+
             $order->save();
         } catch (\Throwable $th) {
             //throw $th;

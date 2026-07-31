@@ -189,6 +189,9 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             }
             if ($order->get_status() === self::WC_STATUS_PENDING) {
                 $order->update_status($instance->update_status($response));
+                if ($order->get_status() !== self::WC_STATUS_PENDING) {
+                    $order->add_order_note('[lkn_cielo_pix_for_woocommerce] ' . __('PIX payment confirmed via Cielo API verification.', 'payment-gateway-pix-for-woocommerce'));
+                }
             }
         }
     }

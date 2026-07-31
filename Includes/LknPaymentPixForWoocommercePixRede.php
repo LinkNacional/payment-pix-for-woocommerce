@@ -300,6 +300,20 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
                 $order->update_meta_data('_lkn_rede_pix_integration_transaction_pix_code', $pixQrCodeData);
                 $order->update_meta_data('_lkn_rede_pix_integration_transaction_pix_generated', true);
                 $order->update_meta_data('_lkn_rede_pix_integration_transaction_pix_qrcode_base64', $pixQrCodeImage);
+                
+                $order->update_status('pending', __('Awaiting PIX payment', 'payment-gateway-pix-for-woocommerce'));
+                $order->add_order_note(
+                    sprintf(
+                        '[%s] %s - %s: %s - %s: %s',
+                        $this->id,
+                        __('PIX created successfully', 'payment-gateway-pix-for-woocommerce'),
+                        __('TID', 'payment-gateway-pix-for-woocommerce'),
+                        $pixTid,
+                        __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                        wc_price($order->get_total())
+                    )
+                );
+                
                 if ('yes' == $this->debug) {
                     $this->log->log('info', $this->id, array(
                         'order' => array(

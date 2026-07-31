@@ -263,8 +263,7 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
         
         // Add detailed order note
         $note = sprintf(
-            // translators: %1$s is the transaction ID (TXID), %2$s is the EndToEndId, %3$s is the payment value
-            __('[Bradesco PIX] Payment confirmed via webhook. TXID: %1$s, EndToEndId: %2$s, Value: %3$s', 'payment-gateway-pix-for-woocommerce'),
+            '[lkn_pix_for_woocommerce_bradesco] ' . __('Payment completed via PIX Bradesco Webhook. TxID: %1$s. EndToEnd: %2$s. Value: %3$s', 'payment-gateway-pix-for-woocommerce'),
             $txid,
             $endToEndId,
             $valor
@@ -494,7 +493,7 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
 
         $order->update_status('cancelled', __('Bradesco PIX expired.', 'payment-pix-for-woocommerce'));
         $order->add_order_note(
-            '[Bradesco PIX] ' . sprintf(
+            '[lkn_pix_for_woocommerce_bradesco] ' . sprintf(
                 // translators: %s is the reason for automatic cancellation
                 __('Order automatically cancelled: %s', 'payment-pix-for-woocommerce'),
                 $reason
@@ -734,7 +733,7 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
             $order->payment_complete();
             $order->update_status('processing');
             $order->add_order_note(
-                '[Bradesco PIX] ' . sprintf(
+                '[lkn_pix_for_woocommerce_bradesco] ' . sprintf(
                     $message_template,
                     wc_price($order->get_total()),
                     $pixTxID

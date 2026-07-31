@@ -342,7 +342,7 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                             'response' => array(
                                 'image_url' => $bodyResponse->pix_code->qrcode_image_url,
                                 'qrcode_base64' => $bodyResponse->pix_code->qrcode_base64,
-                                'qrcode_emv' => $bodyResponse->pix_code->qrcode_emv,
+                                'emv' => $bodyResponse->pix_code->emv,
                                 'transaction_id' => $bodyResponse->transaction_id,
                                 'result' => $bodyResponse->result,
                                 'response_message' => $bodyResponse->response_message
@@ -362,6 +362,19 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
                         // Salvar data de expiração
                         $order->update_meta_data('_pix_expiration_date', $expirationDate->format('Y-m-d H:i:s'));
                         $order->update_meta_data('_pix_expiration_timestamp', $expirationDate->getTimestamp());
+                        
+                        $order->update_status('pending', __('Awaiting PIX payment', 'payment-gateway-pix-for-woocommerce'));
+                        $order->add_order_note(
+                            sprintf(
+                                '[%s] %s - %s: %s - %s: %s',
+                                $this->id,
+                                __('PIX created successfully', 'payment-gateway-pix-for-woocommerce'),
+                                __('Transaction ID', 'payment-gateway-pix-for-woocommerce'),
+                                $bodyResponse->transaction_id,
+                                __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                                wc_price($order->get_total())
+                            )
+                        );
                         
                         $order->save();
                     } else {
@@ -565,9 +578,11 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
 
         $order->add_order_note(
             sprintf(
-                '[%1$s] %2$s - %3$s: %4$s',
+                '[%1$s] %2$s - %3$s: R$ %4$s - %5$s: %6$s',
                 $this->id,
                 __('PIX refund processed via PagHiper', 'payment-gateway-pix-for-woocommerce'),
+                __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                number_format($amount, 2, ',', '.'),
                 __('Transaction ID', 'payment-gateway-pix-for-woocommerce'),
                 $transaction_id
             )

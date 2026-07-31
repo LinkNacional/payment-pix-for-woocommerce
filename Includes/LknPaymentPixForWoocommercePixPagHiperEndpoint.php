@@ -57,6 +57,7 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
             if ($bodyResponse->status == 'paid' || $bodyResponse->status == 'completed') {
                 $order = new WC_Order($bodyResponse->order_id);
                 $order->update_status('processing');
+                $order->add_order_note('[lkn_pix_for_woocommerce_paghiper] ' . __('PIX payment confirmed via PagHiper webhook.', 'payment-gateway-pix-for-woocommerce'));
                 $order->save();
                 $logger->log('info', 'plugin-payment-pix-for-woocommerce-endpoint', array(
                     'id' => $bodyResponse->order_id,
@@ -141,6 +142,7 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
                 if ($status === 'paid' || $status === 'completed') {
                     // Atualizar status do pedido
                     $order->update_status('processing', __('Payment confirmed via PagHiper API', 'payment-gateway-pix-for-woocommerce'));
+                    $order->add_order_note('[lkn_pix_for_woocommerce_paghiper] ' . __('PIX payment confirmed via PagHiper API query.', 'payment-gateway-pix-for-woocommerce'));
                     $order->save();
                     return new WP_REST_Response(array('status' => 'completed'), 200);
                 } elseif ($status === 'canceled' || $status === 'expired') {
