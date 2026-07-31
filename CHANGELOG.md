@@ -1,3 +1,7 @@
+# 1.12.0 - 31/07/2026
+* Novo: Gateway de pagamento do Banco do Brasil.
+* Ajuste: Textos pendentes de tradução. 
+  
 # 1.11.4 - 20/07/2026
 * Ajuste: Rótulo de callback do C6.
   

@@ -212,6 +212,10 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.12.0 - 2026/07/31
+* New: Banco do Brasil payment gateway.
+* Tweak: Remaining texts for translation.
+
 # 1.11.4 - 2026/07/20
 * Fix: C6 callback label.
 
