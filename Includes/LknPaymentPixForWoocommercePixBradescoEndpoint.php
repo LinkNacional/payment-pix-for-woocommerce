@@ -2178,4 +2178,94 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
         }
         $wp_filesystem->chmod($file_path, 0600);
     }
+
+    /**
+     * Process PIX refund/devolution via Bradesco API (BACEN standard).
+     *
+     * Calls PUT /v2/pix/pix/{e2eid}/devolucao/{id} to return funds to the payer.
+     *
+     * @param WC_Order $order  WooCommerce order object.
+     * @param float    $amount Refund amount.
+     * @param string   $reason Reason for refund (informative).
+     * @return array   Result with success/error status and devolution metadata.
+     */
+    public static function process_refund($order, $amount, $reason = '')
+    {
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_bradesco_settings', array());
+        $endpoint = new self();
+        $endpoint->settings = $settings;
+
+        // Retrieve endToEndId stored by webhook when payment was confirmed
+        $end_to_end_id = $order->get_meta('_bradesco_endtoendid');
+        if (empty($end_to_end_id)) {
+            $logger = wc_get_logger();
+            $logger->warning('[Bradesco PIX] Refund aborted — no endToEndId for order #' . $order->get_id(), array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+            return array(
+                'success' => false,
+                'message' => __('No endToEndId found for this order. The payment may not have been confirmed via Bradesco webhook yet. A manual refund may be required.', 'payment-gateway-pix-for-woocommerce')
+            );
+        }
+
+        // Get OAuth2 access token with mTLS
+        $token_result = $endpoint->get_access_token();
+        if (! $token_result['success']) {
+            return array(
+                'success' => false,
+                'message' => __('Failed to authenticate with Bradesco API: ', 'payment-gateway-pix-for-woocommerce') . $token_result['message']
+            );
+        }
+
+        $access_token = $token_result['access_token'];
+        $environment = $settings['environment'] ?? 'production';
+        $base_url = ($environment === 'production')
+            ? self::PRODUCTION_BASE_URL
+            : self::SANDBOX_BASE_URL;
+
+        // Generate unique devolution ID per BACEN specification (max 35 chars, alphanumeric)
+        $devolution_id = 'DEV' . $order->get_id() . dechex(time()) . substr(bin2hex(random_bytes(2)), 0, 4);
+
+        // Build devolution endpoint URL
+        $devolution_url = $base_url . 'v2/pix/pix/' . rawurlencode($end_to_end_id) . '/devolucao/' . rawurlencode($devolution_id);
+
+        // Devolution payload per BACEN specification
+        $devolution_data = array(
+            'valor' => number_format($amount, 2, '.', '')
+        );
+
+        // Make PUT request with mTLS
+        $response = $endpoint->make_curl_request_with_mtls(
+            'PUT',
+            $devolution_url,
+            $devolution_data,
+            array(
+                'Authorization: Bearer ' . $access_token,
+                'Content-Type: application/json'
+            )
+        );
+
+        if (! $response['success']) {
+            $logger = wc_get_logger();
+            $logger->error('[Bradesco PIX] Refund API call failed | Order #' . $order->get_id() . ' | e2eid: ' . $end_to_end_id . ' | Amount: ' . $amount . ' | Error: ' . $response['message'], array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+            return array(
+                'success' => false,
+                'message' => $response['message']
+            );
+        }
+
+        // Store devolution metadata
+        $order->update_meta_data('_bradesco_refund_devolution_id', $devolution_id);
+        $order->update_meta_data('_bradesco_refund_amount', $amount);
+        $order->update_meta_data('_bradesco_refund_date', current_time('mysql'));
+        $order->save();
+
+        $logger = wc_get_logger();
+        $logger->info('[Bradesco PIX] Refund API call succeeded | Order #' . $order->get_id() . ' | Devolution ID: ' . $devolution_id . ' | Amount: ' . $amount, array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+        return array(
+            'success' => true,
+            'devolution_id' => $devolution_id
+        );
+    }
 }

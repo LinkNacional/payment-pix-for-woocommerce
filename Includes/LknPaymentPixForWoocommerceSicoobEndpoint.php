@@ -512,6 +512,11 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
         if (!empty($data['pix']) && is_array($data['pix'])) {
             foreach ($data['pix'] as $pix) {
                 if (!empty($pix['endToEndId']) && !empty($pix['valor'])) {
+                    // Save endToEndId for future refunds
+                    if (!empty($pix['endToEndId'])) {
+                        $order->update_meta_data('_sicoob_endtoendid', sanitize_text_field($pix['endToEndId']));
+                        $order->save();
+                    }
                     // PIX foi pago
                     if ($source !== 'cron') {
                         $txid = $order->get_meta('_pix_txid');
@@ -1011,5 +1016,157 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
             $error_msg = !empty($data['detail']) ? $data['detail'] : 'API connectivity test failed';
             return array('success' => false, 'error' => $error_msg);
         }
+    }
+
+    /**
+     * Process PIX refund/devolution via Sicoob API (BACEN standard).
+     *
+     * First queries the Sicoob API to retrieve the endToEndId if not already stored,
+     * then calls PUT /pix/{e2eid}/devolucao/{id}.
+     *
+     * @param WC_Order $order  WooCommerce order object.
+     * @param float    $amount Refund amount.
+     * @param string   $reason Reason for refund.
+     * @return array   Result with success/error status and devolution metadata.
+     */
+    public static function process_refund($order, $amount, $reason = '')
+    {
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_sicoob_settings', []);
+        $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
+        $base_url = ($environment === 'sandbox')
+            ? 'https://sandbox.sicoob.com.br/sicoob/sandbox/pix/api/v2'
+            : 'https://api.sicoob.com.br/pix/api/v2';
+
+        $access_token = isset($settings['access_token']) ? $settings['access_token'] : '';
+        $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+
+        if (empty($access_token)) {
+            return array(
+                'success' => false,
+                'message' => __('Sicoob access token not configured.', 'payment-gateway-pix-for-woocommerce')
+            );
+        }
+
+        // Try to get endToEndId from order meta (saved during status check)
+        $end_to_end_id = $order->get_meta('_sicoob_endtoendid');
+
+        // If not already stored, query the API to get it
+        if (empty($end_to_end_id)) {
+            $txid = $order->get_meta('_pix_txid');
+            if (empty($txid)) {
+                return array(
+                    'success' => false,
+                    'message' => __('No PIX transaction ID found for this order.', 'payment-gateway-pix-for-woocommerce')
+                );
+            }
+
+            // Query Sicoob API to retrieve the PIX transaction and extract endToEndId
+            $query_url = $base_url . '/cob/' . rawurlencode($txid);
+            $response = wp_remote_get($query_url, array(
+                'headers' => array(
+                    'Authorization' => 'Bearer ' . $access_token,
+                    'Accept' => 'application/json'
+                ),
+                'timeout' => 30,
+            ));
+
+            if (is_wp_error($response)) {
+                return array(
+                    'success' => false,
+                    'message' => $response->get_error_message()
+                );
+            }
+
+            $response_code = wp_remote_retrieve_response_code($response);
+            $body = wp_remote_retrieve_body($response);
+            $data = json_decode($body, true);
+
+            if ($response_code !== 200) {
+                $error_msg = !empty($data['detail']) ? $data['detail'] : 'API query failed (HTTP ' . $response_code . ')';
+                return array(
+                    'success' => false,
+                    'message' => $error_msg
+                );
+            }
+
+            // Extract endToEndId from pix array
+            if (!empty($data['pix']) && is_array($data['pix'])) {
+                foreach ($data['pix'] as $pix) {
+                    if (!empty($pix['endToEndId'])) {
+                        $end_to_end_id = sanitize_text_field($pix['endToEndId']);
+                        // Save for future use
+                        $order->update_meta_data('_sicoob_endtoendid', $end_to_end_id);
+                        $order->save();
+                        break;
+                    }
+                }
+            }
+
+            if (empty($end_to_end_id)) {
+                return array(
+                    'success' => false,
+                    'message' => __('Could not retrieve endToEndId from Sicoob. The PIX payment may not have been completed yet.', 'payment-gateway-pix-for-woocommerce')
+                );
+            }
+        }
+
+        // Generate unique devolution ID
+        $devolution_id = 'DEV' . $order->get_id() . dechex(time()) . substr(bin2hex(random_bytes(2)), 0, 4);
+
+        // Build devolution endpoint URL (BACEN PIX standard)
+        $devolution_url = $base_url . '/pix/' . rawurlencode($end_to_end_id) . '/devolucao/' . rawurlencode($devolution_id);
+
+        // Devolution payload
+        $devolution_data = array(
+            'valor' => number_format($amount, 2, '.', '')
+        );
+
+        $response = wp_remote_request($devolution_url, array(
+            'method' => 'PUT',
+            'headers' => array(
+                'Authorization' => 'Bearer ' . $access_token,
+                'Content-Type' => 'application/json',
+                'Accept' => 'application/json'
+            ),
+            'body' => wp_json_encode($devolution_data),
+            'timeout' => 30,
+        ));
+
+        if (is_wp_error($response)) {
+            $logger = wc_get_logger();
+            $logger->error('[Sicoob PIX] Refund API call failed | Order #' . $order->get_id() . ' | Error: ' . $response->get_error_message(), array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+            return array(
+                'success' => false,
+                'message' => $response->get_error_message()
+            );
+        }
+
+        $response_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+
+        if ($response_code < 200 || $response_code >= 300) {
+            $logger = wc_get_logger();
+            $logger->error('[Sicoob PIX] Refund API call failed | Order #' . $order->get_id() . ' | HTTP: ' . $response_code . ' | Body: ' . substr($response_body, 0, 500), array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+            return array(
+                'success' => false,
+                'message' => 'Sicoob API returned HTTP ' . $response_code
+            );
+        }
+
+        // Store devolution metadata
+        $order->update_meta_data('_sicoob_refund_devolution_id', $devolution_id);
+        $order->update_meta_data('_sicoob_refund_amount', $amount);
+        $order->update_meta_data('_sicoob_refund_date', current_time('mysql'));
+        $order->save();
+
+        $logger = wc_get_logger();
+        $logger->info('[Sicoob PIX] Refund API call succeeded | Order #' . $order->get_id() . ' | Devolution ID: ' . $devolution_id . ' | Amount: ' . $amount, array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+        return array(
+            'success' => true,
+            'devolution_id' => $devolution_id
+        );
     }
 }

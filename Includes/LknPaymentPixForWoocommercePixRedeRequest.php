@@ -209,4 +209,78 @@ final class LknPaymentPixForWoocommercePixRedeRequest
             wp_unschedule_event($timestamp, 'lkn_remove_custom_check_rede_pix_payment_job_hook', array($tid, $orderId));
         }
     }
+
+    /**
+     * Refund a PIX transaction via Rede e.Rede API.
+     *
+     * Uses POST /v2/transactions/{tid}/refunds to refund the payment.
+     *
+     * @param string $tid    Rede transaction ID.
+     * @param float  $amount Refund amount in BRL currency units (e.g. 10.50).
+     * @return array Result with success/error status.
+     */
+    public static function refund_payment($tid, $amount)
+    {
+        $pixSettings = get_option('woocommerce_lkn_rede_pix_for_woocommerce_settings', array());
+        $environment = $pixSettings['env'] ?? 'production';
+
+        if ('production' === $environment) {
+            $apiUrl = 'https://api.userede.com.br/erede/v2/transactions/' . rawurlencode($tid) . '/refunds';
+        } else {
+            $apiUrl = 'https://sandbox-erede.useredecloud.com.br/v2/transactions/' . rawurlencode($tid) . '/refunds';
+        }
+
+        // Get OAuth2 token
+        $access_token = LknPaymentPixForWoocommercePixRedeHelper::get_rede_oauth_token_pix();
+        if ($access_token === null) {
+            return array(
+                'success' => false,
+                'message' => __('Failed to authenticate with Rede API.', 'payment-gateway-pix-for-woocommerce')
+            );
+        }
+
+        // Rede expects amount in cents (integer)
+        $amountInCents = (int) number_format($amount, 2, '', '');
+
+        $response = wp_remote_post($apiUrl, array(
+            'headers' => array(
+                'Content-Type' => 'application/json',
+                'Authorization' => 'Bearer ' . $access_token
+            ),
+            'body' => wp_json_encode(array(
+                'amount' => $amountInCents
+            )),
+            'timeout' => 30,
+        ));
+
+        if (is_wp_error($response)) {
+            return array(
+                'success' => false,
+                'message' => $response->get_error_message()
+            );
+        }
+
+        $http_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+        $data = json_decode($response_body, true);
+
+        if ($http_code < 200 || $http_code >= 300) {
+            $error_msg = 'HTTP ' . $http_code;
+            if (isset($data['returnMessage'])) {
+                $error_msg = $data['returnMessage'];
+            } elseif (isset($data['reasonMessage'])) {
+                $error_msg = $data['reasonMessage'];
+            }
+
+            return array(
+                'success' => false,
+                'message' => $error_msg
+            );
+        }
+
+        return array(
+            'success' => true,
+            'data' => $data
+        );
+    }
 }

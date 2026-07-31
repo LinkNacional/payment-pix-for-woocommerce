@@ -27,6 +27,12 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
         $this->method_title       = esc_attr__('Pay with Cielo Pix', 'payment-gateway-pix-for-woocommerce');
         $this->method_description = esc_attr__('Enables and configures payments with  Cielo Pix', 'payment-gateway-pix-for-woocommerce');
 
+        // Enable refunds
+        $this->supports = array(
+            'products',
+            'refunds'
+        );
+
         self::$request = new LknPaymentPixForWoocommercePixCieloRequest();
 
         // Define os campos de configuração do método de pagamento
@@ -40,6 +46,9 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
 
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
         add_action('wp_ajax_lkn_pix_for_woocommerce_cielo_pix_save_settings', array($this, 'lkn_cielo_pix_save_settings'));
+
+        // Hook para substituir ID do gateway pelo título nas notas
+        add_filter('woocommerce_new_order_note_data', array($this, 'add_gateway_name_to_notes'), 10, 2);
     }
 
     public function admin_options()
@@ -541,6 +550,28 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
         }
     }
 
+    /**
+     * Substitui o ID do gateway pelo título nas notas dos pedidos
+     */
+    public function add_gateway_name_to_notes($note_data, $args)
+    {
+        if (isset($args['order_id'])) {
+            $order = wc_get_order($args['order_id']);
+
+            if ($order && $order->get_payment_method() === $this->id) {
+                $pattern = '/\[' . preg_quote($this->id, '/') . '\]\s*/';
+                if (preg_match($pattern, $note_data['comment_content'])) {
+                    $note_data['comment_content'] = preg_replace($pattern, '', $note_data['comment_content']);
+                    
+                    if (strpos($note_data['comment_content'], 'PIX Cielo' . ' — ') === false) {
+                        $note_data['comment_content'] = 'PIX Cielo' . ' — ' . $note_data['comment_content'];
+                    }
+                }
+            }
+        }
+        return $note_data;
+    }
+
     public function add_error($message): void
     {
         global $woocommerce;
@@ -553,5 +584,72 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
         } else {
             $woocommerce->add_error($title . $message);
         }
+    }
+
+    /**
+     * Process refund via Cielo void API.
+     *
+     * Calls PUT /1/sales/{PaymentId}/void to cancel the PIX transaction.
+     *
+     * @param int    $order_id Order ID.
+     * @param float  $amount   Refund amount.
+     * @param string $reason   Refund reason.
+     * @return bool|\WP_Error True on success, WP_Error on failure.
+     */
+    public function process_refund($order_id, $amount = null, $reason = '')
+    {
+        $order = wc_get_order($order_id);
+
+        if (! $order) {
+            return new \WP_Error('invalid_order', __('Order not found.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        if ($amount <= 0) {
+            return new \WP_Error('invalid_amount', __('Refund amount must be greater than zero.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $paymentId = $order->get_meta('_pix_wc_cielo_qrcode_payment_id');
+        if (empty($paymentId)) {
+            return new \WP_Error('missing_payment_id', __('No Cielo PaymentId found for this order. The payment may not have been processed via Cielo.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $result = LknPaymentPixForWoocommercePixCieloRequest::void_payment($paymentId, $amount);
+
+        if (! $result['success']) {
+            if ($this->debug === 'yes' && $this->log) {
+                $this->log->log('error', 'pix-cielo-for-woocommerce', array(
+                    'message' => 'Refund failed',
+                    'order_id' => $order_id,
+                    'paymentId' => $paymentId,
+                    'amount' => $amount,
+                    'error' => $result['message']
+                ));
+            }
+
+            return new \WP_Error('refund_error', $result['message']);
+        }
+
+        $order->add_order_note(
+            sprintf(
+                '[%1$s] %2$s - %3$s: R$ %4$s - %5$s: %6$s',
+                $this->id,
+                __('PIX refund processed via Cielo', 'payment-gateway-pix-for-woocommerce'),
+                __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                number_format($amount, 2, ',', '.'),
+                __('PaymentId', 'payment-gateway-pix-for-woocommerce'),
+                $paymentId
+            )
+        );
+
+        if ($this->debug === 'yes' && isset($this->log)) {
+            $this->log->log('info', 'pix-cielo-for-woocommerce', array(
+                'message' => 'Refund processed',
+                'order_id' => $order_id,
+                'paymentId' => $paymentId,
+                'amount' => $amount
+            ));
+        }
+
+        return true;
     }
 }

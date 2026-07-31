@@ -24,6 +24,12 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $this->method_title       = esc_attr__('Pay with Pix C6', 'payment-gateway-pix-for-woocommerce');
         $this->method_description = esc_attr__('Enable automatic payment confirmation through a C6 account', 'payment-gateway-pix-for-woocommerce');
 
+        // Enable refunds
+        $this->supports = array(
+            'products',
+            'refunds'
+        );
+
         $this->init_form_fields();
         $this->init_settings();
 
@@ -1347,5 +1353,55 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             }
         }
         return $note_data;
+    }
+
+    /**
+     * Process refund via C6 PIX Devolution API (BACEN standard).
+     *
+     * @param int    $order_id Order ID.
+     * @param float  $amount   Refund amount.
+     * @param string $reason   Refund reason.
+     * @return bool|\WP_Error True on success, WP_Error on failure.
+     */
+    public function process_refund($order_id, $amount = null, $reason = '')
+    {
+        $order = wc_get_order($order_id);
+
+        if (! $order) {
+            return new \WP_Error('invalid_order', __('Order not found.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        if ($amount <= 0) {
+            return new \WP_Error('invalid_amount', __('Refund amount must be greater than zero.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $result = LknPaymentPixForWoocommercePixC6Endpoint::process_refund($order, $amount, $reason);
+
+        if (! $result['success']) {
+            if ($this->debug === 'yes' && $this->log) {
+                $this->log->log('error', $this->id, array(
+                    'message' => 'Refund failed',
+                    'order_id' => $order_id,
+                    'amount' => $amount,
+                    'error' => $result['message']
+                ));
+            }
+
+            return new \WP_Error('refund_error', $result['message']);
+        }
+
+        $order->add_order_note(
+            sprintf(
+                '[%1$s] %2$s - %3$s: R$ %4$s - %5$s: %6$s',
+                $this->id,
+                __('PIX refund processed via C6', 'payment-gateway-pix-for-woocommerce'),
+                __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                number_format($amount, 2, ',', '.'),
+                __('Devolution ID', 'payment-gateway-pix-for-woocommerce'),
+                $result['devolution_id']
+            )
+        );
+
+        return true;
     }
 }

@@ -275,4 +275,73 @@ final class LknPaymentPixForWoocommercePixCieloRequest
             wp_unschedule_event($timestamp, 'lkn_remove_custom_check_cielo_pix_payment_job_hook', array($paymentId, $orderId));
         }
     }
+
+    /**
+     * Void/cancel a PIX payment via Cielo API.
+     *
+     * Uses PUT /1/sales/{PaymentId}/void to cancel the transaction.
+     *
+     * @param string $paymentId Cielo PaymentId.
+     * @param float  $amount    Amount to void (in BRL currency units, e.g. 10.50).
+     * @return array Result with success/error status.
+     */
+    public static function void_payment($paymentId, $amount)
+    {
+        $options = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings');
+        $env = isset($options['env']) ? $options['env'] : 'production';
+        $urls = array('https://apisandbox.cieloecommerce.cielo.com.br', 'https://api.cieloecommerce.cielo.com.br/');
+        $postUrl = $env === 'production' ? $urls[1] : $urls[0];
+
+        if (!isset($options['merchant_id']) || !isset($options['merchant_key']) || empty(trim($options['merchant_id'])) || empty(trim($options['merchant_key']))) {
+            return array(
+                'success' => false,
+                'message' => __('MerchantId or MerchantKey not set.', 'payment-gateway-pix-for-woocommerce')
+            );
+        }
+
+        // Cielo void endpoint
+        $voidUrl = $postUrl . '1/sales/' . rawurlencode($paymentId) . '/void';
+
+        // Amount is in cents for Cielo API
+        $amountInCents = (int) number_format($amount, 2, '', '');
+
+        $body = array(
+            'Amount' => $amountInCents
+        );
+
+        $response = wp_remote_request($voidUrl, array(
+            'method' => 'PUT',
+            'headers' => array(
+                'Content-Type' => 'application/json',
+                'MerchantId' => $options['merchant_id'],
+                'MerchantKey' => $options['merchant_key']
+            ),
+            'body' => wp_json_encode($body),
+            'timeout' => 30,
+        ));
+
+        if (is_wp_error($response)) {
+            return array(
+                'success' => false,
+                'message' => $response->get_error_message()
+            );
+        }
+
+        $http_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+        $data = json_decode($response_body, true);
+
+        if ($http_code < 200 || $http_code >= 300) {
+            $error_msg = isset($data['Message']) ? $data['Message'] : ('HTTP ' . $http_code);
+            return array(
+                'success' => false,
+                'message' => $error_msg
+            );
+        }
+
+        return array(
+            'success' => true,
+            'data' => $data
+        );
+    }
 }

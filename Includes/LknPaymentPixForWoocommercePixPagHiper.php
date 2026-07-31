@@ -22,6 +22,11 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
         $this->method_title       = esc_attr__('Pay with the Pix PagHiper', 'payment-gateway-pix-for-woocommerce');
         $this->method_description = esc_attr__('Enable automatic payment confirmation through a PagHiper account', 'payment-gateway-pix-for-woocommerce');
 
+        // Enable refunds
+        $this->supports = array(
+            'products',
+            'refunds'
+        );
 
         // Define os campos de configuração do método de pagamento
         $this->init_form_fields();
@@ -31,6 +36,9 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
         $this->title = $this->get_option('title');
         $this->log = $this->get_logger();
         $this->debug = $this->get_option('debug');
+
+        // Hook para substituir ID do gateway pelo título nas notas
+        add_filter('woocommerce_new_order_note_data', array($this, 'add_gateway_name_to_notes'), 10, 2);
     }
 
     public function showPix($orderWCID)
@@ -471,6 +479,123 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
         } else {
             $woocommerce->add_error($title . $message);
         }
+    }
+
+    /**
+     * Process refund via PagHiper cancel API.
+     *
+     * Calls POST /invoice/cancel/ to cancel/refund the PIX transaction.
+     *
+     * @param int    $order_id Order ID.
+     * @param float  $amount   Refund amount (ignored — PagHiper cancels the full transaction).
+     * @param string $reason   Refund reason.
+     * @return bool|\WP_Error True on success, WP_Error on failure.
+     */
+    public function process_refund($order_id, $amount = null, $reason = '')
+    {
+        $order = wc_get_order($order_id);
+
+        if (! $order) {
+            return new \WP_Error('invalid_order', __('Order not found.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $transaction_id = $order->get_meta('_pix_transaction_id');
+        if (empty($transaction_id)) {
+            return new \WP_Error('missing_transaction_id', __('No PagHiper transaction ID found for this order.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_paghiper_settings');
+        $api_key = isset($settings['api_key']) ? $settings['api_key'] : '';
+        $api_token = isset($settings['api_token']) ? $settings['api_token'] : '';
+
+        if (empty($api_key) || empty($api_token)) {
+            return new \WP_Error('missing_credentials', __('PagHiper API credentials not configured.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $data = array(
+            'token' => $api_token,
+            'apiKey' => $api_key,
+            'transaction_id' => $transaction_id,
+            'status' => 'cancelled'
+        );
+
+        $response = wp_remote_post(
+            'https://pix.paghiper.com/invoice/cancel/',
+            array(
+                'method' => 'POST',
+                'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
+                'body' => wp_json_encode($data),
+                'timeout' => 30,
+            )
+        );
+
+        if (is_wp_error($response)) {
+            if ($this->debug === 'yes' && isset($this->log)) {
+                $this->log->log('error', $this->id, array(
+                    'message' => 'Refund request failed',
+                    'order_id' => $order_id,
+                    'transaction_id' => $transaction_id,
+                    'error' => $response->get_error_message()
+                ));
+            }
+
+            return new \WP_Error('refund_error', $response->get_error_message());
+        }
+
+        $body = wp_remote_retrieve_body($response);
+        $bodyResponse = json_decode($body);
+
+        if ($this->debug === 'yes' && isset($this->log)) {
+            $this->log->log('info', $this->id, array(
+                'message' => 'Refund response',
+                'order_id' => $order_id,
+                'transaction_id' => $transaction_id,
+                'response' => $body
+            ));
+        }
+
+        // PagHiper cancel response: { "cancellation_request": { "result": "success", ... } }
+        $cancel_result = isset($bodyResponse->cancellation_request) ? $bodyResponse->cancellation_request : null;
+
+        if (! $cancel_result || ! isset($cancel_result->result) || $cancel_result->result !== 'success') {
+            $error_msg = isset($cancel_result->response_message) ? $cancel_result->response_message : __('Unknown PagHiper error.', 'payment-gateway-pix-for-woocommerce');
+
+            return new \WP_Error('refund_error', $error_msg);
+        }
+
+        $order->add_order_note(
+            sprintf(
+                '[%1$s] %2$s - %3$s: %4$s',
+                $this->id,
+                __('PIX refund processed via PagHiper', 'payment-gateway-pix-for-woocommerce'),
+                __('Transaction ID', 'payment-gateway-pix-for-woocommerce'),
+                $transaction_id
+            )
+        );
+
+        return true;
+    }
+
+    /**
+     * Substitui o ID do gateway pelo título nas notas dos pedidos
+     */
+    public function add_gateway_name_to_notes($note_data, $args)
+    {
+        if (isset($args['order_id'])) {
+            $order = wc_get_order($args['order_id']);
+
+            if ($order && $order->get_payment_method() === $this->id) {
+                $pattern = '/\[' . preg_quote($this->id, '/') . '\]\s*/';
+                if (preg_match($pattern, $note_data['comment_content'])) {
+                    $note_data['comment_content'] = preg_replace($pattern, '', $note_data['comment_content']);
+                    
+                    if (strpos($note_data['comment_content'], 'PIX PagHiper' . ' — ') === false) {
+                        $note_data['comment_content'] = 'PIX PagHiper' . ' — ' . $note_data['comment_content'];
+                    }
+                }
+            }
+        }
+        return $note_data;
     }
 
     public function admin_options()

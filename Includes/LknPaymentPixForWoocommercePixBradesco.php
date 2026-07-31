@@ -112,7 +112,8 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
 
         // Enable refunds
         $this->supports = array(
-            'products'
+            'products',
+            'refunds'
         );
 
         // Load configurations
@@ -166,6 +167,9 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
         add_action('wp_ajax_pixforwoo_test_bradesco_pix_charge', array($this, 'pixforwoo_test_bradesco_pix_charge'));
         add_action('wp_ajax_pixforwoo_register_bradesco_webhook', array($this, 'pixforwoo_register_bradesco_webhook'));
         add_action('wp_ajax_pixforwoo_get_bradesco_webhook_status', array($this, 'pixforwoo_get_bradesco_webhook_status'));
+
+        // Hook para substituir ID do gateway pelo título nas notas
+        add_filter('woocommerce_new_order_note_data', array($this, 'add_gateway_name_to_notes'), 10, 2);
     }
 
     /**
@@ -1247,6 +1251,28 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     }
 
     /**
+     * Substitui o ID do gateway pelo título nas notas dos pedidos
+     */
+    public function add_gateway_name_to_notes($note_data, $args)
+    {
+        if (isset($args['order_id'])) {
+            $order = wc_get_order($args['order_id']);
+
+            if ($order && $order->get_payment_method() === $this->id) {
+                $pattern = '/\[' . preg_quote($this->id, '/') . '\]\s*/';
+                if (preg_match($pattern, $note_data['comment_content'])) {
+                    $note_data['comment_content'] = preg_replace($pattern, '', $note_data['comment_content']);
+                    
+                    if (strpos($note_data['comment_content'], 'PIX Bradesco' . ' — ') === false) {
+                        $note_data['comment_content'] = 'PIX Bradesco' . ' — ' . $note_data['comment_content'];
+                    }
+                }
+            }
+        }
+        return $note_data;
+    }
+
+    /**
      * Schedule status check cron for Bradesco PIX (DEPRECATED - usar LknPaymentPixForWoocommercePixBradescoEndpoint::schedule_bradesco_pix_check)
      * Delegates to endpoint following the same pattern as C6 and SICOOB
      */
@@ -1254,5 +1280,54 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     {
         // Redirecionar para nova função estática robusta
         return LknPaymentPixForWoocommercePixBradescoEndpoint::schedule_bradesco_pix_check($order_id);
+    }
+
+    /**
+     * Process refund via Bradesco PIX Devolution API (BACEN standard).
+     *
+     * @param int    $order_id Order ID.
+     * @param float  $amount   Refund amount.
+     * @param string $reason   Refund reason.
+     * @return bool|\WP_Error True on success, WP_Error on failure.
+     */
+    public function process_refund($order_id, $amount = null, $reason = '')
+    {
+        $order = wc_get_order($order_id);
+
+        if (! $order) {
+            return new \WP_Error('invalid_order', __('Order not found.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        if ($amount <= 0) {
+            return new \WP_Error('invalid_amount', __('Refund amount must be greater than zero.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $result = LknPaymentPixForWoocommercePixBradescoEndpoint::process_refund($order, $amount, $reason);
+
+        if (! $result['success']) {
+            if ($this->debug === true && isset($this->logger)) {
+                $this->logger->error('[Bradesco PIX] Refund failed | Order #' . $order_id . ' | Amount: ' . $amount . ' | Error: ' . $result['message'], array('source' => $this->id));
+            }
+
+            return new \WP_Error('refund_error', $result['message']);
+        }
+
+        $order->add_order_note(
+            sprintf(
+                '[%1$s] %2$s - %3$s: R$ %4$s - %5$s: %6$s',
+                $this->id,
+                __('PIX refund processed via Bradesco', 'payment-gateway-pix-for-woocommerce'),
+                __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                number_format($amount, 2, ',', '.'),
+                __('Devolution ID', 'payment-gateway-pix-for-woocommerce'),
+                $result['devolution_id']
+            )
+        );
+
+        if ($this->debug === true && isset($this->logger)) {
+            $this->logger->info('[Bradesco PIX] Refund processed | Order #' . $order_id . ' | Amount: ' . $amount . ' | Devolution ID: ' . $result['devolution_id'], array('source' => $this->id));
+        }
+
+        return true;
     }
 }

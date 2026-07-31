@@ -1180,4 +1180,138 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     {
         return get_rest_url(null, 'pixforwoo/c6_pix_webhook');
     }
+
+    /**
+     * Process PIX refund/devolution via C6 API (BACEN standard).
+     *
+     * Calls PUT /v2/pix/pix/{e2eid}/devolucao/{id} to return funds to the payer.
+     *
+     * @param WC_Order $order  WooCommerce order object.
+     * @param float    $amount Refund amount.
+     * @param string   $reason Reason for refund (informative).
+     * @return array   Result with success/error status and devolution metadata.
+     */
+    public static function process_refund($order, $amount, $reason = '')
+    {
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_c6_settings', array());
+        $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
+        $base_url = ($environment === 'sandbox')
+            ? 'https://baas-api-sandbox.c6bank.info'
+            : 'https://baas-api.c6bank.info';
+
+        // Retrieve endToEndId stored by webhook when payment was confirmed
+        $end_to_end_id = $order->get_meta('_c6_webhook_end_to_end_id');
+        if (empty($end_to_end_id)) {
+            $logger = wc_get_logger();
+            $logger->warning('[C6 PIX] Refund aborted — no endToEndId for order #' . $order->get_id(), array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+            return array(
+                'success' => false,
+                'message' => __('No endToEndId found for this order. The payment may not have been confirmed via C6 webhook yet. A manual refund may be required.', 'payment-gateway-pix-for-woocommerce')
+            );
+        }
+
+        $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+        $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
+
+        // Get OAuth2 access token with mTLS
+        $token_result = self::get_c6_auth_token($client_id, $client_secret, $base_url);
+        if (! empty($token_result['error'])) {
+            return array(
+                'success' => false,
+                'message' => $token_result['error']
+            );
+        }
+
+        $access_token = $token_result['access_token'];
+
+        // Generate unique devolution ID per BACEN specification (max 35 chars, alphanumeric)
+        $devolution_id = 'DEV' . $order->get_id() . dechex(time()) . substr(bin2hex(random_bytes(2)), 0, 4);
+
+        // Build devolution endpoint URL
+        $devolution_url = $base_url . '/v2/pix/pix/' . rawurlencode($end_to_end_id) . '/devolucao/' . rawurlencode($devolution_id);
+
+        // Get certificates for mTLS
+        $crt_content = !empty($settings['certificate_crt_content']) ? $settings['certificate_crt_content'] : '';
+        $key_content = !empty($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
+
+        $crt_path = !empty($crt_content) ? self::create_temp_certificate_file($crt_content, 'crt') : '';
+        $key_path = !empty($key_content) ? self::create_temp_certificate_file($key_content, 'key') : '';
+
+        // Hook para adicionar certificados ao cURL
+        if ($crt_path && $key_path && is_readable($crt_path) && is_readable($key_path)) {
+            add_action('http_api_curl', function (&$handle, $r) use ($crt_path, $key_path) {
+                if (is_readable($crt_path)) {
+                    curl_setopt($handle, CURLOPT_SSLCERT, $crt_path);
+                }
+                if (is_readable($key_path)) {
+                    curl_setopt($handle, CURLOPT_SSLKEY, $key_path);
+                }
+                curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+            }, 10, 2);
+        }
+
+        $parsed_url = wp_parse_url($base_url);
+        $base_url_host = !empty($parsed_url['host']) ? $parsed_url['host'] : '';
+
+        $response = wp_remote_request($devolution_url, array(
+            'method' => 'PUT',
+            'headers' => array(
+                'Authorization' => 'Bearer ' . $access_token,
+                'Content-Type' => 'application/json',
+                'Host' => $base_url_host
+            ),
+            'body' => wp_json_encode(array(
+                'valor' => number_format($amount, 2, '.', '')
+            )),
+            'timeout' => 30,
+        ));
+
+        remove_all_actions('http_api_curl');
+
+        // Cleanup temporary files
+        if ($crt_path && file_exists($crt_path)) {
+            wp_delete_file($crt_path);
+        }
+        if ($key_path && file_exists($key_path)) {
+            wp_delete_file($key_path);
+        }
+
+        if (is_wp_error($response)) {
+            $logger = wc_get_logger();
+            $logger->error('[C6 PIX] Refund API call failed | Order #' . $order->get_id() . ' | Error: ' . $response->get_error_message(), array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+            return array(
+                'success' => false,
+                'message' => $response->get_error_message()
+            );
+        }
+
+        $response_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+
+        if ($response_code < 200 || $response_code >= 300) {
+            $logger = wc_get_logger();
+            $logger->error('[C6 PIX] Refund API call failed | Order #' . $order->get_id() . ' | HTTP: ' . $response_code . ' | Body: ' . substr($response_body, 0, 500), array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+            return array(
+                'success' => false,
+                'message' => 'C6 API returned HTTP ' . $response_code
+            );
+        }
+
+        // Store devolution metadata
+        $order->update_meta_data('_c6_refund_devolution_id', $devolution_id);
+        $order->update_meta_data('_c6_refund_amount', $amount);
+        $order->update_meta_data('_c6_refund_date', current_time('mysql'));
+        $order->save();
+
+        $logger = wc_get_logger();
+        $logger->info('[C6 PIX] Refund API call succeeded | Order #' . $order->get_id() . ' | Devolution ID: ' . $devolution_id . ' | Amount: ' . $amount, array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+        return array(
+            'success' => true,
+            'devolution_id' => $devolution_id
+        );
+    }
 }
