@@ -95,6 +95,11 @@ class LknPaymentPixForWoocommercePixBB extends WC_Payment_Gateway
     public $hidde_paid_pix_statuses;
 
     /**
+     * Status do pedido após pagamento confirmado
+     */
+    public $payment_complete_status;
+
+    /**
      * Posição de exibição do PIX
      */
     public $pix_display_position;
@@ -117,7 +122,8 @@ class LknPaymentPixForWoocommercePixBB extends WC_Payment_Gateway
 
         // Enable refunds
         $this->supports = array(
-            'products'
+            'products',
+            'refunds'
         );
 
         // Load configurations
@@ -139,6 +145,7 @@ class LknPaymentPixForWoocommercePixBB extends WC_Payment_Gateway
         $this->generate_pix_after_expiration = $this->get_option('generate_pix_after_expiration', 'no');
         $this->generate_pix_button = $this->get_option('generate_pix_button', 'yes');
         $this->hidde_paid_pix_statuses = $this->get_option('hidde_paid_pix_statuses', array());
+        $this->payment_complete_status = $this->get_option('payment_complete_status', 'processing');
         $this->pix_display_position = $this->get_option('pix_display_position', 'before');
         $this->debug = 'yes' === $this->get_option('debug', 'no');
 
@@ -341,6 +348,23 @@ class LknPaymentPixForWoocommercePixBB extends WC_Payment_Gateway
                 'block_sub_title' => esc_attr__('Automatically generate Pix for returned orders.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Generate a new Pix payment if the order returns to pending.', 'payment-gateway-pix-for-woocommerce'),
                 'join' => 'pix_expiration_minutes',
+            ),
+            'payment_complete_status' => array(
+                'title'       => esc_attr__('Completed Payment Status', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Choose the status that will be automatically assigned after payment confirmation via webhook.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Completed Payment Status', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Automatically sets the order status after payment.', 'payment-gateway-pix-for-woocommerce'),
+                'type'        => 'select',
+                'options'     => array(
+                    // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Using WooCommerce native order status translations
+                    'processing' => _x('Processing', 'Order status', 'woocommerce'),
+                    // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Using WooCommerce native order status translations
+                    'on-hold'    => _x('On hold', 'Order status', 'woocommerce'),
+                    // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Using WooCommerce native order status translations
+                    'completed'  => _x('Completed', 'Order status', 'woocommerce'),
+                ),
+                'default'     => 'processing',
+                'input_description' => esc_attr__('Defines the status that WooCommerce should assign to the order after a successful PIX payment confirmed by Banco do Brasil webhook.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'generate_pix_button' => array(
                 'title' => esc_attr__('Enable Pix Button on Checkout', 'payment-gateway-pix-for-woocommerce'),
@@ -1356,5 +1380,55 @@ class LknPaymentPixForWoocommercePixBB extends WC_Payment_Gateway
             }
         }
         return $note_data;
+    }
+
+    /**
+     * Process refund via BB PIX Devolution API
+     *
+     * @param int    $order_id Order ID.
+     * @param float  $amount   Refund amount.
+     * @param string $reason   Refund reason.
+     * @return bool|\WP_Error True on success, WP_Error on failure.
+     */
+    public function process_refund($order_id, $amount = null, $reason = '')
+    {
+        $order = wc_get_order($order_id);
+
+        if (! $order) {
+            return new \WP_Error('invalid_order', __('Order not found.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        if ($amount <= 0) {
+            return new \WP_Error('invalid_amount', __('Refund amount must be greater than zero.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $result = LknPaymentPixForWoocommercePixBBEndpoint::process_refund($order, $amount, $reason);
+
+        if (! $result['success']) {
+            if ($this->debug === true && isset($this->logger)) {
+                $this->logger->error('[Banco do Brasil PIX] Refund failed | Order #' . $order_id . ' | Amount: ' . $amount . ' | Error: ' . $result['message'], array('source' => $this->id));
+            }
+
+            return new \WP_Error('refund_error', $result['message']);
+        }
+
+        // translators: %1$s = gateway ID, %2$s = refund description, %3$s = amount label, %4$s = amount value, %5$s = devolution ID label, %6$s = devolution ID value
+        $order->add_order_note(
+            sprintf(
+                '[%1$s] %2$s - %3$s: R$ %4$s - %5$s: %6$s',
+                $this->id,
+                __('PIX refund processed via Banco do Brasil', 'payment-gateway-pix-for-woocommerce'),
+                __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                number_format($amount, 2, ',', '.'),
+                __('Devolution ID', 'payment-gateway-pix-for-woocommerce'),
+                $result['devolution_id']
+            )
+        );
+
+        if ($this->debug === true && isset($this->logger)) {
+            $this->logger->info('[Banco do Brasil PIX] Refund processed | Order #' . $order_id . ' | Amount: ' . $amount . ' | Devolution ID: ' . $result['devolution_id'], array('source' => $this->id));
+        }
+
+        return true;
     }
 }

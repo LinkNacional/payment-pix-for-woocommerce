@@ -161,6 +161,7 @@ class LknPaymentPixForWoocommercePixBBEndpoint
 
     /**
      * SECURITY: Process single PIX notification with proper validation and sanitization
+     * Handles both payment confirmations and devolution (refund) notifications.
      */
     private function process_single_pix_notification($pix_data, $notification_number)
     {
@@ -202,14 +203,105 @@ class LknPaymentPixForWoocommercePixBBEndpoint
         $current_status = $order->get_status();
         
         $this->log_debug_conditional(sprintf('[Banco do Brasil PIX] Order found - ID: %d, Status: %s', $order_id, $current_status));
+
+        // Detect devolution (refund) notification — BB sends it in the same webhook envelope
+        // BACEN PIX spec: devolution notifications contain a "devolucao" object inside the pix item
+        if (isset($pix_data['devolucao']) && is_array($pix_data['devolucao'])) {
+            return $this->process_devolution_notification($order, $txid, $endToEndId, $pix_data['devolucao']);
+        }
         
-        // SECURITY: Only process pending orders to avoid double processing
-        if ($current_status !== 'pending') {
-            $this->log_debug_conditional(sprintf('[Banco do Brasil PIX] Order %d is not pending (status: %s), skipping', $order_id, $current_status));
+        // PAYMENT CONFIRMATION: Only process orders that haven't been marked as paid yet.
+        // Use the configurable payment_complete_status to determine which statuses represent "already paid".
+        $paid_statuses = $this->get_paid_statuses();
+        if (in_array('wc-' . $current_status, $paid_statuses, true)) {
+            $this->log_debug_conditional(sprintf('[Banco do Brasil PIX] Order %d is already in paid status (%s), skipping', $order_id, $current_status));
             return false;
         }
 
         return $this->confirm_order_payment($order, $txid, $endToEndId, $valor, $horario, $pix_data);
+    }
+
+    /**
+     * Get the list of order statuses that represent "paid" based on payment_complete_status option.
+     * Returns the configured paid status plus 'refunded' as always-paid.
+     *
+     * @return array Array of status slugs with 'wc-' prefix (e.g. ['wc-processing', 'wc-refunded'])
+     */
+    private function get_paid_statuses()
+    {
+        $settings = get_option('woocommerce_lkn_pix_bb_settings', array());
+        $complete_status = $settings['payment_complete_status'] ?? 'processing';
+
+        // The configurable paid status + 'refunded' (an order that was refunded was also paid)
+        return array(
+            'wc-' . $complete_status,
+            'wc-refunded',
+        );
+    }
+
+    /**
+     * Process PIX devolution (refund) webhook notification.
+     *
+     * BB sends devolution events through the same webhook as payment confirmations.
+     * Payload example: {"pix": [{"txid": "...", "endToEndId": "...", "devolucao": {"id": "DEV...", "valor": "10.00", "status": "DEVOLVIDO", "horario": {...}, "rtrId": "..."}}]}
+     *
+     * @param WC_Order $order       WooCommerce order object.
+     * @param string   $txid        PIX transaction ID.
+     * @param string   $endToEndId  End-to-end payment identifier.
+     * @param array    $devolucao   Devolution data from webhook.
+     * @return bool True if processed successfully.
+     */
+    private function process_devolution_notification($order, $txid, $endToEndId, $devolucao)
+    {
+        $order_id = $order->get_id();
+        $devolution_id = isset($devolucao['id']) ? sanitize_text_field($devolucao['id']) : '';
+        $devolution_value = isset($devolucao['valor']) ? sanitize_text_field($devolucao['valor']) : '';
+        $devolution_status = isset($devolucao['status']) ? sanitize_text_field($devolucao['status']) : '';
+
+        $this->bb_log(sprintf('Devolution notification | Order #%d | TXID: %s | Devolution ID: %s | Status: %s | Value: %s',
+            $order_id, $txid, $devolution_id, $devolution_status, $devolution_value
+        ));
+
+        // Save devolution metadata
+        $order->update_meta_data('_bb_refund_devolution_id', $devolution_id);
+        $order->update_meta_data('_bb_refund_amount', $devolution_value);
+        $order->update_meta_data('_bb_refund_status', $devolution_status);
+        $order->update_meta_data('_bb_refund_webhook_date', current_time('mysql'));
+
+        // Store liquidation timestamp if available
+        if (isset($devolucao['horario']['liquidacao'])) {
+            $order->update_meta_data('_bb_refund_liquidacao', sanitize_text_field($devolucao['horario']['liquidacao']));
+        }
+
+        $order->save();
+
+        // Add order note with devolution details
+        $note_parts = array(
+            sprintf('[%s] %s', 'lkn_pix_bb', __('PIX devolution received via webhook', 'payment-gateway-pix-for-woocommerce')),
+            sprintf('%s: %s', __('Devolution ID', 'payment-gateway-pix-for-woocommerce'), $devolution_id),
+            sprintf('%s: %s', __('Status', 'payment-gateway-pix-for-woocommerce'), $devolution_status),
+            sprintf('%s: R$ %s', __('Amount', 'payment-gateway-pix-for-woocommerce'), number_format((float) $devolution_value, 2, ',', '.')),
+        );
+
+        if (isset($devolucao['rtrId'])) {
+            $note_parts[] = sprintf('%s: %s', __('RTR ID', 'payment-gateway-pix-for-woocommerce'), sanitize_text_field($devolucao['rtrId']));
+        }
+
+        $order->add_order_note(implode(' - ', $note_parts));
+
+        // If devolution status is "DEVOLVIDO" (completed), update order to refunded if not already
+        if ('DEVOLVIDO' === $devolution_status && $order->get_status() !== 'refunded') {
+            $order->update_status('refunded', sprintf(
+                // translators: %1$s is the devolution ID and %2$s is the refund amount
+                __('PIX refund completed via BB webhook. Devolution ID: %1$s. Amount: R$ %2$s.', 'payment-gateway-pix-for-woocommerce'),
+                $devolution_id,
+                number_format((float) $devolution_value, 2, ',', '.')
+            ));
+        }
+
+        $this->bb_log(sprintf('Devolution processed | Order #%d | Devolution ID: %s | Status: %s', $order_id, $devolution_id, $devolution_status));
+
+        return true;
     }
 
     /**
@@ -221,9 +313,13 @@ class LknPaymentPixForWoocommercePixBBEndpoint
         
         $this->log_debug_conditional(sprintf('[Banco do Brasil PIX] Confirming payment for order %d', $order_id));
         
+        // Get configurable payment complete status
+        $settings = get_option('woocommerce_lkn_pix_bb_settings', array());
+        $complete_status = $settings['payment_complete_status'] ?? 'processing';
+        
         // Mark payment as complete
         $order->payment_complete();
-        $order->update_status('processing', __('PIX payment confirmed via BB webhook.', 'payment-gateway-pix-for-woocommerce'));
+        $order->update_status($complete_status, __('PIX payment confirmed via BB webhook.', 'payment-gateway-pix-for-woocommerce'));
         
         // SECURITY: Save sanitized webhook data as order metadata
         $order->update_meta_data('_bb_webhook_received', current_time('mysql'));
@@ -758,8 +854,11 @@ class LknPaymentPixForWoocommercePixBBEndpoint
             
             $message_template = isset($messages[$source]) ? $messages[$source] : $messages['layout'];
             
+            $settings_bb = get_option('woocommerce_lkn_pix_bb_settings', array());
+            $complete_status = $settings_bb['payment_complete_status'] ?? 'processing';
+            
             $order->payment_complete();
-            $order->update_status('processing');
+            $order->update_status($complete_status);
             $order->add_order_note(
                 sprintf(
                     '[%s] %s. %s: %s. %s: %s',
@@ -2164,9 +2263,15 @@ class LknPaymentPixForWoocommercePixBBEndpoint
                 
                 // Se pagamento foi confirmado via API, atualizar pedido
                 if ($api_status === 'CONCLUIDA' || $api_status === 'PAID') {
-                    if ($order->get_status() === 'pending') {
+                    $settings_bb = get_option('woocommerce_lkn_pix_bb_settings', array());
+                    $complete_status = $settings_bb['payment_complete_status'] ?? 'processing';
+                    $paid_statuses = array(
+                        'wc-' . $complete_status,
+                        'wc-refunded',
+                    );
+                    if (!in_array('wc-' . $order->get_status(), $paid_statuses, true)) {
                         $order->payment_complete();
-                        $order->update_status('processing', __('PIX payment confirmed via BB API query.', 'payment-pix-for-woocommerce'));
+                        $order->update_status($complete_status, __('PIX payment confirmed via BB API query.', 'payment-pix-for-woocommerce'));
                         $order->add_order_note(
                             sprintf(
                                 '[lkn_pix_bb] %s - %s: %s - %s: %s',
@@ -2328,5 +2433,101 @@ class LknPaymentPixForWoocommercePixBBEndpoint
         }
 
         return '****' . substr($document, 4, $len - 8) . '****';
+    }
+
+    /**
+     * Process PIX refund/devolution via BB API.
+     *
+     * Calls PUT /pix/v2/pix/{e2eid}/devolucao/{id} to return funds to the payer.
+     *
+     * @param WC_Order $order  WooCommerce order object.
+     * @param float    $amount Refund amount.
+     * @param string   $reason Reason for refund (informative, not sent to BB API).
+     * @return array   Result with success/error status and devolution metadata.
+     */
+    public static function process_refund($order, $amount, $reason = '')
+    {
+        $settings = get_option('woocommerce_lkn_pix_bb_settings', array());
+        $endpoint = new self();
+        $endpoint->settings = $settings;
+
+        // Retrieve endToEndId stored by webhook when payment was confirmed
+        $end_to_end_id = $order->get_meta('_bb_endtoendid');
+        if (empty($end_to_end_id)) {
+            $logger = wc_get_logger();
+            $logger->warning('[BB PIX] Refund aborted — no endToEndId for order #' . $order->get_id(), array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+            return array(
+                'success' => false,
+                'message' => __('No endToEndId found for this order. The payment may not have been confirmed via BB webhook yet. A manual refund may be required.', 'payment-gateway-pix-for-woocommerce')
+            );
+        }
+
+        // Get OAuth2 access token with mTLS
+        $token_result = $endpoint->get_access_token();
+        if (! $token_result['success']) {
+            return array(
+                'success' => false,
+                'message' => __('Failed to authenticate with Banco do Brasil API: ', 'payment-gateway-pix-for-woocommerce') . $token_result['message']
+            );
+        }
+
+        $access_token = $token_result['access_token'];
+        $environment = $settings['environment'] ?? 'sandbox';
+        $base_url = ($environment === 'production')
+            ? self::PRODUCTION_BASE_URL
+            : self::SANDBOX_BASE_URL;
+
+        // Generate unique devolution ID per BB specification (max 35 chars, alphanumeric)
+        $devolution_id = 'DEV' . $order->get_id() . dechex(time()) . substr(bin2hex(random_bytes(2)), 0, 4);
+
+        // Build devolution endpoint URL
+        $devolution_url = $base_url . 'v2/pix/' . rawurlencode($end_to_end_id) . '/devolucao/' . rawurlencode($devolution_id);
+
+        // Always append gw-dev-app-key (BB requires it on all PIX endpoints)
+        $app_key = $settings['app_key'] ?? '';
+        $devolution_url .= '?gw-dev-app-key=' . rawurlencode($app_key);
+
+        // Devolution payload per BB API specification
+        $devolution_data = array(
+            'valor' => number_format($amount, 2, '.', '')
+        );
+
+        // Make PUT request with mTLS
+        $response = $endpoint->make_curl_request_with_mtls(
+            'PUT',
+            $devolution_url,
+            $devolution_data,
+            array(
+                'Authorization: Bearer ' . $access_token,
+                'Content-Type: application/json'
+            )
+        );
+
+        if (! $response['success']) {
+            $logger = wc_get_logger();
+            $logger->error('[BB PIX] Refund API call failed | Order #' . $order->get_id() . ' | e2eid: ' . $end_to_end_id . ' | Amount: ' . $amount . ' | Error: ' . $response['message'], array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+            return array(
+                'success' => false,
+                'message' => $response['message']
+            );
+        }
+
+        // Store devolution metadata in order for audit trail
+        $order->update_meta_data('_bb_refund_devolution_id', $devolution_id);
+        $order->update_meta_data('_bb_refund_amount', $amount);
+        $order->update_meta_data('_bb_refund_status', $response['data']['status'] ?? 'EM_PROCESSAMENTO');
+        $order->update_meta_data('_bb_refund_date', current_time('mysql'));
+        $order->save();
+
+        $logger = wc_get_logger();
+        $logger->info('[BB PIX] Refund API call succeeded | Order #' . $order->get_id() . ' | e2eid: ' . $end_to_end_id . ' | Amount: ' . $amount . ' | Devolution ID: ' . $devolution_id, array('source' => 'plugin-payment-pix-for-woocommerce'));
+
+        return array(
+            'success' => true,
+            'devolution_id' => $devolution_id,
+            'data' => $response['data']
+        );
     }
 }
