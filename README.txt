@@ -212,6 +212,9 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.13.0 - 2026/08/04
+* New: Auto-refresh upon detecting C6 PIX order completion on the front-end.
+
 # 1.12.0 - 2026/07/31
 * New: Banco do Brasil payment gateway.
 * Tweak: Remaining texts for translation.

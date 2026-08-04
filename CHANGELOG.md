@@ -1,3 +1,6 @@
+# 1.13.0 - 04/08/2026
+* Novo: Auto-refresh ao detectar a conclusão do pedido PIX C6 no front-end.
+  
 # 1.12.0 - 31/07/2026
 * Novo: Gateway de pagamento do Banco do Brasil.
 * Ajuste: Textos pendentes de tradução. 
