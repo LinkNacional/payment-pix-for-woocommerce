@@ -340,8 +340,14 @@ class LknPaymentPixForWoocommerce
         if (isset($this->LknPaymentPixForWoocommercePixC6Class)) {
             $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixC6Class, 'checkoutScripts');
         }
+        if (isset($this->LknPaymentPixForWoocommercePixCieloClass)) {
+            $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixCieloClass, 'checkoutScripts');
+        }
         if (isset($this->LknPaymentPixForWoocommercePixSicoobClass)) {
             $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixSicoobClass, 'checkoutScripts');
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixRedeClass)) {
+            $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixRedeClass, 'checkoutScripts');
         }
         if (isset($this->LknPaymentPixForWoocommercePixBradescoClass)) {
             $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixBradescoClass, 'checkoutScripts');

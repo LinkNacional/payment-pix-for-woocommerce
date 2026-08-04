@@ -36,12 +36,14 @@ final class LknPaymentPixForWoocommercePixCieloBlocks extends AbstractPaymentMet
             true
         );
 
-        wp_enqueue_style(
-            'lkn_pix_for_woocommerce_cielo-blocks-style',
-            plugin_dir_url(__FILE__) . '../Public/css/LknPaymentPixForWoocommercePixCieloBlocks.css',
-            [],
-            '1.0.1'
-        );
+        if (function_exists('has_block') && (has_block('woocommerce/checkout') || is_admin())) {
+            wp_enqueue_style(
+                'lkn_pix_for_woocommerce_cielo-blocks-style',
+                plugin_dir_url(__FILE__) . '../Public/css/LknPaymentPixForWoocommercePixCieloBlocks.css',
+                [],
+                '1.0.1'
+            );
+        }
 
         return ['lkn_pix_for_woocommerce_cielo-blocks-integration'];
     }

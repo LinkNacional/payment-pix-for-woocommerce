@@ -25,7 +25,9 @@ final class LknPaymentPixForWoocommercePixBlocks extends AbstractPaymentMethodTy
     public function get_payment_method_script_handles()
     {
         wp_register_script('lkn-payment-pix-for-woocommerce-qrcode', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . '/Public/js/LknPaymentPixForWoocommerceQRCode.js', array(), '1.0', false);
-        wp_enqueue_style('woo-lkn-pix-for-woocommerce-style-blocks', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
+        if (function_exists('has_block') && (has_block('woocommerce/checkout') || is_admin())) {
+            wp_enqueue_style('woo-lkn-pix-for-woocommerce-style-blocks', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
+        }
         wp_register_script(
             'lkn_pix_for_woocommerce-blocks-integration',
             plugin_dir_url(__FILE__) . '../Public/js/blockCheckout/LknPaymentPixForWoocommercePixBlocks.js',
