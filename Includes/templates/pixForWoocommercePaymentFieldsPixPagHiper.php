@@ -53,7 +53,7 @@ if (! defined('ABSPATH')) {
 			class="input-text lkn-pix-cpf-cnpj-field"
 			type="text"
 			pattern="[A-Za-z0-9]*"
-			placeholder="<?php esc_attr_e('Digite seu CPF ou CNPJ', 'payment-gateway-pix-for-woocommerce'); ?>"
+			placeholder="<?php esc_attr_e('Enter your CPF or CNPJ', 'payment-gateway-pix-for-woocommerce'); ?>"
 			maxlength="20"
 			autocomplete="off"
 			style="font-size: 1.5em; padding: 8px 45px;"

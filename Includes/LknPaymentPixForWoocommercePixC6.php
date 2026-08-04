@@ -24,6 +24,12 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $this->method_title       = esc_attr__('Pay with Pix C6', 'payment-gateway-pix-for-woocommerce');
         $this->method_description = esc_attr__('Enable automatic payment confirmation through a C6 account', 'payment-gateway-pix-for-woocommerce');
 
+        // Enable refunds
+        $this->supports = array(
+            'products',
+            'refunds'
+        );
+
         $this->init_form_fields();
         $this->init_settings();
 
@@ -59,7 +65,7 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         $order = wc_get_order($orderWCID);
 
         if ($order->get_payment_method() == 'lkn_pix_for_woocommerce_c6') {
-            if ((($order->get_status() == 'processing' || $order->get_status() == 'completed') && $this->get_option('hidde_paid_pix') === 'yes')) {
+            if (LknPaymentPixForWoocommerceHelper::shouldHidePix($order, $this->get_option('hidde_paid_pix_statuses', array()))) {
                 return;
             }
 
@@ -183,6 +189,9 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
 
     public function init_form_fields()
     {
+        $old_settings = get_option('woocommerce_' . $this->id . '_settings', array());
+        $old_hidde = isset($old_settings['hidde_paid_pix']) ? $old_settings['hidde_paid_pix'] : 'yes';
+
         $this->form_fields = array(
             'title_general' => array(
                 'title' => esc_attr__('General settings', 'payment-gateway-pix-for-woocommerce'),
@@ -334,16 +343,20 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_sub_title' => esc_attr__('Show Pix payment button for customers.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Show Pix payment button on the checkout page.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'hidde_paid_pix' => array(
-                'title' => esc_attr__('Hide Pix after payment', 'payment-gateway-pix-for-woocommerce'),
-                'label' => esc_attr__('Hide Pix QRCode for logged in customers with processing or completed order', 'payment-gateway-pix-for-woocommerce'),
-                'type' => 'checkbox',
+            'hidde_paid_pix_statuses' => array(
+                'title' => esc_attr__('Hide Pix by order status', 'payment-gateway-pix-for-woocommerce'),
+                'label' => esc_attr__('Select which order statuses hide the Pix QRCode', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'multiselect',
+                'class' => 'wc-enhanced-select',
+                'options' => wc_get_order_statuses(),
                 'desc_tip'    => true,
-                'description' => esc_attr__('Enable this option to hide the Pix QR Code in my customer account that is processing or completed.', 'payment-gateway-pix-for-woocommerce'),
-                'default' =>  'no',
+                'description' => esc_attr__('Select the order statuses where the Pix QR Code should be hidden on the My Account page.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => ('yes' === $old_hidde)
+                    ? array('wc-processing', 'wc-completed', 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-checkout-draft')
+                    : array(),
                 'block_title' => esc_attr__('Hide Pix QRCode', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => esc_attr__('Hide Pix QRCode for completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Hide Pix QRCode for customers with completed or processing orders.', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Hide Pix QRCode for selected order statuses.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Hide Pix QRCode for customers with selected order statuses.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'pix_display_position' => array(
                 'title' => esc_attr__('PIX Display Position', 'payment-gateway-pix-for-woocommerce'),
@@ -358,6 +371,34 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_title' => esc_attr__('PIX Position', 'payment-gateway-pix-for-woocommerce'),
                 'block_sub_title' => esc_attr__('Control where PIX appears on order page.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Select position for PIX display on customer order details.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'payment_confirmed' => array(
+                'title' => esc_attr__('Payment confirmed', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
+            ),
+            'auto_refresh_on_payment' => array(
+                'title' => esc_attr__('Refresh page', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'checkbox',
+                'label' => esc_attr__('Enable', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('When payment is confirmed, automatically refresh the page.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => 'no',
+                'block_title' => esc_attr__('Refresh page', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Configure options for when payment is confirmed.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('When payment is confirmed, the checkout page will refresh to update with the payment confirmation.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'auto_refresh_delay' => array(
+                'title' => esc_attr__('Refresh delay (seconds)', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'number',
+                'description' => esc_attr__('Number of seconds to wait before refreshing the page after payment confirmation.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => 0,
+                'custom_attributes' => array(
+                    'min' => 0,
+                    'readonly' => 'readonly',
+                ),
+                'block_title' => esc_attr__('Refresh delay (seconds)', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Set how many seconds before page refresh.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Set the number of seconds to wait before the page refreshes. 0 means immediate refresh.', 'payment-gateway-pix-for-woocommerce'),
+                'join' => 'auto_refresh_on_payment',
             ),
             'developer' => array(
                 'title' => esc_attr__('Developer', 'payment-gateway-pix-for-woocommerce'),
@@ -574,10 +615,10 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                     /* translators: %1$s: gateway ID, %2$s: success message, %3$s: transaction label, %4$s: transaction ID, %5$s: amount label, %6$s: formatted price */
                     '[%s] %s - %s: %s - %s: %s',
                     $this->id,
-                    __('PIX criado com sucesso', 'payment-gateway-pix-for-woocommerce'),
+                    __('PIX created successfully', 'payment-gateway-pix-for-woocommerce'),
                     __('TXID', 'payment-gateway-pix-for-woocommerce'),
                     $pixTxID,
-                    __('Valor', 'payment-gateway-pix-for-woocommerce'),
+                    __('Amount', 'payment-gateway-pix-for-woocommerce'),
                     wc_price($order->get_total())
                 )
             );
@@ -787,6 +828,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'expiredPayment'    => $expiredPaymentMsg,
                 'expiredPaymentDate' => __('Pix expired at:', 'payment-gateway-pix-for-woocommerce'),
                 'apiUrl'            => $api_url,
+                'autoRefresh'       => $this->get_option('auto_refresh_on_payment') === 'yes',
+                'autoRefreshDelay'  => intval($this->get_option('auto_refresh_delay', 0)),
             )
         );
     }
@@ -843,6 +886,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
         foreach ($settings as $key => $value) {
             if (is_string($value)) {
                 $settings[$key] = sanitize_text_field($value);
+            } elseif (is_array($value)) {
+                $settings[$key] = map_deep($value, 'sanitize_text_field');
             }
         }
 
@@ -1338,5 +1383,55 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
             }
         }
         return $note_data;
+    }
+
+    /**
+     * Process refund via C6 PIX Devolution API (BACEN standard).
+     *
+     * @param int    $order_id Order ID.
+     * @param float  $amount   Refund amount.
+     * @param string $reason   Refund reason.
+     * @return bool|\WP_Error True on success, WP_Error on failure.
+     */
+    public function process_refund($order_id, $amount = null, $reason = '')
+    {
+        $order = wc_get_order($order_id);
+
+        if (! $order) {
+            return new \WP_Error('invalid_order', __('Order not found.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        if ($amount <= 0) {
+            return new \WP_Error('invalid_amount', __('Refund amount must be greater than zero.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $result = LknPaymentPixForWoocommercePixC6Endpoint::process_refund($order, $amount, $reason);
+
+        if (! $result['success']) {
+            if ($this->debug === 'yes' && $this->log) {
+                $this->log->log('error', $this->id, array(
+                    'message' => 'Refund failed',
+                    'order_id' => $order_id,
+                    'amount' => $amount,
+                    'error' => $result['message']
+                ));
+            }
+
+            return new \WP_Error('refund_error', $result['message']);
+        }
+
+        $order->add_order_note(
+            sprintf(
+                '[%1$s] %2$s - %3$s: R$ %4$s - %5$s: %6$s',
+                $this->id,
+                __('PIX refund processed via C6', 'payment-gateway-pix-for-woocommerce'),
+                __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                number_format($amount, 2, ',', '.'),
+                __('Devolution ID', 'payment-gateway-pix-for-woocommerce'),
+                $result['devolution_id']
+            )
+        );
+
+        return true;
     }
 }

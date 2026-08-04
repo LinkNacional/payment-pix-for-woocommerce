@@ -171,7 +171,8 @@ jQuery(document).ready(function ($) {
     // Só executa se NÃO for C6/Sicoob/Bradesco (que usam TestIntegration.js)
     if (typeof pixC6AdminNonces === 'undefined' &&
         typeof pixSicoobAdminNonces === 'undefined' &&
-        typeof pixBradescoAdminNonces === 'undefined') {
+        typeof pixBradescoAdminNonces === 'undefined' &&
+        typeof pixBBAdminNonces === 'undefined') {
 
         $('#test_integration').on('click', function (e) {
             e.preventDefault();

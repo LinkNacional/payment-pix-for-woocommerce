@@ -14,25 +14,40 @@ const ContentPixForWoocommerceBradesco = props => {
     
     // Check immediately (field may already exist)
     const existingEl = document.querySelector(externalSelectors);
+    let externalFieldFound = false;
+
     if (existingEl) {
+      externalFieldFound = true;
       setHasExternalField(true);
       setUserCpf(existingEl.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase());
-      return;
+    } else {
     }
 
-    // Watch for delayed appearance (e.g. calculator plugins that add the field asynchronously)
-    const observer = new MutationObserver((_mutations, obs) => {
+    // Poll every 1s — only stops on gateway change (unmount)
+    // Uses externalFieldFound boolean to skip redundant work
+    const timer = setInterval(() => {
       const externalEl = document.querySelector(externalSelectors);
+
       if (externalEl) {
-        setHasExternalField(true);
-        setUserCpf(externalEl.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase());
-        obs.disconnect();
+        if (!externalFieldFound) {
+          externalFieldFound = true;
+          setHasExternalField(true);
+          setUserCpf(externalEl.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase());
+        } else {
+        }
+      } else {
+        if (externalFieldFound) {
+          externalFieldFound = false;
+          setHasExternalField(false);
+          setUserCpf('');
+        } else {
+        }
       }
-    });
+    }, 1000);
 
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    return () => observer.disconnect();
+    return () => {
+      clearInterval(timer);
+    };
   }, []);
 
   const getExternalCpfValue = () => {

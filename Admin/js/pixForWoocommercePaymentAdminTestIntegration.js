@@ -19,7 +19,7 @@ jQuery(document).ready(function ($) {
             $resultDiv = $('<div id="pix-test-integration-result"></div>');
             $('#test_integration').after($resultDiv);
         }
-        $resultDiv.html('<span>Testing integration...</span>');
+        $resultDiv.html('<span>' + (pixTestIntegrationL10n.testingIntegration || 'Testing integration...') + '</span>');
 
         // SECURITY: Use pre-generated secure nonce based on gateway type
         var nonce = null;
@@ -47,10 +47,14 @@ jQuery(document).ready(function ($) {
             nonce = pixBradescoAdminNonces.test_integration;
             action = 'pixforwoo_test_bradesco_pix_charge';
             gatewayType = 'bradesco';
+        } else if (typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.test_integration) {
+            nonce = pixBBAdminNonces.test_integration;
+            action = 'pixforwoo_test_bb_pix_charge';
+            gatewayType = 'bb';
         }
         
         if (!nonce || !action) {
-            $resultDiv.html('<span class="pix-test-integration-error">Security error: nonce not found.</span>');
+            $resultDiv.html('<span class="pix-test-integration-error">' + (pixTestIntegrationL10n.securityError || 'Security error: nonce not found.') + '</span>');
             return;
         }
 
@@ -73,6 +77,9 @@ jQuery(document).ready(function ($) {
         } else if (gatewayType === 'bradesco') {
             requestData.client_id = client_id;
             requestData.client_secret = client_secret;
+        } else if (gatewayType === 'bb') {
+            requestData.client_id = client_id;
+            requestData.client_secret = client_secret;
         }
 
         // Faz a requisição AJAX principal com o nonce seguro
@@ -85,15 +92,15 @@ jQuery(document).ready(function ($) {
                         class: 'pix-test-integration-qrcode'
                     });
                     
-                    $resultDiv.append('<span>PIX successfully created!</span><br/>');
+                    $resultDiv.append('<span>' + (pixTestIntegrationL10n.pixSuccessfullyCreated || 'PIX successfully created!') + '</span><br/>');
                     $resultDiv.append('<br/>');
                     $resultDiv.append(img);
                 } else {
-                    var errorMsg = response.data && response.data.message ? response.data.message : 'Unknown error.';
+                    var errorMsg = response.data && response.data.message ? response.data.message : (pixTestIntegrationL10n.unknownError || 'Unknown error.');
                     $resultDiv.append('<span class="pix-test-integration-error">' + errorMsg + '</span>');
                 }
             }).fail(function () {
-                $resultDiv.html('<span class="pix-test-integration-error">AJAX request failed.</span>');
+                $resultDiv.html('<span class="pix-test-integration-error">' + (pixTestIntegrationL10n.ajaxRequestFailed || 'AJAX request failed.') + '</span>');
             });
     });
 
@@ -109,7 +116,7 @@ jQuery(document).ready(function ($) {
         // Immediately disable button and show processing state
         $button
             .prop('disabled', true)
-            .text('Processing...')
+            .text(pixTestIntegrationL10n.processing || 'Processing...')
             .removeClass('button-primary button-secondary')
             .addClass('button-secondary');
 
@@ -136,7 +143,7 @@ jQuery(document).ready(function ($) {
                 $resultDiv = $('<div id="pix-webhook-register-result"></div>');
                 $('#register_webhook').after($resultDiv);
             }
-            $resultDiv.html('<span>Registering webhook...</span>');
+            $resultDiv.html('<span>' + (pixTestIntegrationL10n.registeringWebhook || 'Registering webhook...') + '</span>');
 
             // SECURITY: Use pre-generated secure nonce based on gateway type
             var nonce = null;
@@ -158,6 +165,9 @@ jQuery(document).ready(function ($) {
             } else if (typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.register_webhook) {
                 nonce = pixBradescoAdminNonces.register_webhook;
                 action = 'pixforwoo_register_bradesco_webhook';
+            } else if (typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.register_webhook) {
+                nonce = pixBBAdminNonces.register_webhook;
+                action = 'pixforwoo_register_bb_webhook';
             }
             
             if (!nonce || !action) {
@@ -180,13 +190,13 @@ jQuery(document).ready(function ($) {
                 } else {
                     var errorMsg = response.data && response.data.message 
                         ? response.data.message 
-                        : 'Unknown error occurred while registering webhook.';
+                        : (pixTestIntegrationL10n.webhookError || 'Unknown error occurred while registering webhook.');
                     $resultDiv.append('<span class="pix-webhook-register-error">' + errorMsg + '</span>');
                     // Update indicator to inactive state
                     updateWebhookStatusIndicator('inactive');
                 }
             }).fail(function (xhr, textStatus, errorThrown) {
-                $resultDiv.html('<span class="pix-webhook-register-error">AJAX request failed: ' + textStatus + '</span>');
+                $resultDiv.html('<span class="pix-webhook-register-error">' + (pixTestIntegrationL10n.ajaxRequestFailed || 'AJAX request failed.') + ' ' + textStatus + '</span>');
                 updateWebhookStatusIndicator('inactive');
             });
         }
@@ -210,6 +220,14 @@ jQuery(document).ready(function ($) {
             nonce = pixSicoobAdminNonces.save_settings;
             action = 'pixforwoo_get_sicoob_webhook_status';
             bankName = 'SICOOB Bank';
+        } else if (typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.save_settings) {
+            nonce = pixBradescoAdminNonces.save_settings;
+            action = 'pixforwoo_get_bradesco_webhook_status';
+            bankName = 'Bradesco Bank';
+        } else if (typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.save_settings) {
+            nonce = pixBBAdminNonces.save_settings;
+            action = 'pixforwoo_get_bb_webhook_status';
+            bankName = 'Banco do Brasil';
         } else if (typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.save_settings) {
             nonce = pixCieloAdminNonces.save_settings;
             action = 'pixforwoo_get_cielo_webhook_status';
@@ -263,7 +281,7 @@ jQuery(document).ready(function ($) {
             .prop('disabled', false)
             .removeClass('button-secondary')
             .addClass('button-primary')
-            .text('Register Webhook with ' + bankName)
+            .text((pixTestIntegrationL10n.registerWebhookWith || 'Register Webhook with ') + bankName)
             .removeAttr('title');
     }
     
@@ -374,6 +392,9 @@ jQuery(document).ready(function ($) {
         } else if (typeof pixBradescoAdminNonces !== 'undefined' && pixBradescoAdminNonces.webhook_status) {
             webhookStatus = pixBradescoAdminNonces.webhook_status;
             bankName = 'Bradesco Bank';
+        } else if (typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.webhook_status) {
+            webhookStatus = pixBBAdminNonces.webhook_status;
+            bankName = 'Banco do Brasil';
         } else if (typeof pixCieloAdminNonces !== 'undefined' && pixCieloAdminNonces.webhook_status) {
             webhookStatus = pixCieloAdminNonces.webhook_status;
             bankName = 'Cielo';

@@ -33,7 +33,7 @@ if (!defined('ABSPATH')) {
         <div class="pixforwoo-support-links">
             <div class="pixforwoo-stars-div">
                 <a target="_blank" href="<?php echo esc_url('https://br.wordpress.org/plugins/woo-better-shipping-calculator-for-brazil/#reviews'); ?>">
-                    <p><?php echo esc_attr__('Avaliar o plugin', 'payment-gateway-pix-for-woocommerce'); ?></p>
+                    <p><?php echo esc_attr__('Rate the plugin', 'payment-gateway-pix-for-woocommerce'); ?></p>
                     <div class="pixforwoo-stars">
                         <span class="dashicons dashicons-star-filled pixforwoo-stars-icon"></span>
                         <span class="dashicons dashicons-star-filled pixforwoo-stars-icon"></span>

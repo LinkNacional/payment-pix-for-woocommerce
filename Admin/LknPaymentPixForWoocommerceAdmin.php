@@ -156,6 +156,28 @@ class LknPaymentPixForWoocommerceAdmin {
 				PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
 				true
 			);
+
+			// Localize strings for translation
+			wp_localize_script('payment-pix-for-woo-admin-gateway-save-fields', 'pixAdminFieldsL10n', array(
+				'lastFileUploaded'   => __('Last file uploaded:', 'payment-gateway-pix-for-woocommerce'),
+				'nonceNotFound'      => __('Security error: nonce not found!', 'payment-gateway-pix-for-woocommerce'),
+				'settingsSaved'      => __('Settings saved successfully!', 'payment-gateway-pix-for-woocommerce'),
+				'errorPrefix'        => __('Error: ', 'payment-gateway-pix-for-woocommerce'),
+				'errorSaving'        => __('An error occurred while saving settings.', 'payment-gateway-pix-for-woocommerce'),
+				'unexpectedError'    => __('An unexpected error occurred.', 'payment-gateway-pix-for-woocommerce'),
+			));
+
+			wp_localize_script('payment-pix-for-woo-admin-gateway-test-integration', 'pixTestIntegrationL10n', array(
+				'testingIntegration'           => __('Testing integration...', 'payment-gateway-pix-for-woocommerce'),
+				'securityError'                => __('Security error: nonce not found.', 'payment-gateway-pix-for-woocommerce'),
+				'pixSuccessfullyCreated'       => __('PIX successfully created!', 'payment-gateway-pix-for-woocommerce'),
+				'unknownError'                 => __('Unknown error.', 'payment-gateway-pix-for-woocommerce'),
+				'ajaxRequestFailed'            => __('AJAX request failed.', 'payment-gateway-pix-for-woocommerce'),
+				'processing'                   => __('Processing...', 'payment-gateway-pix-for-woocommerce'),
+				'registeringWebhook'           => __('Registering webhook...', 'payment-gateway-pix-for-woocommerce'),
+				'webhookError'                 => __('Unknown error occurred while registering webhook.', 'payment-gateway-pix-for-woocommerce'),
+				'registerWebhookWith'          => __('Register Webhook with ', 'payment-gateway-pix-for-woocommerce'),
+			));
 		}
 	}
 }

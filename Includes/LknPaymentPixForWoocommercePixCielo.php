@@ -27,6 +27,12 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
         $this->method_title       = esc_attr__('Pay with Cielo Pix', 'payment-gateway-pix-for-woocommerce');
         $this->method_description = esc_attr__('Enables and configures payments with  Cielo Pix', 'payment-gateway-pix-for-woocommerce');
 
+        // Enable refunds
+        $this->supports = array(
+            'products',
+            'refunds'
+        );
+
         self::$request = new LknPaymentPixForWoocommercePixCieloRequest();
 
         // Define os campos de configuração do método de pagamento
@@ -40,6 +46,9 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
 
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, array($this, 'process_admin_options'));
         add_action('wp_ajax_lkn_pix_for_woocommerce_cielo_pix_save_settings', array($this, 'lkn_cielo_pix_save_settings'));
+
+        // Hook para substituir ID do gateway pelo título nas notas
+        add_filter('woocommerce_new_order_note_data', array($this, 'add_gateway_name_to_notes'), 10, 2);
     }
 
     public function admin_options()
@@ -88,6 +97,9 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
 
     public function init_form_fields()
     {
+        $old_settings = get_option('woocommerce_' . $this->id . '_settings', array());
+        $old_hidde = isset($old_settings['hidde_paid_pix']) ? $old_settings['hidde_paid_pix'] : 'yes';
+
         $this->form_fields = array(
             'general' => array(
                 'title' => esc_attr__('General', 'payment-gateway-pix-for-woocommerce'),
@@ -95,74 +107,74 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
             ),
             'enabled' => array(
                 'title'   => esc_attr__('Enable/Disable', 'payment-gateway-pix-for-woocommerce'),
-                'description' => __('Ative esta opção para permitir que os clientes paguem com Pix.', 'payment-gateway-pix-for-woocommerce'),
-                'block_title'       => __('Ativar pagamento com Cielo Pix', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Ative ou desative o Pix na sua loja. Para mais opções, use o <a target="_blank" href="https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/">Plugin Cielo</a>', 'payment-gateway-pix-for-woocommerce'),
+                'description' => __('Enable this option to allow customers to pay with Pix.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Enable Cielo Pix payment', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Enable or disable Pix in your store. For more options, use the <a target="_blank" href="https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/">Cielo Plugin</a>', 'payment-gateway-pix-for-woocommerce'),
                 'type'        =>   'checkbox',
-                'label'       => __('Permite pagamento com Pix', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Ative ou desative o pagamento via Pix na sua loja.', 'payment-gateway-pix-for-woocommerce'),
+                'label'       => __('Allows payment with Pix', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Enable or disable Pix payment in your store.', 'payment-gateway-pix-for-woocommerce'),
                 'default'     => 'no',
                 'desc_tip'    => __('Select this option to enable Pix payment method.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'title' => array(
                 'title'       => __('Title', 'payment-gateway-pix-for-woocommerce'),
-                'description' => __('Este campo controla o título que o usuário vê durante o checkout.', 'payment-gateway-pix-for-woocommerce'),
-                'block_title'       => __('Título no Checkout', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Exibido aos clientes durante o checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'description' => __('This field controls the title the user sees during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Checkout Title', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Displayed to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'text',
                 'default'     => __('Pix Cielo', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Defina o título para o pagamento com Pix no checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Set the title for Pix payment at checkout.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'description' => array(
-                'title'       => __('Descrição', 'payment-gateway-pix-for-woocommerce'),
-                'description' => __('Insira a descrição que será exibida ao usuário durante o checkout.', 'payment-gateway-pix-for-woocommerce'),
-                'block_title'       => __('Descrição no Checkout', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Exibido aos clientes durante o checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'title'       => __('Description', 'payment-gateway-pix-for-woocommerce'),
+                'description' => __('Enter the description that will be displayed to the user during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Checkout Description', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Displayed to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'textarea',
-                'default'     => __('Pague sua compra com Pix usando a Cielo.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Descrição exibida aos clientes durante o checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'default'     => __('Pay for your purchase with Pix using Cielo.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Description displayed to customers during checkout.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'env' => array(
-                'title'       => __('Ambiente', 'payment-gateway-pix-for-woocommerce'),
-                'description' => __('Selecione o ambiente para a integração do Pix.', 'payment-gateway-pix-for-woocommerce'),
-                'block_title'       => __('Ambiente', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Selecione entre o ambiente de teste ou de produção.', 'payment-gateway-pix-for-woocommerce'),
+                'title'       => __('Environment', 'payment-gateway-pix-for-woocommerce'),
+                'description' => __('Select the environment for Pix integration.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Environment', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Choose between test or production environment.', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'select',
                 'options'     => array(
                     'production' => __('Production', 'payment-gateway-pix-for-woocommerce'),
                     'sandbox'    => __('Development', 'payment-gateway-pix-for-woocommerce'),
                 ),
                 'default'     => 'production',
-                'input_description' => esc_attr__('Selecione o ambiente para as requisições da API do Pix.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Select the environment for Pix API requests.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'merchant_id' => array(
-                'title'       => __('Credenciais', 'payment-gateway-pix-for-woocommerce'),
-                'description' => __('Insira suas credenciais.', 'payment-gateway-pix-for-woocommerce'),
+                'title'       => __('Credentials', 'payment-gateway-pix-for-woocommerce'),
+                'description' => __('Enter your credentials.', 'payment-gateway-pix-for-woocommerce'),
                 'block_title'       => __('Merchant Id', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Insira seu Merchant ID da Cielo API 3.0.', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Enter your Cielo API 3.0 Merchant ID.', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'password',
-                'input_description' => esc_attr__('Credencial da cielo.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Cielo credential.', 'payment-gateway-pix-for-woocommerce'),
                 'custom_attributes' => array(
                     'required' => 'required',
                 ),
             ),
             'merchant_key' => array(
-                'title'       => __('Credenciais', 'payment-gateway-pix-for-woocommerce'),
-                'description' => __('Insira suas credenciais.', 'payment-gateway-pix-for-woocommerce'),
+                'title'       => __('Credentials', 'payment-gateway-pix-for-woocommerce'),
+                'description' => __('Enter your credentials.', 'payment-gateway-pix-for-woocommerce'),
                 'block_title'       => __('Merchant Key', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Insira sua Merchant Key da Cielo API 3.0.', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Enter your Cielo API 3.0 Merchant Key.', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'password',
-                'input_description' => esc_attr__('Credencial da cielo.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Cielo credential.', 'payment-gateway-pix-for-woocommerce'),
                 'join' => 'merchant_id',
                 'custom_attributes' => array(
                     'required' => 'required',
                 ),
             ),
             'payment_complete_status' => array(
-                'title'       => esc_attr__('Status do Pagamento Concluído', 'payment-gateway-pix-for-woocommerce'),
-                'description' => esc_attr__('Escolha o status que será atribuído automaticamente após a confirmação do pagamento.', 'payment-gateway-pix-for-woocommerce'),
-                'block_title'       => __('Status do Pagamento Concluído', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Define automaticamente o status do pedido após pagamento.', 'payment-gateway-pix-for-woocommerce'),
+                'title'       => esc_attr__('Completed Payment Status', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Choose the status that will be automatically assigned after payment confirmation.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Completed Payment Status', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Automatically sets the order status after payment.', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'select',
                 'options'     => array(
                     // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- Using WooCommerce native order status translations
@@ -173,58 +185,70 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
                     'completed'  => _x('Completed', 'Order status', 'woocommerce'),
                 ),
                 'default'     => 'processing',
-                'input_description' => esc_attr__('Define o status que o WooCommerce deve atribuir ao pedido após um pagamento bem-sucedido usando este gateway.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Defines the status that WooCommerce should assign to the order after a successful payment using this gateway.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'show_button' => array(
-                'title' => esc_attr__('Ativar botão do Pix no checkout', 'payment-gateway-pix-for-woocommerce'),
-                'description' => esc_attr__('Ative esta opção para exibir o botão de pagamento com Pix na página de checkout para os clientes.', 'payment-gateway-pix-for-woocommerce'),
-                'block_title'       => __('Botão Gerar PIX', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Exibir botão de pagamento com Pix para os clientes.', 'payment-gateway-pix-for-woocommerce'),
+                'title' => esc_attr__('Enable Pix button at checkout', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Enable this option to display the Pix payment button on the checkout page for customers.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Generate PIX Button', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Display Pix payment button for customers.', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'checkbox',
                 'default' => 'no',
-                'label' => __('Exibir botão de pagamento com Pix durante o checkout.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Exibe o botão "Finalizar e Gerar PIX" no checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'label' => __('Display Pix payment button during checkout.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Displays the "Finish and Generate PIX" button at checkout.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'hidde_paid_pix_statuses' => array(
+                'title' => esc_attr__('Hide Pix by order status', 'payment-gateway-pix-for-woocommerce'),
+                'label' => esc_attr__('Select which order statuses hide the Pix QRCode', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'multiselect',
+                'class' => 'wc-enhanced-select',
+                'options' => wc_get_order_statuses(),
+                'desc_tip'    => true,
+                'description' => esc_attr__('Select the order statuses where the Pix QR Code should be hidden on the My Account page.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => ('yes' === $old_hidde)
+                    ? array('wc-processing', 'wc-completed', 'wc-cancelled', 'wc-refunded', 'wc-failed', 'wc-checkout-draft')
+                    : array(),
             ),
             'title_debug' => array(
                 'title' => esc_attr__('Debug', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'title',
             ),
             'debug' => array(
-                'title'       => __('Depuração', 'payment-gateway-pix-for-woocommerce'),
-                'description' => esc_attr__('Ative esta opção para registrar eventos de pagamento Pix para solução de problemas.', 'payment-gateway-pix-for-woocommerce'),
-                'block_title'       => __('Modo de Depuração', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Ativar logs de depuração para solução de problemas.', 'payment-gateway-pix-for-woocommerce'),
+                'title'       => __('Debug', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Enable this option to log Pix payment events for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Debug Mode', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Enable debug logs for troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'checkbox',
                 /* translators: %1$s: debug logs text, %2$s: logs URL, %3$s: view logs text */
                 'label'       => sprintf(
                     '%1$s. <a href="%2$s" target="_blank" rel="noopener noreferrer">%3$s</a>',
-                    __('Habilitar registros de depuração', 'payment-gateway-pix-for-woocommerce'),
+                    __('Enable debug logging', 'payment-gateway-pix-for-woocommerce'),
                     admin_url('admin.php?page=wc-status&tab=logs'),
                     __('Ver logs', 'payment-gateway-pix-for-woocommerce')
                 ),
                 'default'     => 'no',
-                'input_description' => esc_attr__('Ativa o registro de logs para ajudar na solução de problemas.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Enables log recording to help with troubleshooting.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'show_order_logs' => array(
-                'title'       => __('Exibir Logs do Pedido', 'payment-gateway-pix-for-woocommerce'),
-                'description' => esc_attr__('Ative para ajudar no monitoramento e na resolução de problemas com transações.', 'payment-gateway-pix-for-woocommerce'),
-                'block_title'       => __('Ativar Logs do pedido', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Exibe registros de log associados ao pedido para análise.', 'payment-gateway-pix-for-woocommerce'),
+                'title'       => __('Show Order Logs', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Enable to help monitor and troubleshoot transactions.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Enable Order Logs', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Displays log records associated with the order for analysis.', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'checkbox',
-                'label'       => __('Ativar a visualização de logs de transação na página do pedido.', 'payment-gateway-pix-for-woocommerce'),
+                'label'       => __('Enable viewing transaction logs on the order page.', 'payment-gateway-pix-for-woocommerce'),
                 'default'     => 'no',
-                'input_description' => esc_attr__('Permite que o administrador visualize os logs de transação diretamente na página do pedido.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Allows the administrator to view transaction logs directly on the order page.', 'payment-gateway-pix-for-woocommerce'),
 
             ),
             'clear_order_records' => array(
-                'title'       => __('Limpar Logs do Pedido', 'payment-gateway-pix-for-woocommerce'),
-                'description' => esc_attr__('Use com cautela, pois esta ação é irreversível.', 'payment-gateway-pix-for-woocommerce'),
-                'block_title'       => __('Limpar Logs do Pedido', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => __('Ao clicar, vai limpar todos os logs de pedidos Cielo Pix', 'payment-gateway-pix-for-woocommerce'),
+                'title'       => __('Clear Order Logs', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Use with caution, as this action is irreversible.', 'payment-gateway-pix-for-woocommerce'),
+                'block_title'       => __('Clear Order Logs', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => __('Clicking will clear all Cielo Pix order logs', 'payment-gateway-pix-for-woocommerce'),
                 'type'        => 'button',
                 'id'          => 'validateLicense',
-                'label' => __('Limpar Logs do Pedido', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Limpa todos os logs armazenados nas páginas de pedido para liberar espaço ou redefinir dados.', 'payment-gateway-pix-for-woocommerce'),
+                'label' => __('Clear Order Logs', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Clears all logs stored on order pages to free up space or reset data.', 'payment-gateway-pix-for-woocommerce'),
             )
         );
     }
@@ -335,6 +359,19 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
             $order->update_meta_data('_pix_wc_cielo_qrcode_string', $response['response']['qrcodeString']);
             $order->update_meta_data('_pix_wc_cielo_qrcode_payment_id', $response['response']['paymentId']);
 
+            $order->update_status('pending', __('Awaiting PIX payment', 'payment-gateway-pix-for-woocommerce'));
+            $order->add_order_note(
+                sprintf(
+                    '[%s] %s - %s: %s - %s: %s',
+                    $this->id,
+                    __('PIX created successfully', 'payment-gateway-pix-for-woocommerce'),
+                    __('PaymentId', 'payment-gateway-pix-for-woocommerce'),
+                    $response['response']['paymentId'],
+                    __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                    wc_price($order->get_total())
+                )
+            );
+
             $order->save();
         } catch (\Throwable $th) {
             //throw $th;
@@ -361,6 +398,13 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
         $paymentMethod = $order->get_payment_method();
 
         if ('lkn_cielo_pix_for_woocommerce' === $paymentMethod && $order->get_total() > 0) {
+            // Check if Pix should be hidden for selected order statuses
+            $settings = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings', array());
+            $hidde_paid_pix = isset($settings['hidde_paid_pix_statuses']) ? $settings['hidde_paid_pix_statuses'] : array();
+            if (LknPaymentPixForWoocommerceHelper::shouldHidePix($order, $hidde_paid_pix)) {
+                return;
+            }
+
             $paymentId = $order->get_meta('_pix_wc_cielo_qrcode_payment_id');
             $bas64Image = $order->get_meta('_pix_wc_cielo_qrcode_image');
             $pixString = $order->get_meta('_pix_wc_cielo_qrcode_string');
@@ -491,6 +535,8 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
         foreach ($settings as $key => $value) {
             if (is_string($value)) {
                 $settings[$key] = sanitize_text_field($value);
+            } elseif (is_array($value)) {
+                $settings[$key] = map_deep($value, 'sanitize_text_field');
             }
         }
 
@@ -517,6 +563,28 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
         }
     }
 
+    /**
+     * Substitui o ID do gateway pelo título nas notas dos pedidos
+     */
+    public function add_gateway_name_to_notes($note_data, $args)
+    {
+        if (isset($args['order_id'])) {
+            $order = wc_get_order($args['order_id']);
+
+            if ($order && $order->get_payment_method() === $this->id) {
+                $pattern = '/\[' . preg_quote($this->id, '/') . '\]\s*/';
+                if (preg_match($pattern, $note_data['comment_content'])) {
+                    $note_data['comment_content'] = preg_replace($pattern, '', $note_data['comment_content']);
+                    
+                    if (strpos($note_data['comment_content'], 'PIX Cielo' . ' — ') === false) {
+                        $note_data['comment_content'] = 'PIX Cielo' . ' — ' . $note_data['comment_content'];
+                    }
+                }
+            }
+        }
+        return $note_data;
+    }
+
     public function add_error($message): void
     {
         global $woocommerce;
@@ -529,5 +597,72 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
         } else {
             $woocommerce->add_error($title . $message);
         }
+    }
+
+    /**
+     * Process refund via Cielo void API.
+     *
+     * Calls PUT /1/sales/{PaymentId}/void to cancel the PIX transaction.
+     *
+     * @param int    $order_id Order ID.
+     * @param float  $amount   Refund amount.
+     * @param string $reason   Refund reason.
+     * @return bool|\WP_Error True on success, WP_Error on failure.
+     */
+    public function process_refund($order_id, $amount = null, $reason = '')
+    {
+        $order = wc_get_order($order_id);
+
+        if (! $order) {
+            return new \WP_Error('invalid_order', __('Order not found.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        if ($amount <= 0) {
+            return new \WP_Error('invalid_amount', __('Refund amount must be greater than zero.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $paymentId = $order->get_meta('_pix_wc_cielo_qrcode_payment_id');
+        if (empty($paymentId)) {
+            return new \WP_Error('missing_payment_id', __('No Cielo PaymentId found for this order. The payment may not have been processed via Cielo.', 'payment-gateway-pix-for-woocommerce'));
+        }
+
+        $result = LknPaymentPixForWoocommercePixCieloRequest::void_payment($paymentId, $amount);
+
+        if (! $result['success']) {
+            if ($this->debug === 'yes' && $this->log) {
+                $this->log->log('error', 'pix-cielo-for-woocommerce', array(
+                    'message' => 'Refund failed',
+                    'order_id' => $order_id,
+                    'paymentId' => $paymentId,
+                    'amount' => $amount,
+                    'error' => $result['message']
+                ));
+            }
+
+            return new \WP_Error('refund_error', $result['message']);
+        }
+
+        $order->add_order_note(
+            sprintf(
+                '[%1$s] %2$s - %3$s: R$ %4$s - %5$s: %6$s',
+                $this->id,
+                __('PIX refund processed via Cielo', 'payment-gateway-pix-for-woocommerce'),
+                __('Amount', 'payment-gateway-pix-for-woocommerce'),
+                number_format($amount, 2, ',', '.'),
+                __('PaymentId', 'payment-gateway-pix-for-woocommerce'),
+                $paymentId
+            )
+        );
+
+        if ($this->debug === 'yes' && isset($this->log)) {
+            $this->log->log('info', 'pix-cielo-for-woocommerce', array(
+                'message' => 'Refund processed',
+                'order_id' => $order_id,
+                'paymentId' => $paymentId,
+                'amount' => $amount
+            ));
+        }
+
+        return true;
     }
 }

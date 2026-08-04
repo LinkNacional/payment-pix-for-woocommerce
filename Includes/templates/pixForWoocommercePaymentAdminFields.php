@@ -56,7 +56,7 @@ foreach ($form_fields as $key => $field) {
                                 }
                             }
                         ?>
-                        <div class="admin-gateway-field-parent-flex">
+                        <div class="admin-gateway-field-parent-flex" data-field="<?php echo esc_attr($key); ?>">
                             <div class="admin-gateway-field-label-desc">
                                 <?php if (!empty($field['title']) && $field['type'] !== 'title'): ?>
                                     <span class="admin-gateway-label">
@@ -223,6 +223,24 @@ foreach ($form_fields as $key => $field) {
                                             >
                                                 <?php foreach ($field['options'] as $option_key => $option_label): ?>
                                                     <option value="<?php echo esc_attr($option_key); ?>" <?php selected($gateway->get_option($key), $option_key); ?>>
+                                                        <?php echo esc_html($option_label); ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                            <?php
+                                            break;
+                                        case 'multiselect':
+                                            $saved_multiselect = $gateway->get_option($key);
+                                            $saved_multiselect = is_array($saved_multiselect) ? $saved_multiselect : array();
+                                            ?>
+                                            <select
+                                                multiple
+                                                name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $key); ?>[]"
+                                                id="<?php echo esc_attr($key); ?>"
+                                                class="admin-gateway-select wc-enhanced-select"
+                                            >
+                                                <?php foreach ($field['options'] as $option_key => $option_label): ?>
+                                                    <option value="<?php echo esc_attr($option_key); ?>" <?php selected(in_array($option_key, $saved_multiselect, true)); ?>>
                                                         <?php echo esc_html($option_label); ?>
                                                     </option>
                                                 <?php endforeach; ?>
@@ -428,6 +446,24 @@ foreach ($form_fields as $key => $field) {
                                                     >
                                                         <?php foreach ($child_field['options'] as $option_key => $option_label): ?>
                                                             <option value="<?php echo esc_attr($option_key); ?>" <?php selected($gateway->get_option($child_key), $option_key); ?>>
+                                                                <?php echo esc_html($option_label); ?>
+                                                            </option>
+                                                        <?php endforeach; ?>
+                                                    </select>
+                                                    <?php
+                                                    break;
+                                                case 'multiselect':
+                                                    $saved_child_multiselect = $gateway->get_option($child_key);
+                                                    $saved_child_multiselect = is_array($saved_child_multiselect) ? $saved_child_multiselect : array();
+                                                    ?>
+                                                    <select
+                                                        multiple
+                                                        name="woocommerce_<?php echo esc_attr($gateway->id . '_' . $child_key); ?>[]"
+                                                        id="<?php echo esc_attr($child_key); ?>"
+                                                        class="admin-gateway-select wc-enhanced-select"
+                                                    >
+                                                        <?php foreach ($child_field['options'] as $option_key => $option_label): ?>
+                                                            <option value="<?php echo esc_attr($option_key); ?>" <?php selected(in_array($option_key, $saved_child_multiselect, true)); ?>>
                                                                 <?php echo esc_html($option_label); ?>
                                                             </option>
                                                         <?php endforeach; ?>
