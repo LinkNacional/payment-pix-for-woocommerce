@@ -113,8 +113,10 @@ payment-pix-for-woocommerce/
 **Proibido: Inline `<script>` e `<style>` em arquivos PHP**
 - Nunca incluir tags `<script>` ou `<style>` diretamente em templates ou código PHP.
 - Todo CSS deve ser carregado via `wp_enqueue_style()`.
-- Todo JavaScript deve ser carregado via `wp_enqueue_script()` ou `wp_add_inline_script()` (para dados dinâmicos pequenos).
-- Dados PHP → JS devem passar por `wp_localize_script()` ou `wp_add_inline_script()` — nunca via `<script>var x = <?php echo ... ?></script>`.
+- Todo JavaScript deve ser carregado via `wp_enqueue_script()`.
+- **Proibido `wp_add_inline_script()` com lógica JavaScript.** Blocos de código JS (event listeners, funções, condicionais, manipulação de DOM) devem estar em arquivos `.js` enfileirados.
+- **Única exceção permitida para `wp_add_inline_script()`:** configuração inline de um único objeto/variável global que um script enfileirado precisa para inicializar (ex: `window.myPluginConfig = {...};`). Sempre prefira `wp_localize_script()` para dados PHP → JS.
+- Dados PHP → JS devem passar exclusivamente por `wp_localize_script()` — nunca via `wp_add_inline_script()` com lógica, e nunca via `<script>var x = <?php echo ... ?></script>`.
 
 **Sanitização de Superglobais (`$_GET`, `$_POST`, `$_REQUEST`, `$_SERVER`, `$_COOKIE`)**
 - Toda variável vinda de superglobal deve passar por `wp_unslash()` + sanitização adequada ANTES de qualquer uso.
