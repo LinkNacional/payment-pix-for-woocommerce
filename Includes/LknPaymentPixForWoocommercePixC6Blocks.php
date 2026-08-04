@@ -23,7 +23,9 @@ final class LknPaymentPixForWoocommercePixC6Blocks extends AbstractPaymentMethod
 
     public function get_payment_method_script_handles()
     {
-        wp_enqueue_style('woo-lkn-pix-for-woocommerce-c6-style-blocks', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixC6Blocks.css', array(), '1.0.0', 'all');
+        if (function_exists('has_block') && (has_block('woocommerce/checkout') || is_admin())) {
+            wp_enqueue_style('woo-lkn-pix-for-woocommerce-c6-style-blocks', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixC6Blocks.css', array(), '1.0.0', 'all');
+        }
         wp_register_script(
             'lkn_pix_for_woocommerce_c6-blocks-integration',
             plugin_dir_url(__FILE__) . '../Public/js/blockCheckout/LknPaymentPixForWoocommercePixC6Blocks.js',

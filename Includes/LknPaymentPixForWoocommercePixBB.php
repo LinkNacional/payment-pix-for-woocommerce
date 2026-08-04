@@ -765,22 +765,6 @@ class LknPaymentPixForWoocommercePixBB extends WC_Payment_Gateway
             'woocommerce/payment/',
             plugin_dir_path(__FILE__) . 'templates/'
         );
-        wp_enqueue_script(
-            'lkn-pix-for-woocommerce-bb-shortcode',
-            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixBBShortcode.js',
-            array('jquery'),
-            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
-            true
-        );
-        wp_enqueue_script(
-            'lkn-pix-for-woocommerce-bb-external-fields',
-            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceBBExternalFields.js',
-            array('jquery'),
-            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
-            true
-        );
-        wp_enqueue_style('lknPaymentPixForWoocommercePixBBCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixBB.css', array(), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, 'all');
-        wp_enqueue_style('lknPaymentPixForWoocommercePixBBCssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, 'all');
     }
 
     /**
@@ -1181,6 +1165,23 @@ class LknPaymentPixForWoocommercePixBB extends WC_Payment_Gateway
         if (is_admin() || (!is_checkout() && !is_order_received_page())) {
             return;
         }
+
+        // Scripts e CSS para os campos de checkout
+        wp_enqueue_script(
+            'lkn-pix-for-woocommerce-bb-shortcode',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixBBShortcode.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
+        );
+        wp_enqueue_script(
+            'lkn-pix-for-woocommerce-bb-external-fields',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceBBExternalFields.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
+        );
+        wp_enqueue_style('lknPaymentPixForWoocommercePixBBCssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, 'all');
 
         // Enqueue CSS (following C6 pattern)
         wp_enqueue_style(

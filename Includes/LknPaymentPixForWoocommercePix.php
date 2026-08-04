@@ -197,7 +197,6 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
 
     public function payment_fields()
     {
-
         wc_get_template(
             '/pixForWoocommercePaymentFields.php',
             array(
@@ -206,7 +205,6 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
         );
-        wp_enqueue_style('lknPaymentPixForWoocommercePixCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
     }
 
     final public function get_logger()
@@ -341,6 +339,11 @@ class LknPaymentPixForWoocommercePix extends WC_Payment_Gateway
 
     public function checkoutScripts(): void
     {
+        if (is_admin() || (!is_checkout() && !is_order_received_page())) {
+            return;
+        }
+
+        wp_enqueue_style('lknPaymentPixForWoocommercePixCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
         wp_enqueue_script('LknPaymentPixForWoocommerceFixInfiniteLoading-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceFixInfiniteLoading.js', array(), '1.0.0', true);
     }
 }

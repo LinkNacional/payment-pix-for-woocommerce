@@ -439,13 +439,6 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
             'woocommerce/payment/',
             plugin_dir_path(__FILE__) . 'templates/'
         );
-        wp_enqueue_script(
-            'lkn-payment-pix-for-woocommerce-sicoob-external-fields',
-            plugin_dir_url(__FILE__) . '../Public/js/LknPaymentPixForWoocommerceSicoobExternalFields.js',
-            array('jquery'),
-            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
-            true
-        );
     }
 
     public function process_payment($order_id)
@@ -571,6 +564,14 @@ class LknPaymentPixForWoocommercePixSicoob extends WC_Payment_Gateway
 
         wp_enqueue_script('lkn-payment-pix-for-woocommerce-sicoob', plugin_dir_url(__FILE__) . '../Public/js/LknPaymentPixForWoocommerceSicoob.js', array('jquery'), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, true);
         wp_enqueue_script('lkn-payment-pix-for-woocommerce-sicoob-shortcode', plugin_dir_url(__FILE__) . '../Public/js/LknPaymentPixForWoocommerceSicoobShortcode.js', array('jquery'), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION, true);
+
+        wp_enqueue_script(
+            'lkn-payment-pix-for-woocommerce-sicoob-external-fields',
+            plugin_dir_url(__FILE__) . '../Public/js/LknPaymentPixForWoocommerceSicoobExternalFields.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
+        );
 
         wp_enqueue_style('lkn-payment-pix-for-woocommerce-sicoob', plugin_dir_url(__FILE__) . '../Public/css/LknPaymentPixForWoocommerceSicoob.css', array(), PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION);
 

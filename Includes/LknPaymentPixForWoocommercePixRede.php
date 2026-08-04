@@ -409,6 +409,14 @@ class LknPaymentPixForWoocommercePixRede extends WC_Payment_Gateway
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
         );
+    }
+
+    public function checkoutScripts(): void
+    {
+        if (is_admin() || (!is_checkout() && !is_order_received_page())) {
+            return;
+        }
+
         wp_enqueue_style('lknPaymentPixForWoocommerceRedePixCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixRedePaymentFields.css', array(), '1.0.0', 'all');
         wp_enqueue_style('lkn-pix-for-woocommerce-rede-style', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixRede.css', array(), '1.0.0', 'all');
     }

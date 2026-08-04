@@ -233,16 +233,6 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
         );
-        wp_enqueue_script(
-            'lkn-pix-for-woocommerce-paghiper-external-fields',
-            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePagHiperExternalFields.js',
-            array('jquery'),
-            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
-            true
-        );
-        wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixPagHiper.css', array(), '1.0.0', 'all');
-        wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
-
     }
 
     final public function get_logger()
@@ -674,6 +664,20 @@ class LknPaymentPixForWoocommercePixPagHiper extends WC_Payment_Gateway
 
     public function checkoutScripts(): void
     {
+        if (is_admin() || (!is_checkout() && !is_order_received_page())) {
+            return;
+        }
+
+        wp_enqueue_script(
+            'lkn-pix-for-woocommerce-paghiper-external-fields',
+            PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePagHiperExternalFields.js',
+            array('jquery'),
+            PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION,
+            true
+        );
+        wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCss', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePixPagHiper.css', array(), '1.0.0', 'all');
+        wp_enqueue_style('lknPaymentPixForWoocommercePixPagHiperCssFields', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/css/LknPaymentPixForWoocommercePaymentFields.css', array(), '1.0.0', 'all');
+
         wp_enqueue_script('LknPaymentPixForWoocommerceFixInfiniteLoading-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommerceFixInfiniteLoading.js', array(), '1.0.0', true);
         wp_enqueue_script('LknPaymentPixForWoocommercePixPagHiper-js', PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Public/js/LknPaymentPixForWoocommercePixPagHiper.js', array(), '1.0.0', true);
         wp_localize_script('LknPaymentPixForWoocommercePixPagHiper', 'phpVariables', array(

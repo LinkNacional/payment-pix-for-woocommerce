@@ -267,6 +267,13 @@ class LknPaymentPixForWoocommercePixCielo extends WC_Payment_Gateway
             'woocommerce/pix/',
             plugin_dir_path(__FILE__) . 'templates/'
         );
+    }
+
+    public function checkoutScripts(): void
+    {
+        if (is_admin() || (!is_checkout() && !is_order_received_page())) {
+            return;
+        }
 
         wp_enqueue_script(
             'lkn-pix-for-woocommerce-cielo-external-fields',
