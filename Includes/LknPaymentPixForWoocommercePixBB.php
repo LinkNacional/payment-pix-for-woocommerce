@@ -483,25 +483,6 @@ class LknPaymentPixForWoocommercePixBB extends WC_Payment_Gateway
             )
         );
 
-        // Toggle certificate fields based on environment (sandbox doesn't support mTLS)
-        wp_add_inline_script('payment-pix-for-woo-admin-gateway-save-fields', '
-            jQuery(document).ready(function($) {
-                function toggleBBCertFields() {
-                    var env = $("#environment").val();
-                    var $certBlock = $("[data-field=\'certificate_cert\']");
-                    if ($certBlock.length) {
-                        if (env === "sandbox") {
-                            $certBlock.hide();
-                        } else {
-                            $certBlock.show();
-                        }
-                    }
-                }
-                $("#environment").on("change", toggleBBCertFields);
-                toggleBBCertFields();
-            });
-        ');
-
         wc_get_template(
             'pixForWoocommercePaymentAdminFields.php',
             array(

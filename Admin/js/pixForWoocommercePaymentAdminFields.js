@@ -29,4 +29,21 @@ jQuery(document).ready(function ($) {
         $checkbox.on('change', toggleRefreshDelay);
         toggleRefreshDelay();
     }
+
+    // Toggle BB certificate fields based on environment (sandbox doesn't support mTLS)
+    var $bbEnv = $('#environment');
+    var $bbCertBlock = $('[data-field="certificate_cert"]');
+
+    if ($bbEnv.length && $bbCertBlock.length) {
+        function toggleBBCertFields() {
+            if ($bbEnv.val() === 'sandbox') {
+                $bbCertBlock.hide();
+            } else {
+                $bbCertBlock.show();
+            }
+        }
+
+        $bbEnv.on('change', toggleBBCertFields);
+        toggleBBCertFields();
+    }
 });
