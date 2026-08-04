@@ -372,6 +372,34 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_sub_title' => esc_attr__('Control where PIX appears on order page.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Select position for PIX display on customer order details.', 'payment-gateway-pix-for-woocommerce'),
             ),
+            'payment_confirmed' => array(
+                'title' => esc_attr__('Payment confirmed', 'payment-gateway-pix-for-woocommerce'),
+                'type'  => 'title',
+            ),
+            'auto_refresh_on_payment' => array(
+                'title' => esc_attr__('Refresh page', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'checkbox',
+                'label' => esc_attr__('Enable', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('When payment is confirmed, automatically refresh the page.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => 'no',
+                'block_title' => esc_attr__('Refresh page', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Configure options for when payment is confirmed.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('When payment is confirmed, the checkout page will refresh to update with the payment confirmation.', 'payment-gateway-pix-for-woocommerce'),
+            ),
+            'auto_refresh_delay' => array(
+                'title' => esc_attr__('Refresh delay (seconds)', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'number',
+                'description' => esc_attr__('Number of seconds to wait before refreshing the page after payment confirmation.', 'payment-gateway-pix-for-woocommerce'),
+                'default' => 0,
+                'custom_attributes' => array(
+                    'min' => 0,
+                    'readonly' => 'readonly',
+                ),
+                'block_title' => esc_attr__('Refresh delay (seconds)', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Set how many seconds before page refresh.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Set the number of seconds to wait before the page refreshes. 0 means immediate refresh.', 'payment-gateway-pix-for-woocommerce'),
+                'join' => 'auto_refresh_on_payment',
+            ),
             'developer' => array(
                 'title' => esc_attr__('Developer', 'payment-gateway-pix-for-woocommerce'),
                 'type'  => 'title',
@@ -800,6 +828,8 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'expiredPayment'    => $expiredPaymentMsg,
                 'expiredPaymentDate' => __('Pix expired at:', 'payment-gateway-pix-for-woocommerce'),
                 'apiUrl'            => $api_url,
+                'autoRefresh'       => $this->get_option('auto_refresh_on_payment') === 'yes',
+                'autoRefreshDelay'  => intval($this->get_option('auto_refresh_delay', 0)),
             )
         );
     }

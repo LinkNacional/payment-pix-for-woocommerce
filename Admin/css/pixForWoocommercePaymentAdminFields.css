@@ -486,6 +486,13 @@ p.submit {
     pointer-events: none;
 }
 
+.admin-gateway-readonly-disabled {
+    opacity: 0.5;
+    pointer-events: none;
+    background-color: #f0f0f0;
+    color: #999;
+}
+
 @media (max-width: 1300px) {
     .admin-gateway-content {
         flex-direction: column;

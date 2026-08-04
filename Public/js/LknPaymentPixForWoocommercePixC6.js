@@ -50,6 +50,15 @@
 
                     $('.pixforwoo-qrcode-copy-container').remove();
                     $('.pixforwoo-qrcode-img').remove();
+
+                    // Auto-refresh page if enabled
+                    if (phpVarsPix.autoRefresh) {
+                        const delay = (phpVarsPix.autoRefreshDelay || 0) * 1000;
+                        setTimeout(function () {
+                            window.location.reload();
+                        }, delay);
+                    }
+
                     return true;
                 }
 

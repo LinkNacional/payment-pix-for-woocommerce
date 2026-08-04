@@ -9,4 +9,24 @@ jQuery(document).ready(function ($) {
     });
     // Exibe o primeiro bloco por padrão
     $('.admin-gateway-title-link.active').trigger('click');
+
+    // Toggle readonly on auto_refresh_delay when auto_refresh_on_payment checkbox changes
+    var $checkbox = $('#auto_refresh_on_payment');
+    var $delayInput = $('#auto_refresh_delay');
+
+    if ($checkbox.length && $delayInput.length) {
+        function toggleRefreshDelay() {
+            if ($checkbox.is(':checked')) {
+                $delayInput.removeAttr('readonly');
+                $delayInput.removeClass('admin-gateway-readonly-disabled');
+            } else {
+                $delayInput.attr('readonly', 'readonly');
+                $delayInput.addClass('admin-gateway-readonly-disabled');
+                $delayInput.val('0');
+            }
+        }
+
+        $checkbox.on('change', toggleRefreshDelay);
+        toggleRefreshDelay();
+    }
 });
