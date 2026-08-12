@@ -38,6 +38,7 @@ Offer your customers a fast, secure, and modern checkout experience. This plugin
     * **Bradesco Bank Integration:** Perfect for Bradesco Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation.
     * **Cielo Pix Gateway:** Accept Pix payments through Cielo, one of Brazil's largest payment processors, with automatic order confirmation.
     * **Rede Pix Gateway:** Accept Pix payments through Rede (Itaú), with automatic order confirmation and robust integration.
+    * **Banco do Brasil Bank Integration:** Perfect for Banco do Brasil BB Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation.
 
 * **Automatic QR Code Generation:** A dynamic QR Code is generated for every order.
 * **"Pix Copia e Cola" Button:** A one-click button for customers on desktop to easily copy the payment code.
