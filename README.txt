@@ -25,6 +25,8 @@ Offer your customers a fast, secure, and modern checkout experience. This plugin
 * **Bradesco Bank Integration**
 * **Cielo Pix Gateway**
 * **Rede Pix Gateway**
+* **Bank BB Integration - Banco do Brasil Pix API**
+
 
 == Features ==
 
