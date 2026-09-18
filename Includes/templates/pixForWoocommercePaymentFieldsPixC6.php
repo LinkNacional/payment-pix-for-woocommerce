@@ -67,7 +67,7 @@ if (! defined('ABSPATH')) {
             <button
                 type="button"
                 class="pix-shortcode-generate-button"
-                id="pix-shortcode-generate-button"
+                id="pix-shortcode-c6-generate-button"
             >
                 <img
                     src="<?php echo esc_url(PAYMENT_PIX_FOR_WOOCOMMERCE_DIR_URL . 'Includes/assets/icons/pix.svg'); ?>"

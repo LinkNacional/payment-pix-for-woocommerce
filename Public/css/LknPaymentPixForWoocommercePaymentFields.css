@@ -246,6 +246,7 @@
 
 /* Reset browser/theme overrides on gateway description paragraphs */
 .lknPaymentPixForWoocommerceC6Title,
+.lknPaymentPixForWoocommerceAsaasTitle,
 .lknPaymentPixForWoocommerceBradescoTitle,
 .lknPaymentPixForWoocommerceSicoobTitle,
 .lknPaymentPixForWoocommerceCieloTitle,
@@ -256,4 +257,85 @@
     margin-inline-start: 0px;
     margin-inline-end: 0px;
     unicode-bidi: isolate;
+}
+
+/*
+ * Theme hardening for the PIX controls.
+ *
+ * Themes such as Woodmart/WD ship very aggressive generic rules
+ * (`:is(.btn,.button,button,[type=submit],[type=button])` and
+ * `input[type=text]`) that repaint the PIX controls: the copy field gets a
+ * border and the buttons become a dark block with invisible text.
+ *
+ * These selectors add one level of scoping so they win on specificity against
+ * those theme rules instead of relying on `!important`. We deliberately avoid
+ * `!important` on `background-color`, because `!important` would also override
+ * the inline state changes applied by the gateway JS (enable/disable, the
+ * "copied" feedback and the timer colors).
+ *
+ * The list covers every gateway: the unprefixed markup (Pix base, C6 and Asaas)
+ * and the prefixed variants (Bradesco, Sicoob, BB, Cielo, Rede and PagHiper).
+ */
+.pixforwoo-qrcode-content .pixforwoo-qrcode-copy-input,
+.pixforwoo-qrcode-bradesco-content .pixforwoo-qrcode-bradesco-copy-input,
+.pixforwoo-qrcode-sicoob-content .pixforwoo-qrcode-sicoob-copy-input,
+.pixforwoo-qrcode-bb-content .pixforwoo-qrcode-bb-copy-input,
+.pixforwoo-cielo-qrcode-content .pixforwoo-cielo-qrcode-copy-input,
+.pixforwoo-rede-qrcode-content .pixforwoo-rede-qrcode-copy-input,
+.pixforwoo-paghiper-qrcode-content .pixforwoo-paghiper-qrcode-copy-input {
+    border: none;
+    border-radius: 0;
+    background-color: #D9D9D9;
+    box-shadow: none;
+    height: 32px;
+    padding-left: 10px;
+    color: #3A3A3A;
+}
+
+.pixforwoo-qrcode-content .pixforwoo-qrcode-copy-btn,
+.pixforwoo-qrcode-bradesco-content .pixforwoo-qrcode-bradesco-copy-btn,
+.pixforwoo-qrcode-sicoob-content .pixforwoo-qrcode-sicoob-copy-btn,
+.pixforwoo-qrcode-bb-content .pixforwoo-qrcode-bb-copy-btn,
+.pixforwoo-cielo-qrcode-content .pixforwoo-cielo-qrcode-copy-btn,
+.pixforwoo-rede-qrcode-content .pixforwoo-rede-qrcode-copy-btn,
+.pixforwoo-paghiper-qrcode-content .pixforwoo-paghiper-qrcode-copy-btn {
+    background-color: #3A3A3A;
+    color: #FFF;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.pixforwoo-qrcode-content .pixforwoo-qrcode-payment-check-btn,
+.pixforwoo-qrcode-bradesco-content .pixforwoo-qrcode-bradesco-payment-check-btn,
+.pixforwoo-qrcode-sicoob-content .pixforwoo-qrcode-sicoob-payment-check-btn,
+.pixforwoo-qrcode-bb-content .pixforwoo-qrcode-bb-payment-check-btn,
+.pixforwoo-cielo-qrcode-content .pixforwoo-cielo-qrcode-payment-check-btn,
+.pixforwoo-rede-qrcode-content .pixforwoo-rede-qrcode-payment-check-btn,
+.pixforwoo-paghiper-qrcode-content .pixforwoo-paghiper-qrcode-payment-check-btn {
+    background-color: #D9D9D9;
+    color: #FFF;
+    border: none;
+    border-radius: 8px;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+button.pix-shortcode-generate-button,
+button.pix-shortcode-bradesco-generate-button,
+button.pix-shortcode-sicoob-generate-button,
+button.pix-shortcode-bb-generate-button,
+button.pix-cielo-shortcode-generate-button,
+button.pix-rede-shortcode-generate-button {
+    background-color: #3A3A3A;
+    color: #FFF;
+    border: none;
+    border-radius: 8px;
+    box-shadow: none;
+    padding: 0 40px;
+    text-transform: none;
+    letter-spacing: normal;
 }
