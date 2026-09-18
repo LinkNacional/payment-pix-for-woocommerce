@@ -43,6 +43,9 @@ payment-pix-for-woocommerce/
 │   ├── LknPaymentPixForWoocommercePixRedeEndpoint.php       # Rede — webhook endpoint
 │   ├── LknPaymentPixForWoocommercePixRedeHelper.php         # Rede — helper utilities
 │   ├── LknPaymentPixForWoocommercePixRedeRequest.php        # Rede — API request helper
+│   ├── LknPaymentPixForWoocommercePixAsaas.php              # Asaas gateway
+│   ├── LknPaymentPixForWoocommercePixAsaasBlocks.php        # Asaas — Blocks support
+│   ├── LknPaymentPixForWoocommercePixAsaasEndpoint.php      # Asaas — webhook endpoint
 │   ├── index.php
 │   └── templates/                            # Gateway payment field & QR code templates
 ├── Public/
@@ -80,6 +83,7 @@ payment-pix-for-woocommerce/
   - `lkn_cielo_pix_for_woocommerce`
   - `lkn_rede_pix_for_woocommerce`
   - `lkn_pix_bradesco`
+  - `lkn_asaas_pix_for_woocommerce`
 
 ## Architecture & SOLID Principles
 

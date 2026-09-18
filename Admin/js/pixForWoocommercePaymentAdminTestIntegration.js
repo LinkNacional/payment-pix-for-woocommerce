@@ -11,6 +11,7 @@ jQuery(document).ready(function ($) {
         var client_id = $('#client_id').val();
         var client_secret = $('#client_secret').val();
         var pix_key = $('#pix_key').val();
+        var api_key = $('#api_key').val();
         var environment = $('#environment').val() || 'sandbox';
 
         // Cria ou seleciona a div de resultado
@@ -51,6 +52,10 @@ jQuery(document).ready(function ($) {
             nonce = pixBBAdminNonces.test_integration;
             action = 'pixforwoo_test_bb_pix_charge';
             gatewayType = 'bb';
+        } else if (typeof pixAsaasAdminNonces !== 'undefined' && pixAsaasAdminNonces.test_integration) {
+            nonce = pixAsaasAdminNonces.test_integration;
+            action = 'pixforwoo_test_asaas_pix_charge';
+            gatewayType = 'asaas';
         }
         
         if (!nonce || !action) {
@@ -67,7 +72,9 @@ jQuery(document).ready(function ($) {
         };
 
         // Add gateway-specific fields
-        if (gatewayType === 'c6') {
+        if (gatewayType === 'asaas') {
+            requestData.api_key = api_key;
+        } else if (gatewayType === 'c6') {
             requestData.client_id = client_id;
             requestData.client_secret = client_secret;
         } else if (gatewayType === 'sicoob') {
@@ -168,6 +175,9 @@ jQuery(document).ready(function ($) {
             } else if (typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.register_webhook) {
                 nonce = pixBBAdminNonces.register_webhook;
                 action = 'pixforwoo_register_bb_webhook';
+            } else if (typeof pixAsaasAdminNonces !== 'undefined' && pixAsaasAdminNonces.register_webhook) {
+                nonce = pixAsaasAdminNonces.register_webhook;
+                action = 'pixforwoo_register_asaas_webhook';
             }
             
             if (!nonce || !action) {
@@ -236,6 +246,10 @@ jQuery(document).ready(function ($) {
             nonce = pixRedeAdminNonces.save_settings;
             action = 'pixforwoo_get_rede_webhook_status';
             bankName = 'Rede';
+        } else if (typeof pixAsaasAdminNonces !== 'undefined' && pixAsaasAdminNonces.save_settings) {
+            nonce = pixAsaasAdminNonces.save_settings;
+            action = 'pixforwoo_get_asaas_webhook_status';
+            bankName = 'Asaas';
         }
         
         if (!nonce || !action) {
@@ -401,6 +415,9 @@ jQuery(document).ready(function ($) {
         } else if (typeof pixRedeAdminNonces !== 'undefined' && pixRedeAdminNonces.webhook_status) {
             webhookStatus = pixRedeAdminNonces.webhook_status;
             bankName = 'Rede';
+        } else if (typeof pixAsaasAdminNonces !== 'undefined' && pixAsaasAdminNonces.webhook_status) {
+            webhookStatus = pixAsaasAdminNonces.webhook_status;
+            bankName = 'Asaas';
         }
 
         if (webhookStatus) {

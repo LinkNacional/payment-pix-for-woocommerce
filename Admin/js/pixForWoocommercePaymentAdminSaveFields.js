@@ -45,6 +45,9 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
     } else if (jQuery('[name^="woocommerce_lkn_pix_bb_"]').length > 0) {
         gatewayId = 'lkn_pix_bb';
         actionSuffix = 'bb';
+    } else if (jQuery('[name^="woocommerce_lkn_asaas_pix_for_woocommerce_"]').length > 0) {
+        gatewayId = 'lkn_asaas_pix_for_woocommerce';
+        actionSuffix = 'asaas';
     } else if (jQuery('[name^="woocommerce_lkn_pix_for_woocommerce_paghiper_"]').length > 0) {
         gatewayId = 'lkn_pix_for_woocommerce_paghiper';
         actionSuffix = 'paghiper';
@@ -118,6 +121,8 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
         nonce = pixBradescoAdminNonces.save_settings;
     } else if (actionSuffix === 'bb' && typeof pixBBAdminNonces !== 'undefined' && pixBBAdminNonces.save_settings) {
         nonce = pixBBAdminNonces.save_settings;
+    } else if (actionSuffix === 'asaas' && typeof pixAsaasAdminNonces !== 'undefined' && pixAsaasAdminNonces.save_settings) {
+        nonce = pixAsaasAdminNonces.save_settings;
     } else if (actionSuffix === 'paghiper' && typeof pixPagHiperAdminNonces !== 'undefined' && pixPagHiperAdminNonces.save_settings) {
         nonce = pixPagHiperAdminNonces.save_settings;
     } else if (actionSuffix === 'pix' && typeof pixPixAdminNonces !== 'undefined' && pixPixAdminNonces.save_settings) {
@@ -146,7 +151,7 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
             alert(response.data.message || (pixAdminFieldsL10n.settingsSaved || 'Settings saved successfully!'));
             
             // WEBHOOK: Refresh webhook status indicator after save (C6, SICOOB and Bradesco)
-            if ((actionSuffix === 'c6' || actionSuffix === 'sicoob' || actionSuffix === 'bradesco' || actionSuffix === 'bb') && typeof updateWebhookStatusFromServer === 'function') {
+            if ((actionSuffix === 'c6' || actionSuffix === 'sicoob' || actionSuffix === 'bradesco' || actionSuffix === 'bb' || actionSuffix === 'asaas') && typeof updateWebhookStatusFromServer === 'function') {
                 updateWebhookStatusFromServer();
             }
         } else {

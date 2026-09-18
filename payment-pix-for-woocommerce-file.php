@@ -44,6 +44,7 @@ if (! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS')) {
         'lkn_rede_pix_for_woocommerce',
         'lkn_pix_bradesco',
         'lkn_pix_bb',
+        'lkn_asaas_pix_for_woocommerce',
     ]));
 }
 
