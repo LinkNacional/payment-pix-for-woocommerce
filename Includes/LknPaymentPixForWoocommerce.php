@@ -15,6 +15,9 @@ use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixC6Blocks
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixAsaas;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixAsaasEndpoint;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixAsaasBlocks;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixGetnet;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixGetnetEndpoint;
+use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixGetnetBlocks;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixCielo;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixCieloEndpoint;
 use Lkn\PaymentPixForWoocommerce\Includes\LknPaymentPixForWoocommercePixCieloBlocks;
@@ -136,6 +139,8 @@ class LknPaymentPixForWoocommerce
     public $LknPaymentPixForWoocommercePixBBEndpointClass;
     public $LknPaymentPixForWoocommercePixAsaasClass;
     public $LknPaymentPixForWoocommercePixAsaasEndpointClass;
+    public $LknPaymentPixForWoocommercePixGetnetClass;
+    public $LknPaymentPixForWoocommercePixGetnetEndpointClass;
     public $LknPaymentPixForWoocommerceHelper;
     public $LknPaymentPixForWoocommercePixEndpointClass;
     public $LknPaymentPixForWoocommercePixRedeEndpointClass;
@@ -162,6 +167,8 @@ class LknPaymentPixForWoocommerce
             $this->LknPaymentPixForWoocommercePixBBEndpointClass = new LknPaymentPixForWoocommercePixBBEndpoint();
             $this->LknPaymentPixForWoocommercePixAsaasClass = new LknPaymentPixForWoocommercePixAsaas();
             $this->LknPaymentPixForWoocommercePixAsaasEndpointClass = new LknPaymentPixForWoocommercePixAsaasEndpoint();
+            $this->LknPaymentPixForWoocommercePixGetnetClass = new LknPaymentPixForWoocommercePixGetnet();
+            $this->LknPaymentPixForWoocommercePixGetnetEndpointClass = new LknPaymentPixForWoocommercePixGetnetEndpoint();
             $this->define_admin_hooks();
             $this->define_public_hooks();
         }
@@ -297,6 +304,15 @@ class LknPaymentPixForWoocommerce
 
         //Cron de verificação de pagamento Asaas PIX
         $this->loader->add_action('lkn_check_asaas_pix_payment_hook', LknPaymentPixForWoocommercePixAsaasEndpoint::class, 'check_asaas_pix_payment_status', 10, 1);
+
+        $this->loader->add_action('woocommerce_update_options_payment_gateways_' . $this->LknPaymentPixForWoocommercePixGetnetClass->id, $this->LknPaymentPixForWoocommercePixGetnetClass, "process_admin_options");
+        $this->loader->add_action('woocommerce_order_details_before_order_table', $this->LknPaymentPixForWoocommercePixGetnetClass, "showPixBefore");
+        $this->loader->add_action('woocommerce_order_details_after_order_table', $this->LknPaymentPixForWoocommercePixGetnetClass, "showPixAfter");
+        $this->loader->add_action('wp_ajax_lkn_pix_for_woocommerce_getnet_save_settings', $this->LknPaymentPixForWoocommercePixGetnetClass, 'lkn_pix_for_woocommerce_getnet_save_settings');
+        $this->loader->add_action('wp_ajax_pixforwoo_test_getnet_pix_charge', $this->LknPaymentPixForWoocommercePixGetnetClass, 'pixforwoo_test_getnet_pix_charge');
+
+        //Cron de verificação de pagamento Getnet PIX
+        $this->loader->add_action('lkn_check_getnet_pix_payment_hook', LknPaymentPixForWoocommercePixGetnetEndpoint::class, 'check_getnet_pix_payment_status', 10, 1);
     }
 
     /**
@@ -333,6 +349,9 @@ class LknPaymentPixForWoocommerce
         }
         if (isset($this->LknPaymentPixForWoocommercePixAsaasClass)) {
             $gateways[] = $this->LknPaymentPixForWoocommercePixAsaasClass;
+        }
+        if (isset($this->LknPaymentPixForWoocommercePixGetnetClass)) {
+            $gateways[] = $this->LknPaymentPixForWoocommercePixGetnetClass;
         }
         return $gateways;
     }
@@ -379,6 +398,9 @@ class LknPaymentPixForWoocommerce
         if (isset($this->LknPaymentPixForWoocommercePixAsaasClass)) {
             $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixAsaasClass, 'checkoutScripts');
         }
+        if (isset($this->LknPaymentPixForWoocommercePixGetnetClass)) {
+            $this->loader->add_action('wp_enqueue_scripts', $this->LknPaymentPixForWoocommercePixGetnetClass, 'checkoutScripts');
+        }
         $this->loader->add_filter('plugin_action_links_' . PAYMENT_PIX_FOR_WOOCOMMERCE_BASENAME, $this, 'lknPaymentPixForWoocommercePluginRowMeta', 10, 2);
         
         if (isset($this->LknPaymentPixForWoocommercePixPagHiperEndpointClass)) {
@@ -415,6 +437,10 @@ class LknPaymentPixForWoocommerce
 
         if (isset($this->LknPaymentPixForWoocommercePixAsaasEndpointClass)) {
             $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixAsaasEndpointClass, 'registerVerifyPixEndPoint');
+        }
+
+        if (isset($this->LknPaymentPixForWoocommercePixGetnetEndpointClass)) {
+            $this->loader->add_filter('rest_api_init', $this->LknPaymentPixForWoocommercePixGetnetEndpointClass, 'registerVerifyPixEndPoint');
         }
         
         $this->loader->add_filter('cron_schedules', $this, 'add_cron_intervals');
@@ -478,6 +504,7 @@ class LknPaymentPixForWoocommerce
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixBradescoBlocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixBBBlocks());
         $payment_method_registry->register(new LknPaymentPixForWoocommercePixAsaasBlocks());
+        $payment_method_registry->register(new LknPaymentPixForWoocommercePixGetnetBlocks());
     }
 
     /**

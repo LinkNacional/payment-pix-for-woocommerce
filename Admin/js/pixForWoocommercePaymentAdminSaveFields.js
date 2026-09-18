@@ -48,6 +48,9 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
     } else if (jQuery('[name^="woocommerce_lkn_asaas_pix_for_woocommerce_"]').length > 0) {
         gatewayId = 'lkn_asaas_pix_for_woocommerce';
         actionSuffix = 'asaas';
+    } else if (jQuery('[name^="woocommerce_lkn_getnet_pix_for_woocommerce_"]').length > 0) {
+        gatewayId = 'lkn_getnet_pix_for_woocommerce';
+        actionSuffix = 'getnet';
     } else if (jQuery('[name^="woocommerce_lkn_pix_for_woocommerce_paghiper_"]').length > 0) {
         gatewayId = 'lkn_pix_for_woocommerce_paghiper';
         actionSuffix = 'paghiper';
@@ -123,6 +126,8 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
         nonce = pixBBAdminNonces.save_settings;
     } else if (actionSuffix === 'asaas' && typeof pixAsaasAdminNonces !== 'undefined' && pixAsaasAdminNonces.save_settings) {
         nonce = pixAsaasAdminNonces.save_settings;
+    } else if (actionSuffix === 'getnet' && typeof pixGetnetAdminNonces !== 'undefined' && pixGetnetAdminNonces.save_settings) {
+        nonce = pixGetnetAdminNonces.save_settings;
     } else if (actionSuffix === 'paghiper' && typeof pixPagHiperAdminNonces !== 'undefined' && pixPagHiperAdminNonces.save_settings) {
         nonce = pixPagHiperAdminNonces.save_settings;
     } else if (actionSuffix === 'pix' && typeof pixPixAdminNonces !== 'undefined' && pixPixAdminNonces.save_settings) {

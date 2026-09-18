@@ -12,6 +12,8 @@ jQuery(document).ready(function ($) {
         var client_secret = $('#client_secret').val();
         var pix_key = $('#pix_key').val();
         var api_key = $('#api_key').val();
+        var seller_id = $('#seller_id').val();
+        var api_flavor = $('#api_flavor').val();
         var environment = $('#environment').val() || 'sandbox';
 
         // Cria ou seleciona a div de resultado
@@ -56,6 +58,10 @@ jQuery(document).ready(function ($) {
             nonce = pixAsaasAdminNonces.test_integration;
             action = 'pixforwoo_test_asaas_pix_charge';
             gatewayType = 'asaas';
+        } else if (typeof pixGetnetAdminNonces !== 'undefined' && pixGetnetAdminNonces.test_integration) {
+            nonce = pixGetnetAdminNonces.test_integration;
+            action = 'pixforwoo_test_getnet_pix_charge';
+            gatewayType = 'getnet';
         }
         
         if (!nonce || !action) {
@@ -74,6 +80,11 @@ jQuery(document).ready(function ($) {
         // Add gateway-specific fields
         if (gatewayType === 'asaas') {
             requestData.api_key = api_key;
+        } else if (gatewayType === 'getnet') {
+            requestData.client_id = client_id;
+            requestData.client_secret = client_secret;
+            requestData.seller_id = seller_id;
+            requestData.api_flavor = api_flavor;
         } else if (gatewayType === 'c6') {
             requestData.client_id = client_id;
             requestData.client_secret = client_secret;
