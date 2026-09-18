@@ -2,8 +2,8 @@
 Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
-Tested up to: 7.0
-Stable tag: 1.13.0
+Tested up to: 7.1
+Stable tag: 1.14.0
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -215,6 +215,11 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.14.0 - 2026/09/18
+* New: Asaas Pix payment gateway.
+* Tweak: Payment gateway styling for better theme compatibility.
+* Fix: C6 Pix generation button on checkout.
+
 # 1.13.0 - 2026/08/04
 * New: Auto-refresh upon detecting C6 PIX order completion on the front-end.
 
@@ -322,6 +327,11 @@ If you need help or have questions, please post them in the [support forum](http
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.14.0 =
+* New Asaas Pix payment gateway.
+* Payment gateway styling for better theme compatibility.
+* Fix C6 Pix generation button on checkout.
+
 = 1.2.2 =
 * Fix payment pix.
 
