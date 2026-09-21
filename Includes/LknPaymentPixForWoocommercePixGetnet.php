@@ -214,16 +214,16 @@ class LknPaymentPixForWoocommercePixGetnet extends WC_Payment_Gateway
             'api_flavor' => array(
                 'title' => esc_attr__('Getnet API', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'select',
-                'description' => esc_attr__('Select which Getnet API your credentials belong to. Use "Global API" for credentials generated in the new Getnet developer portal (Client ID starts with "sbx_"). Use "Classic API" for the legacy Getnet Brasil credentials.', 'payment-gateway-pix-for-woocommerce'),
+                'description' => esc_attr__('Choose the Getnet API that matches where your credentials were issued.', 'payment-gateway-pix-for-woocommerce'),
                 'desc_tip' => true,
                 'default' => 'legacy',
                 'options' => array(
-                    'legacy' => esc_attr__('Classic API (api.getnet.com.br)', 'payment-gateway-pix-for-woocommerce'),
-                    'global' => esc_attr__('Global API (api-sbx/api.globalgetnet.com)', 'payment-gateway-pix-for-woocommerce'),
+                    'legacy' => esc_attr__('Classic API (legacy credentials)', 'payment-gateway-pix-for-woocommerce'),
+                    'global' => esc_attr__('Global API (new developer portal)', 'payment-gateway-pix-for-woocommerce'),
                 ),
                 'block_title' => esc_attr__('Getnet API', 'payment-gateway-pix-for-woocommerce'),
                 'block_sub_title' => esc_attr__('Choose the API version for your credentials.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Classic API for legacy credentials, Global API for the new ones (Client ID starts with "sbx_").', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => __('Classic API (legacy): credentials from <a href="https://developers.getnet.com.br" target="_blank" rel="noopener">developers.getnet.com.br</a>. Global API (new): credentials from <a href="https://docs.globalgetnet.com" target="_blank" rel="noopener">docs.globalgetnet.com</a>.', 'payment-gateway-pix-for-woocommerce'),
             ),
             'client_id' => array(
                 'title' => esc_attr__('Getnet Client ID', 'payment-gateway-pix-for-woocommerce'),
