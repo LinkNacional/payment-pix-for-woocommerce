@@ -8,8 +8,8 @@
 **Contribuidores:** [linknacional](https://github.com/LinkNacional)
 **Site:** [linknacional.com.br](https://www.linknacional.com.br/)  
 **Tags:** woocommerce, pagamento, pix, c6, sicoob, bradesco, paghiper  
-**Testado até:** 6.9 
-**Versão estável:** 1.13.0
+**Testado até:** 7.1 
+**Versão estável:** 1.14.0
 **Licença:** GPLv2 ou posterior  
 **Traduções:** Português (Brasil) / Inglês
 

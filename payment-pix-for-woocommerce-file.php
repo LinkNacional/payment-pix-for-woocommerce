@@ -16,7 +16,7 @@ require_once __DIR__ . '/vendor/autoload.php';
  * Start at version 1.0.0 and use SemVer - https://semver.org
  * Rename this for your plugin and update it as you release new versions.
  */
-define('PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION', '1.13.0');
+define('PAYMENT_PIX_FOR_WOOCOMMERCE_VERSION', '1.14.0');
 
 if (! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_FILE')) {
     define('PAYMENT_PIX_FOR_WOOCOMMERCE_FILE', __DIR__ . '/payment-pix-for-woocommerce.php');
@@ -44,6 +44,8 @@ if (! defined('PAYMENT_PIX_FOR_WOOCOMMERCE_GATEWAY_IDS')) {
         'lkn_rede_pix_for_woocommerce',
         'lkn_pix_bradesco',
         'lkn_pix_bb',
+        'lkn_asaas_pix_for_woocommerce',
+        'lkn_getnet_pix_for_woocommerce',
     ]));
 }
 

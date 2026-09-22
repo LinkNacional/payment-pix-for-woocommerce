@@ -32,7 +32,7 @@
   }
 
   function attachPixButtonEvents() {
-    var $button = $('#pix-shortcode-generate-button');
+    var $button = $('#pix-shortcode-c6-generate-button');
 
     if (!$button.length) return;
 
@@ -46,8 +46,15 @@
     }
   }
 
-  $(document.body).on('updated_checkout', function () {
+  function init() {
     attachCpfCnpjEvents();
     attachPixButtonEvents();
-  });
+  }
+
+  // Bind on document ready so the button works on the first checkout render,
+  // and again on `updated_checkout` for AJAX refreshes. WooCommerce only fires
+  // `updated_checkout` on refresh, not on the initial page load, so relying on
+  // it alone would leave the "generate Pix" button without a click handler.
+  $(document).ready(init);
+  $(document.body).on('updated_checkout', init);
 })(jQuery);

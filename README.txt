@@ -2,21 +2,21 @@
 Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
-Tested up to: 7.0
-Stable tag: 1.13.0
+Tested up to: 7.1
+Stable tag: 1.14.0
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Donate link: https://paraquemdoar.org/doar/
 
-Accept Pix payments via Key, PagHiper, C6, SICOOB, or Bradesco banks. The complete Pix solution for WooCommerce stores in Brazil.
+Accept Pix payments via Key, PagHiper, C6, SICOOB, Bradesco, Cielo, Rede, Banco do Brasil, Asaas, or Getnet. The complete Pix solution for WooCommerce stores in Brazil.
 
 
 == Description ==
 
 Integrate **Pix**, Brazil's revolutionary instant payment system, into your [WooCommerce](https://www.linknacional.com.br/wordpress/woocommerce/) store with our powerful and flexible gateway plugin.
 
-Offer your customers a fast, secure, and modern checkout experience. This plugin allows you to receive Pix payments through seven different methods, giving you the flexibility to choose what works best for your business:
+Offer your customers a fast, secure, and modern checkout experience. This plugin allows you to receive Pix payments through ten different methods, giving you the flexibility to choose what works best for your business:
 
 * **Direct Pix Key**
 * **PagHiper Gateway**
@@ -25,10 +25,14 @@ Offer your customers a fast, secure, and modern checkout experience. This plugin
 * **Bradesco Bank Integration**
 * **Cielo Pix Gateway**
 * **Rede Pix Gateway**
+* **Bank BB Integration - Banco do Brasil Pix API**
+* **Asaas Pix Gateway**
+* **Getnet Pix Gateway**
+
 
 == Features ==
 
-* **Seven Integration Modes:** Choose the best way to receive Pix payments.
+* **Ten Integration Modes:** Choose the best way to receive Pix payments.
     * **Direct Pix Key:** The simplest setup. Just enter your registered Pix key (CPF/CNPJ, E-mail, Phone, Randon Code) and you're ready to sell. The plugin generates a "copy and paste" code and a QR Code for your customers.
     * **PagHiper Gateway:** Automate your sales with [PagHiper](https://www.paghiper.com). This integration provides a robust gateway to generate charges and automatically confirm payments, giving you and your customers more security and convenience.
     * **C6 Bank Integration:** Perfect for C6 Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation.
@@ -36,10 +40,13 @@ Offer your customers a fast, secure, and modern checkout experience. This plugin
     * **Bradesco Bank Integration:** Perfect for Bradesco Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation.
     * **Cielo Pix Gateway:** Accept Pix payments through Cielo, one of Brazil's largest payment processors, with automatic order confirmation.
     * **Rede Pix Gateway:** Accept Pix payments through Rede (Itaú), with automatic order confirmation and robust integration.
+    * **Banco do Brasil Bank Integration:** Perfect for Banco do Brasil BB Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation.
+    * **Asaas Pix Gateway:** Accept Pix payments through [Asaas](https://www.asaas.com), a Brazilian payments platform, with automatic order confirmation.
+    * **Getnet Pix Gateway:** Accept Pix payments through Getnet (Santander), with automatic order confirmation driven by the Getnet payment notification.
 
 * **Automatic QR Code Generation:** A dynamic QR Code is generated for every order.
 * **"Pix Copia e Cola" Button:** A one-click button for customers on desktop to easily copy the payment code.
-* **Automatic Order Confirmation:** Integrations with PagHiper, C6 Bank, SICOOB Bank, Bradesco Bank, Cielo, and Rede handle payment confirmation automatically, updating the order status in WooCommerce.
+* **Automatic Order Confirmation:** Integrations with PagHiper, C6 Bank, SICOOB Bank, Bradesco Bank, Cielo, Rede, Asaas, and Getnet handle payment confirmation automatically, updating the order status in WooCommerce.
 * **Easy to Configure:** A clean and intuitive settings panel to get you started in minutes.
 
 Start selling with Pix today and boost your conversions in the Brazilian market!
@@ -212,6 +219,12 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.14.0 - 2026/09/18
+* New: Asaas Pix payment gateway.
+* New: Getnet Pix payment gateway.
+* Tweak: Payment gateway styling for better theme compatibility.
+* Fix: C6 Pix generation button on checkout.
+
 # 1.13.0 - 2026/08/04
 * New: Auto-refresh upon detecting C6 PIX order completion on the front-end.
 
@@ -319,6 +332,12 @@ If you need help or have questions, please post them in the [support forum](http
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.14.0 =
+* New Asaas Pix payment gateway.
+* New Getnet Pix payment gateway.
+* Payment gateway styling for better theme compatibility.
+* Fix C6 Pix generation button on checkout.
+
 = 1.2.2 =
 * Fix payment pix.
 

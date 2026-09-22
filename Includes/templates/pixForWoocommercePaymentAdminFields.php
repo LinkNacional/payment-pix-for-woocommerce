@@ -287,7 +287,7 @@ foreach ($form_fields as $key => $field) {
                                     ?>
                                     <?php if (!empty($field['input_description'])): ?>
                                         <div class="admin-gateway-input-description">
-                                            <?php echo esc_html($field['input_description']); ?>
+                                            <?php echo wp_kses_post($field['input_description']); ?>
                                         </div>
                                     <?php endif; ?>
                                 </div>
@@ -496,7 +496,7 @@ foreach ($form_fields as $key => $field) {
                                             }
                                             if (!empty($child_field['input_description'])): ?>
                                                 <div class="admin-gateway-input-description">
-                                                    <?php echo esc_html($child_field['input_description']); ?>
+                                                    <?php echo wp_kses_post($child_field['input_description']); ?>
                                                 </div>
                                             <?php endif; ?>
                                         </div>

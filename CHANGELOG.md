@@ -1,3 +1,9 @@
+# 1.14.0 - 18/09/2026
+* Novo: Gateway de pagamento Pix Asaas.
+* Novo: Gateway de pagamento Pix Getnet.
+* Ajuste: Estilo dos gateways de pagamento para maior compatibilidade com temas.
+* Correção: Botão de geração de Pix do C6 no checkout.
+  
 # 1.13.0 - 04/08/2026
 * Novo: Auto-refresh ao detectar a conclusão do pedido PIX C6 no front-end.
   
