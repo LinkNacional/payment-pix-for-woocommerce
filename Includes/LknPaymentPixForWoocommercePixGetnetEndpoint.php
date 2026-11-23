@@ -525,6 +525,10 @@ class LknPaymentPixForWoocommercePixGetnetEndpoint
      */
     public function verify_getnet_pix_status($request)
     {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('getnet_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 120, 60)) {
+            return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
+        }
+
         $order_id = $request->get_param('orderId');
 
         if (!$order_id) {

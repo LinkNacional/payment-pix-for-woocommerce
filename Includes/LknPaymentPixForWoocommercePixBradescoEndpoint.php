@@ -1998,6 +1998,10 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
      */
     public function verify_pix_status(\WP_REST_Request $request)
     {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('bradesco_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 120, 60)) {
+            return new \WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
+        }
+
         $orderId = $request->get_param('orderId');
         
         if (!$orderId) {

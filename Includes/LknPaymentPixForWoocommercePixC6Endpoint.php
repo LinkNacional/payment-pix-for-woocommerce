@@ -255,6 +255,10 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
     public static function verify_c6_pix_status($request)
     {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('c6_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 120, 60)) {
+            return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
+        }
+
         $orderId = $request->get_param('orderId');
 
         if (!$orderId) {

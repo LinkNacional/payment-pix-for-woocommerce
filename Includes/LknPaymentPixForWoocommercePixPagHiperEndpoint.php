@@ -201,6 +201,10 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
 
     public function checkPaymentStatus($request)
     {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('paghiper_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 120, 60)) {
+            return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
+        }
+
         $orderId = isset($_GET['orderId']) ? sanitize_text_field(wp_unslash($_GET['orderId'])) : '';
         
         if (empty($orderId)) {
