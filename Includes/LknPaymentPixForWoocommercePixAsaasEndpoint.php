@@ -627,6 +627,21 @@ class LknPaymentPixForWoocommercePixAsaasEndpoint
             $value_from_api   = true;
         }
 
+        // SECURITY: the value reported by Asaas must cover the order total.
+        if ($value_from_api) {
+            $amount_check = LknPaymentPixForWoocommerceHelper::checkPaidAmount($order, $received_amount);
+            if (!$amount_check['ok']) {
+                $order->update_meta_data('_asaas_amount_mismatch', 1);
+                $order->add_order_note(sprintf(
+                    '[lkn_pix_for_woocommerce_asaas] ' . __('Payment NOT confirmed: bank reported %1$s but the order total is %2$s.', 'payment-gateway-pix-for-woocommerce'),
+                    wc_price($amount_check['received']),
+                    wc_price($amount_check['expected'])
+                ));
+                $order->save();
+                return;
+            }
+        }
+
         $order->update_meta_data('_asaas_pix_valor_api', $received_amount);
         $order->set_transaction_id($payment_id);
 

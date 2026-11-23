@@ -140,7 +140,8 @@ final class LknPaymentPixForWoocommercePixRedeRequest
 
     public function pixCompleteStatus()
     {
-        $pixOptions = get_option('woocommerce_lkn_cielo_pix_for_woocommerce_settings') ?? [];
+        // Rede settings, not Cielo: this instance handles the Rede Pix gateway.
+        $pixOptions = get_option('woocommerce_lkn_rede_pix_for_woocommerce_settings') ?? [];
         $status = $pixOptions['payment_complete_status'] ?? "";
 
         if ("" == $status) {

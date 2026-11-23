@@ -447,6 +447,20 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             // Armazena o valor recebido no meta do pedido
             $order->update_meta_data('_c6_pix_valor_api', $received_amount);
 
+            // SECURITY: the value reported by C6 must cover the order total.
+            // Underpayment leaves the order pending for manual review.
+            $amount_check = LknPaymentPixForWoocommerceHelper::checkPaidAmount($order, $received_amount);
+            if (!$amount_check['ok']) {
+                $order->update_meta_data('_c6_amount_mismatch', 1);
+                $order->add_order_note(sprintf(
+                    '[lkn_pix_for_woocommerce_c6] ' . __('Payment NOT confirmed: bank reported %1$s but the order total is %2$s.', 'payment-gateway-pix-for-woocommerce'),
+                    wc_price($amount_check['received']),
+                    wc_price($amount_check['expected'])
+                ));
+                $order->save();
+                return;
+            }
+
             // Define a mensagem baseada na origem da confirmação
             $messages = array(
                 // translators: %1$s is the received value from C6 API, %2$s is the transaction ID
@@ -728,6 +742,15 @@ class LknPaymentPixForWoocommercePixC6Endpoint
      */
     public function handle_c6_pix_webhook($request)
     {
+        // SECURITY: public route that triggers an outbound bank API call.
+        // Throttle per IP so a caller cannot amplify load against C6.
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('c6_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Too many requests'
+            ), 429);
+        }
+
         // Log webhook for debugging
         $this->log_webhook_received($request);
 

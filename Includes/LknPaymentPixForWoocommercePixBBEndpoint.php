@@ -92,6 +92,14 @@ class LknPaymentPixForWoocommercePixBBEndpoint
      */
     public function handle_webhook(\WP_REST_Request $request)
     {
+        // SECURITY: public route that triggers an outbound bank API call.
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('bb_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
+            return new \WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Too many requests'
+            ), 429);
+        }
+
         // Always log raw webhook payload for debugging
         $raw_body = $request->get_body();
         $this->bb_log('Webhook received | Method: ' . $request->get_method() . ' | Content-Type: ' . ($request->get_header('content-type') ?? 'N/A') . ' | RAW: ' . $raw_body);
@@ -804,6 +812,23 @@ class LknPaymentPixForWoocommercePixBBEndpoint
 
         // PROCESSAR pagamento aprovado - APENAS 'CONCLUIDA' representa pagamento efetivado
         if ($status === 'concluida') {
+            // SECURITY: the value reported by BB must cover the order total.
+            $order_for_check = wc_get_order($order_id);
+            if ($order_for_check) {
+                $paid = isset($pix_data['pix'][0]['valor']) ? $pix_data['pix'][0]['valor'] : (isset($pix_data['valor']['original']) ? $pix_data['valor']['original'] : null);
+                $amount_check = LknPaymentPixForWoocommerceHelper::checkPaidAmount($order_for_check, $paid);
+                if (!$amount_check['ok']) {
+                    $order_for_check->update_meta_data('_bb_amount_mismatch', 1);
+                    $order_for_check->add_order_note(sprintf(
+                        '[lkn_pix_bb] ' . __('Payment NOT confirmed: bank reported %1$s but the order total is %2$s.', 'payment-gateway-pix-for-woocommerce'),
+                        wc_price($amount_check['received']),
+                        wc_price($amount_check['expected'])
+                    ));
+                    $order_for_check->save();
+                    self::log('Amount mismatch for Order #' . $order_id . ' — payment not confirmed');
+                    return array('status' => 'concluida', 'amount_mismatch' => true);
+                }
+            }
             self::complete_payment($order_id, $pixTxID, $source);
             return array('status' => 'concluida');
         }
