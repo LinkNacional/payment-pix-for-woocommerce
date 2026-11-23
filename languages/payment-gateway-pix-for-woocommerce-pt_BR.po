@@ -3,8 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Pix for WooCommerce v1.0.0\n"
-"Report-Msgid-Bugs-To: Link Nacional <contato@linknacional.com>\n"
-"POT-Creation-Date: 2026-11-23 15:12-0300\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-23 16:44-0300\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: Link Nacional <contato@linknacional.com>\n"
@@ -1248,8 +1248,8 @@ msgstr "ID do pagamento"
 #: Includes/LknPaymentPixForWoocommercePixAsaas.php:1132
 #: Includes/LknPaymentPixForWoocommercePixBB.php:717
 #: Includes/LknPaymentPixForWoocommercePixBB.php:1403
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:330
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2269
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:338
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2294
 #: Includes/LknPaymentPixForWoocommercePixBradesco.php:671
 #: Includes/LknPaymentPixForWoocommercePixBradesco.php:1328
 #: Includes/LknPaymentPixForWoocommercePixC6.php:605
@@ -1498,8 +1498,8 @@ msgstr "Tempo de expiração do Pix atingido."
 #. translators: %s is the reason for automatic cancellation
 #. translators: %s is the reason for order cancellation
 #: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:443
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:594
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:481
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:602
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:489
 #: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:149
 #: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:513
 #: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:151
@@ -1511,7 +1511,16 @@ msgstr "Pedido cancelado automaticamente: %s"
 msgid "Pix expiration detected on status check."
 msgstr "Expiração do Pix detectada na verificação de status."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:634
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:636
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:823
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:694
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:456
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:527
+#, php-format
+msgid "Payment NOT confirmed: bank reported %1$s but the order total is %2$s."
+msgstr "Pagamento NÃO confirmado: o banco informou %1$s, mas o total do pedido é %2$s."
+
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:649
 #, php-format
 msgid ""
 "Payment completed via Asaas Pix cron. Payment ID: %2$s. Received value: %1$s"
@@ -1519,7 +1528,7 @@ msgstr ""
 "Pagamento concluído via cron do Pix Asaas. ID do pagamento: %2$s. Valor "
 "recebido: %1$s"
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:635
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:650
 #, php-format
 msgid ""
 "Payment completed via Asaas Pix status check. Payment ID: %2$s. Received "
@@ -1528,7 +1537,7 @@ msgstr ""
 "Pagamento concluído via verificação de status do Pix Asaas. ID do pagamento: "
 "%2$s. Valor recebido: %1$s"
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:636
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:651
 #, php-format
 msgid ""
 "Payment completed via Asaas Pix webhook. Payment ID: %2$s. Received value: "
@@ -1537,27 +1546,27 @@ msgstr ""
 "Pagamento concluído via webhook do Pix Asaas. ID do pagamento: %2$s. Valor "
 "recebido: %1$s"
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:786
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:801
 msgid "Failed to register the webhook with Asaas."
 msgstr "Falha ao registrar o webhook no Asaas."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:793
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:808
 msgid "Webhook registered successfully with Asaas."
 msgstr "Webhook registrado com sucesso no Asaas."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:822
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:837
 msgid "No Asaas payment id found for this order."
 msgstr "Nenhum ID de pagamento do Asaas encontrado para este pedido."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:834
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:849
 msgid "Asaas API key is not configured."
 msgstr "A chave de API do Asaas não está configurada."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:841
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:856
 msgid "Refund requested from WooCommerce."
 msgstr "Estorno solicitado pelo WooCommerce."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:857
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:872
 msgid "The refund could not be processed by Asaas."
 msgstr "O estorno não pôde ser processado pelo Asaas."
 
@@ -1886,7 +1895,7 @@ msgid "Awaiting Pix payment."
 msgstr "Aguardando pagamento Pix."
 
 #: Includes/LknPaymentPixForWoocommercePixBB.php:715
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2267
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2292
 #: Includes/LknPaymentPixForWoocommercePixBradesco.php:669
 #: Includes/LknPaymentPixForWoocommercePixC6.php:603
 #: Includes/LknPaymentPixForWoocommercePixSicoob.php:523
@@ -2050,27 +2059,27 @@ msgid "PIX refund processed via Banco do Brasil"
 msgstr "Estorno PIX processado via Banco do Brasil"
 
 #: Includes/LknPaymentPixForWoocommercePixBB.php:1405
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:328
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:336
 #: Includes/LknPaymentPixForWoocommercePixBradesco.php:1330
 #: Includes/LknPaymentPixForWoocommercePixC6.php:1434
 #: Includes/LknPaymentPixForWoocommercePixSicoob.php:1083
 msgid "Devolution ID"
 msgstr "ID da devolução"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:327
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:335
 msgid "PIX devolution received via webhook"
 msgstr "Devolução PIX recebida via webhook"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:329
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:337
 msgid "Status"
 msgstr "Status"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:334
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:342
 msgid "RTR ID"
 msgstr "ID do RTR"
 
 #. translators: %1$s is the devolution ID and %2$s is the refund amount
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:343
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:351
 #, php-format
 msgid ""
 "PIX refund completed via BB webhook. Devolution ID: %1$s. Amount: R$ %2$s."
@@ -2078,54 +2087,54 @@ msgstr ""
 "Estorno PIX concluído via webhook do BB. ID da devolução: %1$s. Valor: R$ "
 "%2$s."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:590
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:598
 msgid "BB PIX expired."
 msgstr "PIX do BB expirado."
 
 #. translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:838
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:863
 #, php-format
 msgid "Payment completed via PIX BB Cron. TxID: %2$s. Order Value: %1$s"
 msgstr "Pagamento concluído via PIX BB Cron. TxID: %2$s. Valor do Pedido: %1$s"
 
 #. translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:840
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:865
 #, php-format
 msgid "Payment completed via PIX BB Layout. TxID: %2$s. Order Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX BB Layout. TxID: %2$s. Valor do Pedido: %1$s"
 
 #. translators: %1$s: the payment source (cron/layout)
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:856
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:881
 #, php-format
 msgid "Payment completed via PIX BB %s"
 msgstr "Pagamento concluído via PIX BB %s"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:859
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:884
 msgid "TxID"
 msgstr "TxID"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:861
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:886
 msgid "Order Value"
 msgstr "Valor do Pedido"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1166
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1191
 msgid "Connection error with BB API: "
 msgstr "Erro de conexão com a API do BB: "
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1261
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1286
 msgid "Connection error with BB API."
 msgstr "Erro de conexão com a API do BB."
 
 #. translators: %s is the name of the missing field
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1893
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1918
 #, php-format
 msgid "Missing required field: %s. Please configure all BB settings first."
 msgstr ""
 "Campo obrigatório ausente: %s. Por favor, configure todas as configurações "
 "do BB primeiro."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1905
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1930
 msgid ""
 "Certificate files (.pem/.key) are required for BB mTLS authentication in "
 "production. Please upload your certificates first."
@@ -2133,13 +2142,13 @@ msgstr ""
 "Arquivos de certificado (.pem/.key) são necessários para autenticação mTLS "
 "do BB em produção. Por favor, envie seus certificados primeiro."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1930
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1719
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1955
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1743
 #: Includes/LknPaymentPixForWoocommercePixC6.php:1140
 msgid "Authentication failed: "
 msgstr "Autenticação falhou: "
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1987
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2012
 msgid ""
 "BB webhook registration failed. In production, you must register your SSL "
 "certificate with BB at governancaapis@bb.com.br before webhook registration "
@@ -2149,12 +2158,12 @@ msgstr ""
 "certificado SSL no BB em governancaapis@bb.com.br antes que o registro do "
 "webhook funcione. No sandbox, verifique suas credenciais."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:1992
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1774
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2017
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1798
 msgid "Webhook registration failed: "
 msgstr "Registro de webhook falhou: "
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2008
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2033
 msgid ""
 "✅ Webhook registered successfully with BB Bank following official "
 "documentation!"
@@ -2163,36 +2172,36 @@ msgstr ""
 "oficial!"
 
 #. translators: %s is the API method used for webhook registration
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2013
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2038
 #, php-format
 msgid "(Method: %s as per BB docs)"
 msgstr "(Método: %s conforme documentação do BB)"
 
 #. translators: %1$s is the registration timestamp, %2$s is the registered webhook URL
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2105
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2130
 #, php-format
 msgid "✅ Webhook active on BB Bank (Registered: %1$s)\\n📡 URL: %2$s"
 msgstr "✅ Webhook ativo no Banco do Brasil (Registrado: %1$s)\\n📡 URL: %2$s"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2106
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2133
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2148
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2163
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2178
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1881
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1908
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1923
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1938
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1953
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2131
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2158
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2173
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2188
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2203
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1905
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1932
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1947
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1962
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1977
 msgid "unknown date"
 msgstr "data desconhecida"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2120
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2145
 msgid "⚠️ Webhook not found on BB Bank. Local status updated."
 msgstr "⚠️ Webhook não encontrado no Banco do Brasil. Status local atualizado."
 
 #. translators: %s is the registration timestamp
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2132
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2157
 #, php-format
 msgid ""
 "✅ Webhook registered locally on %s\\n⚠️ Unable to verify with BB API at this "
@@ -2202,8 +2211,8 @@ msgstr ""
 "API do BB neste momento"
 
 #. translators: %s is the registration timestamp
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2147
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1922
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2172
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1946
 #, php-format
 msgid ""
 "✅ Webhook registered locally on %s\\n⚠️ Authentication failed for API "
@@ -2213,15 +2222,15 @@ msgstr ""
 "verificação da API"
 
 #. translators: %s is the registration timestamp
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2162
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1937
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2187
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1961
 #, php-format
 msgid "✅ Webhook registered locally on %s\\n⚠️ API verification unavailable"
 msgstr ""
 "✅ Webhook registrado localmente em %s\\n⚠️ Verificação da API indisponível"
 
 #. translators: %s is the registration timestamp
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2177
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2202
 #, php-format
 msgid ""
 "✅ Webhook registered locally on %s\\n⚠️ Configure credentials to verify with "
@@ -2230,41 +2239,41 @@ msgstr ""
 "✅ Webhook registrado localmente em %s\\n⚠️ Configure as credenciais para "
 "verificar com a API do BB"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2191
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1966
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2216
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1990
 msgid "⚠️ Webhook not registered yet. Please register your webhook first."
 msgstr ""
 "⚠️ Webhook ainda não registrado. Por favor, registre seu webhook primeiro."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2262
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2287
 msgid "PIX payment confirmed via BB API query."
 msgstr "Pagamento PIX confirmado via consulta à API do BB."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2266
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2291
 msgid "PIX payment confirmed via API query"
 msgstr "Pagamento PIX confirmado via consulta à API"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2277
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2044
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2302
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2068
 msgid "PIX payment confirmed"
 msgstr "Pagamento PIX confirmado"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2284
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2051
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2309
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2075
 msgid "PIX status updated"
 msgstr "Status do PIX atualizado"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2291
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2058
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2316
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2082
 msgid "PIX status check unavailable"
 msgstr "Verificação de status do PIX indisponível"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2299
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2066
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2324
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2090
 msgid "PIX status check error"
 msgstr "Erro na verificação de status do PIX"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2450
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2475
 msgid ""
 "No endToEndId found for this order. The payment may not have been confirmed "
 "via BB webhook yet. A manual refund may be required."
@@ -2272,7 +2281,7 @@ msgstr ""
 "Nenhum endToEndId encontrado para este pedido. O pagamento pode ainda não "
 "ter sido confirmado via webhook do BB. Pode ser necessário um estorno manual."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2459
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2484
 msgid "Failed to authenticate with Banco do Brasil API: "
 msgstr "Falha ao autenticar na API do Banco do Brasil: "
 
@@ -2423,19 +2432,19 @@ msgstr "Registrar Webhook no Banco Bradesco"
 msgid "PIX refund processed via Bradesco"
 msgstr "Estorno PIX processado via Bradesco"
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:477
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:485
 msgid "Bradesco PIX expired."
 msgstr "PIX do Bradesco expirado."
 
 #. translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:709
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:733
 #, php-format
 msgid "Payment completed via PIX Bradesco Cron. TxID: %2$s. Order Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX Bradesco Cron. TxID: %2$s. Valor do Pedido: %1$s"
 
 #. translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:711
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:735
 #, php-format
 msgid ""
 "Payment completed via PIX Bradesco Layout. TxID: %2$s. Order Value: %1$s"
@@ -2444,7 +2453,7 @@ msgstr ""
 "%1$s"
 
 #. translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:713
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:737
 #, php-format
 msgid ""
 "Payment completed via PIX Bradesco Webhook (verified with Bradesco). TxID: "
@@ -2453,16 +2462,16 @@ msgstr ""
 "Pagamento concluído via PIX Bradesco Webhook (verificado no Bradesco). TxID: "
 "%2$s. Valor do pedido: %1$s"
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1002
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1026
 msgid "Connection error with Bradesco API: "
 msgstr "Erro de conexão com a API do Bradesco: "
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1077
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1101
 msgid "Connection error with Bradesco API."
 msgstr "Erro de conexão com a API do Bradesco."
 
 #. translators: %s is the name of the missing field
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1685
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1709
 #, php-format
 msgid ""
 "Missing required field: %s. Please configure all Bradesco settings first."
@@ -2470,7 +2479,7 @@ msgstr ""
 "Campo obrigatório ausente: %s. Por favor, configure todas as configurações "
 "do Bradesco primeiro."
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1696
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1720
 msgid ""
 "Certificate files (.pem/.key) are required for Bradesco mTLS authentication. "
 "Please upload your certificates first."
@@ -2478,7 +2487,7 @@ msgstr ""
 "Arquivos de certificado (.pem/.key) são necessários para autenticação mTLS "
 "do Bradesco. Por favor, envie seus certificados primeiro."
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1769
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1793
 msgid ""
 "Bradesco webhook registration failed. In production, you must register your "
 "SSL certificate with Bradesco at governancaapis@bradesco.com.br before "
@@ -2488,7 +2497,7 @@ msgstr ""
 "certificado SSL no Bradesco em governancaapis@bradesco.com.br antes que o "
 "registro do webhook funcione. No sandbox, verifique suas credenciais."
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1787
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1811
 msgid ""
 "✅ Webhook registered successfully with Bradesco Bank following official "
 "documentation!"
@@ -2497,23 +2506,23 @@ msgstr ""
 "oficial!"
 
 #. translators: %s is the API method used for webhook registration
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1792
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1816
 #, php-format
 msgid "(Method: %s as per Bradesco docs)"
 msgstr "(Método: %s conforme documentação do Bradesco)"
 
 #. translators: %1$s is the registration timestamp, %2$s is the registered webhook URL
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1880
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1904
 #, php-format
 msgid "✅ Webhook active on Bradesco Bank (Registered: %1$s)\\n📡 URL: %2$s"
 msgstr "✅ Webhook ativo no Banco Bradesco (Registrado: %1$s)\\n📡 URL: %2$s"
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1895
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1919
 msgid "⚠️ Webhook not found on Bradesco Bank. Local status updated."
 msgstr "⚠️ Webhook não encontrado no Banco Bradesco. Status local atualizado."
 
 #. translators: %s is the registration timestamp
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1907
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1931
 #, php-format
 msgid ""
 "✅ Webhook registered locally on %s\\n⚠️ Unable to verify with Bradesco API "
@@ -2523,7 +2532,7 @@ msgstr ""
 "API do Bradesco neste momento"
 
 #. translators: %s is the registration timestamp
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1952
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:1976
 #, php-format
 msgid ""
 "✅ Webhook registered locally on %s\\n⚠️ Configure credentials to verify with "
@@ -2532,17 +2541,17 @@ msgstr ""
 "✅ Webhook registrado localmente em %s\\n⚠️ Configure as credenciais para "
 "verificar com a API do Bradesco"
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2031
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2055
 msgid "PIX payment confirmed via Bradesco API query."
 msgstr "Pagamento PIX confirmado via consulta à API do Bradesco."
 
 #. translators: %1$s is the payment gateway name, %2$s is the PIX transaction ID
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2035
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2059
 #, php-format
 msgid "[%1$s] PIX payment confirmed via API query. TXID: %2$s"
 msgstr "[%1$s] Pagamento PIX confirmado via consulta à API. TXID: %2$s"
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2190
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2214
 msgid ""
 "No endToEndId found for this order. The payment may not have been confirmed "
 "via Bradesco webhook yet. A manual refund may be required."
@@ -2551,7 +2560,7 @@ msgstr ""
 "ter sido confirmado via webhook do Bradesco. Pode ser necessário um estorno "
 "manual."
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2199
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2223
 msgid "Failed to authenticate with Bradesco API: "
 msgstr "Falha ao autenticar na API do Bradesco: "
 
@@ -2739,20 +2748,20 @@ msgid "No token received from C6 API."
 msgstr "Nenhum token recebido da API do C6."
 
 #. translators: %1$s is the received value from C6 API, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:453
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:467
 #, php-format
 msgid "Payment completed via PIX C6 Cron. TxID: %2$s. Received Value: %1$s"
 msgstr "Pagamento concluído via PIX C6 Cron. TxID: %2$s. Valor Recebido: %1$s"
 
 #. translators: %1$s is the received value from C6 API, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:455
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:469
 #, php-format
 msgid "Payment completed via PIX C6 Layout. TxID: %2$s. Received Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX C6 Layout. TxID: %2$s. Valor Recebido: %1$s"
 
 #. translators: %1$s is the received value from C6 API, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:457
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:471
 #, php-format
 msgid ""
 "Payment completed via PIX C6 Webhook (verified with C6). TxID: %2$s. "
@@ -2762,21 +2771,21 @@ msgstr ""
 "recebido: %1$s"
 
 #. translators: This message will be followed by the specific webhook registration error message
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1179
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1202
 msgid "Webhook registration error: "
 msgstr "Erro no registro de webhook: "
 
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1189
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1212
 msgid "Webhook registered successfully with C6 Bank."
 msgstr "Webhook registrado com sucesso no Banco C6."
 
 #. translators: %1$d is the HTTP response code, %2$s is the response body.
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1197
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1220
 #, php-format
 msgid "Failed to register webhook (HTTP %1$d): %2$s"
 msgstr "Falha ao registrar webhook (HTTP %1$d): %2$s"
 
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1241
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1264
 msgid ""
 "No endToEndId found for this order. The payment may not have been confirmed "
 "via C6 webhook yet. A manual refund may be required."
@@ -3212,16 +3221,16 @@ msgstr "Tempo de expiração do PIX Getnet atingido"
 msgid "Getnet PIX expiration detected on status check"
 msgstr "Expiração do PIX Getnet detectada na verificação de status"
 
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:662
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:670
 msgid "Getnet payment was denied or returned an error."
 msgstr "O pagamento Getnet foi negado ou retornou um erro."
 
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:667
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:675
 msgid "Getnet payment was cancelled."
 msgstr "O pagamento Getnet foi cancelado."
 
 #. translators: %1$s is the received value, %2$s is the Getnet payment id
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:762
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:770
 #, php-format
 msgid ""
 "Payment completed via Pix Getnet. Payment ID: %2$s. Received Value: %1$s"
@@ -3229,9 +3238,9 @@ msgstr ""
 "Pagamento concluído via Pix Getnet. ID do pagamento: %2$s. Valor recebido: "
 "%1$s"
 
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:788
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:829
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:844
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:796
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:837
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:852
 msgid ""
 "Invalid credentials, please check the filled data or save the settings and "
 "try again."
@@ -3239,7 +3248,7 @@ msgstr ""
 "Credenciais inválidas. Verifique os dados preenchidos ou salve as "
 "configurações e tente novamente."
 
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:852
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:860
 msgid "PIX successfully created."
 msgstr "PIX criado com sucesso."
 
@@ -3346,16 +3355,16 @@ msgstr "Erro desconhecido do PagHiper."
 msgid "PIX refund processed via PagHiper"
 msgstr "Estorno PIX processado via PagHiper"
 
-#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:179
+#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:187
 msgid "PIX payment confirmed via PagHiper webhook (verified with PagHiper)."
 msgstr ""
 "Pagamento PIX confirmado via webhook do PagHiper (verificado no PagHiper)."
 
-#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:263
+#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:271
 msgid "Payment confirmed via PagHiper API"
 msgstr "Pagamento confirmado via API PagHiper"
 
-#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:264
+#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:272
 msgid "PIX payment confirmed via PagHiper API query."
 msgstr "Pagamento PIX confirmado via consulta à API do PagHiper."
 
@@ -3448,7 +3457,7 @@ msgstr "Estorno PIX processado via Rede"
 msgid "PIX payment confirmed via Rede API verification."
 msgstr "Pagamento PIX confirmado via verificação na API da Rede."
 
-#: Includes/LknPaymentPixForWoocommercePixRedeRequest.php:239
+#: Includes/LknPaymentPixForWoocommercePixRedeRequest.php:240
 msgid "Failed to authenticate with Rede API."
 msgstr "Falha ao autenticar na API da Rede."
 
@@ -3589,7 +3598,7 @@ msgid "PIX Key is required when SICOOB is enabled."
 msgstr "Chave PIX é obrigatória quando o SICOOB está ativado."
 
 #: Includes/LknPaymentPixForWoocommercePixSicoob.php:676
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:873
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:894
 msgid "Access token not configured."
 msgstr "Access token não configurado."
 
@@ -3598,7 +3607,7 @@ msgid "Client ID not configured."
 msgstr "Client ID não configurado."
 
 #: Includes/LknPaymentPixForWoocommercePixSicoob.php:684
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:877
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:898
 msgid "PIX key not configured."
 msgstr "Chave PIX não configurada."
 
@@ -3656,49 +3665,49 @@ msgid "Invalid response from SICOOB API: missing QR code"
 msgstr "Resposta inválida da API do SICOOB: QR code ausente"
 
 #. translators: %1$s is the formatted payment value, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:597
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:610
 #, php-format
 msgid "Payment completed via PIX SICOOB Cron. TxID: %2$s. Order Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX SICOOB Cron. TxID: %2$s. Valor do Pedido: %1$s"
 
 #. translators: %1$s is the formatted payment value, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:599
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:612
 #, php-format
 msgid "Payment completed via PIX SICOOB Layout. TxID: %2$s. Order Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX SICOOB Layout. TxID: %2$s. Valor do Pedido: %1$s"
 
 #. translators: %1$s is the formatted payment value, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:601
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:614
 #, php-format
 msgid "Payment completed via PIX SICOOB Webhook. TxID: %2$s. Order Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX SICOOB Webhook. TxID: %2$s. Valor do Pedido: %1$s"
 
 #. translators: %s is the PIX transaction ID
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:828
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:849
 #, php-format
 msgid "PIX payment rejected via webhook. TxID: %s"
 msgstr "Pagamento PIX rejeitado via webhook. TxID: %s"
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:944
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:965
 msgid "Credentials not configured."
 msgstr "Credenciais não configuradas."
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:997
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1018
 msgid "Access token required."
 msgstr "Access token obrigatório."
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1076
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1097
 msgid "Sicoob access token not configured."
 msgstr "Token de acesso do Sicoob não configurado."
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1089
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1110
 msgid "No PIX transaction ID found for this order."
 msgstr "Nenhum ID de transação PIX encontrado para este pedido."
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1138
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1159
 msgid ""
 "Could not retrieve endToEndId from Sicoob. The PIX payment may not have been "
 "completed yet."
