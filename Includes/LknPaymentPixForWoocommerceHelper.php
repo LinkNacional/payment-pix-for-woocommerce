@@ -205,8 +205,14 @@ class LknPaymentPixForWoocommerceHelper
         }
         set_transient($alert_key, 1, max(600, (int) $ban_for));
 
+        if (!self::isAlertEmailEnabled()) {
+            self::logAlertFallback($bucket, $limit, $ban_for);
+            return;
+        }
+
         $emails = self::getAdminEmails();
         if (empty($emails)) {
+            self::logAlertFallback($bucket, $limit, $ban_for);
             return;
         }
 
@@ -243,7 +249,68 @@ class LknPaymentPixForWoocommerceHelper
             __('No payment is confirmed by this route without validating it with the bank. If this volume is legitimate, review the limit.', 'payment-gateway-pix-for-woocommerce'),
         );
 
-        wp_mail($emails, $subject, implode("\n", $lines));
+        try {
+            $sent = wp_mail($emails, $subject, implode("\n", $lines));
+        } catch (\Throwable $e) {
+            $sent = false;
+        }
+
+        // Mail is often broken on shared hosting; never let the alert path
+        // throw into the request that is already being rejected.
+        if (!$sent) {
+            self::logAlertFallback($bucket, $limit, $ban_for);
+        }
+    }
+
+    /**
+     * Whether the abuse alert email may be attempted.
+     *
+     * WordPress cannot be assumed to have a working mailer: many hosts block
+     * sendmail and the site has no SMTP plugin. Two ways out, both opt-in:
+     *
+     * - filter `lkn_pix_rate_limit_alert_enabled` returning false;
+     * - option `lkn_pix_rl_alert_email` set to `no`.
+     *
+     * The ban itself never depends on this, only the notification does.
+     */
+    private static function isAlertEmailEnabled(): bool
+    {
+        if (!function_exists('wp_mail')) {
+            return false;
+        }
+
+        if ('no' === get_option('lkn_pix_rl_alert_email', 'yes')) {
+            return false;
+        }
+
+        return (bool) apply_filters('lkn_pix_rate_limit_alert_enabled', true);
+    }
+
+    /**
+     * Record the alert when email cannot be used, so the block is still auditable.
+     *
+     * @param string $bucket  Bucket that hit the limit.
+     * @param int    $limit   Configured limit.
+     * @param int    $ban_for Ban duration in seconds.
+     */
+    private static function logAlertFallback($bucket, $limit, $ban_for): void
+    {
+        $message = sprintf(
+            '[lkn_pix_for_woocommerce] rate limit exceeded on %s (limit %d/%ds, ban %ds, ip %s). Alert email skipped.',
+            $bucket,
+            (int) $limit,
+            60,
+            (int) $ban_for,
+            '' !== self::getRequestIp() ? self::getRequestIp() : 'unknown'
+        );
+
+        if (function_exists('wc_get_logger')) {
+            $logger = wc_get_logger();
+            $logger->warning($message, array('source' => 'lkn-pix-rate-limit'));
+            return;
+        }
+
+        error_log($message);
     }
 
     /**
