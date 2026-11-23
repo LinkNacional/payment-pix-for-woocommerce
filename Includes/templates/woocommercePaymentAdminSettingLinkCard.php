@@ -44,7 +44,7 @@ if (!defined('ABSPATH')) {
                 </a>
             </div>
             <div class="pixforwoo-contact-links">
-                <a href="<?php echo esc_url('https://chat.whatsapp.com/IjzHhDXwmzGLDnBfOibJKO'); ?>" target="_blank">
+                <a href="<?php echo esc_url('https://www.linknacional.com.br/assets/whatsapp-grupo-wordpress'); ?>" target="_blank">
                     <img src="<?php echo esc_url($whatsapp); ?>" alt="Whatsapp Icon" class="pixforwoo-contact-icon">
                 </a>
                 <a href="<?php echo esc_url('https://t.me/wpprobr'); ?>" target="_blank">

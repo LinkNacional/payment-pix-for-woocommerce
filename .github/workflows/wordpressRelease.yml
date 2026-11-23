@@ -6,7 +6,7 @@ on:
 env:
   PLUGIN_NAME: payment-gateway-pix-for-woocommerce
   PHP_VERSION: "7.4"
-  DEPLOY_TAG: "1.14.0"
+  DEPLOY_TAG: "1.14.1"
 
 jobs:
   deploy-to-wp:
@@ -34,6 +34,13 @@ jobs:
           cp -r vendor ./build/vendor
           find ./build -type f -exec chmod 0644 {} +
           find ./build -type d -exec chmod 0755 {} +
+
+      # O .pot é o original e é o único arquivo de idioma no pacote; .po e .mo ficam no repositório.
+      # Atenção: o readme.txt NÃO pode sair daqui — é o arquivo que o wp.org lê no trunk
+      # para renderizar a página do plugin (descrição, changelog e Stable tag).
+      - name: Strip repository-only files from the package
+        run: |
+          rm -f ./build/languages/*.mo ./build/languages/*.po
 
       - name: Deploy para WordPress.org
         uses: 10up/action-wordpress-plugin-deploy@stable

@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 1.14.0
+Stable tag: 1.14.1
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -219,103 +219,115 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
-# 1.14.0 - 2026/09/18
+= 1.14.1 - 2026/11/23 =
+* Security fix: C6, Bradesco, Banco do Brasil, Sicoob and PagHiper webhooks no longer confirm a payment based solely on the request body.
+* Security fix: the payment status is queried from the bank API before the order is changed, and confirmation only happens when the institution reports the payment as completed.
+* Security fix: transaction identifier is validated against the one stored on the order, rejecting repeated notifications.
+* Tweak: webhook source IP is recorded in the order metadata for auditing.
+* Tweak: when the bank API cannot be reached the notification is refused and the order stays pending.
+* Tweak: translation catalog regenerated, the .pot was outdated since 1.14.0 and 127 strings were missing (Asaas, Getnet, refunds and devolutions).
+* Fix: 19 strings used the wrong text domain (`payment-pix-for-woocommerce`) and were never translated.
+* Tweak: pt_BR translation completed (614/614, no fuzzy and no obsolete entries) and the .mo rebuilt.
+* Tweak: release package ships only the .pot, while .po and .mo stay versioned in the repository.
+* Tweak: readme.txt renamed to lowercase and kept in English in the repository as lean documentation, with the changelog timeline in the official format and dates restored.
+
+= 1.14.0 - 2026/09/18 =
 * New: Asaas Pix payment gateway.
 * New: Getnet Pix payment gateway.
 * Tweak: Payment gateway styling for better theme compatibility.
 * Fix: C6 Pix generation button on checkout.
 
-# 1.13.0 - 2026/08/04
+= 1.13.0 - 2026/08/04 =
 * New: Auto-refresh upon detecting C6 PIX order completion on the front-end.
 
-# 1.12.0 - 2026/07/31
+= 1.12.0 - 2026/07/31 =
 * New: Banco do Brasil payment gateway.
 * Tweak: Remaining texts for translation.
 
-# 1.11.4 - 2026/07/20
+= 1.11.4 - 2026/07/20 =
 * Fix: C6 callback label.
 
-# 1.11.3 - 2026/07/20
+= 1.11.3 - 2026/07/20 =
 * Fix: Bradesco payment gateway constructor loading.
 * Fix: Request parameter for Bradesco + C6.
 
-# 1.11.2 - 2026/07/06
+= 1.11.2 - 2026/07/06 =
 * Fix: Payment gateway image in the shortcode checkout version.
 
-# 1.11.1 - 2026/07/03
+= 1.11.1 - 2026/07/03 =
 * Fix: CPF/CNPJ component detection.
 
-# 1.11.0 - 2026/06/23
+= 1.11.0 - 2026/06/23 =
 * New standardized template for PIX payment gateways.
 * Adjustments to payment gateways for CPF/CNPJ field detection.
 
-# 1.10.3 - 2026/05/14
+= 1.10.3 - 2026/05/14 =
 * New icon and banner for the plugin.
 
-# 1.10.2 - 2026/05/08
+= 1.10.2 - 2026/05/08 =
 * Adjustment to the Bradesco field ID.
 * Adjustment to the Cielo layout.
 
-# 1.10.1 - 2026/05/08
+= 1.10.1 - 2026/05/08 =
 * Adjustment to the script on the classic checkout page.
 
-# 1.10.0 - 2026/05/04
+= 1.10.0 - 2026/05/05 =
 * New Bradesco PIX payment gateway.
 
-# 1.9.0 - 2026/05/04
+= 1.9.0 - 2026/05/04 =
 * New SICOOB PIX payment gateway.
 
-# 1.8.0 - 2026/03/26
+= 1.8.0 - 2026/03/26 =
 * Adjustments to the C6 payment gateway.
 
-# 1.7.0 - 2026/03/23
+= 1.7.0 - 2026/03/23 =
 * New webhook system for C6.
 * Improvements to order notes in C6.
 
-# 1.6.3 - 2026/03/19
+= 1.6.3 - 2026/03/19 =
 * Removed MIME validation for certificate files.
 
-# 1.6.2 - 2026/03/12
+= 1.6.2 - 2026/03/16 =
 * Adjustment in CRT + KEY file validation.
 
-# 1.6.1 - 2026/03/12
+= 1.6.1 - 2026/03/12 =
 * Adjustment to error messages when saving data on the gateway configuration page.
 
-# 1.6.0 - 2026/03/11
+= 1.6.0 - 2026/03/11 =
 * Adjustment to the C6 certificate upload system.
 * Template adjustments for C6, Rede, Cielo, and PagHiper.
 * Security improvements to request routes.
 
-# 1.5.0 - 2026/03/09
+= 1.5.0 - 2026/03/09 =
 * New cron system for C6 PIX payment.
 
-# 1.4.0 - 2025/12/24
+= 1.4.0 - 2025/12/24 =
 * New Cielo Pix payment gateway.
 * New Rede Pix payment gateway.
 
-# 1.3.0 - 2025/11/17
+= 1.3.0 - 2025/11/17 =
 * New PIX template for basic PIX.
 * New PIX template for PagHiper.
 
-# 1.2.2 - 2025/10/29
+= 1.2.2 - 2025/10/29 =
 * Fix in basic PIX + PagHiper payment methods.
 
-= 1.2.1 = *2025/09/25*
+= 1.2.1 - 2025/09/25 =
 * Adjustments for the WordPress environment.
 * Translation fixes.
 * README.md update.
 
-= 1.2.0 = *2025/09/22*
+= 1.2.0 - 2025/09/22 =
 * New C6 PIX payment gateway.
 * New C6 PIX template.
 
-= 1.1.3 = *2025/04/23*
+= 1.1.3 - 2025/04/23 =
 * Change in actions to enable automatic updates.
 
-= 1.1.2 = *2025/02/25*
+= 1.1.2 - 2025/02/25 =
 * Change in the default template of the PIX payment method.
 
-= 1.1.1 = *2024/11/04*
+= 1.1.1 - 2024/11/04 =
 * Added composer.json file in main.yml.
 * Fixed script insertion.
 * Updated PagHiper documentation.
@@ -323,15 +335,18 @@ If you need help or have questions, please post them in the [support forum](http
 * Added checks for $_POST and $_GET variables.
 * Verified attribute and URL escaping in template content.
 
-= 1.1.0 = *2024/09/04*
+= 1.1.0 - 2024/09/04 =
 * Add modal to share Pix code;
 * Add Pix QRCode in the administrator settings;
 * Add setting to hide Pix code when the order is paid.
 
-= 1.0.0 = *2024/08/19*
+= 1.0.0 - 2024/08/19 =
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.14.1 =
+Security update: payment confirmation webhooks now verify the transaction with the bank API before changing the order status. Update as soon as possible.
+
 = 1.14.0 =
 * New Asaas Pix payment gateway.
 * New Getnet Pix payment gateway.

@@ -9,7 +9,7 @@
 **Site:** [linknacional.com.br](https://www.linknacional.com.br/)  
 **Tags:** woocommerce, pagamento, pix, c6, sicoob, bradesco, paghiper  
 **Testado até:** 7.1 
-**Versão estável:** 1.14.0
+**Versão estável:** 1.14.1
 **Licença:** GPLv2 ou posterior  
 **Traduções:** Português (Brasil) / Inglês
 

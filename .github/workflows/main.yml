@@ -8,7 +8,7 @@ on:
 env:
   PLUGIN_NAME: payment-gateway-pix-for-woocommerce
   PHP_VERSION: "7.4"
-  DEPLOY_TAG: "1.14.0"
+  DEPLOY_TAG: "1.14.1"
 
 jobs:
   release-build:
@@ -66,6 +66,13 @@ jobs:
         cp -r vendor ./build/vendor
         find ./build -type f -exec chmod 0644 {} +
         find ./build -type d -exec chmod 0755 {} +
+
+    # O .pot é o original e é o único arquivo de idioma no pacote; .po e .mo ficam no repositório.
+    # O readme.txt é documentação do repositório e não vai no zip.
+    - name: Strip repository-only files from the package
+      run: |
+        rm -f ./build/languages/*.mo ./build/languages/*.po
+        rm -f ./build/readme.txt
 
     # Compact plugin as .zip
     - name: Archive Release

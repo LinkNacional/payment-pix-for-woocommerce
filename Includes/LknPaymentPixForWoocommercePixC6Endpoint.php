@@ -450,9 +450,11 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             // Define a mensagem baseada na origem da confirmação
             $messages = array(
                 // translators: %1$s is the received value from C6 API, %2$s is the transaction ID
-                'cron'   => __('Payment completed via PIX C6 Cron. TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                'cron'    => __('Payment completed via PIX C6 Cron. TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
                 // translators: %1$s is the received value from C6 API, %2$s is the transaction ID
-                'layout' => __('Payment completed via PIX C6 Layout. TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                'layout'  => __('Payment completed via PIX C6 Layout. TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                // translators: %1$s is the received value from C6 API, %2$s is the transaction ID
+                'webhook' => __('Payment completed via PIX C6 Webhook (verified with C6). TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
             );
             
             $message_template = isset($messages[$source]) ? $messages[$source] : $messages['layout'];
@@ -735,15 +737,23 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return $validation_result;
         }
 
-        // Extract data from webhook (txid is already included!)
         $end_to_end_id = $validation_result['end_to_end_id'];
         $txid = $validation_result['txid'];
-        $transaction_data = array(
-            'txid' => $txid,
-            'valor' => $validation_result['valor'],
-            'horario' => $validation_result['horario'],
-            'chave' => $validation_result['chave']
-        );
+
+        // SECURITY: this REST route is public, so the request body is treated as a
+        // hint only. Never complete an order based on what the caller claims.
+
+        // Reject malformed endToEndId early (BCB standard: E + ISPB(8) + YYYYMMDDHHMM + 11 chars = 32).
+        if (!preg_match('/^E[0-9]{8}[0-9]{12}[A-Za-z0-9]{11}$/', $end_to_end_id)) {
+            $this->log_debug_error('Rejected C6 webhook: malformed endToEndId', array(
+                'end_to_end_id' => $end_to_end_id,
+                'length' => strlen($end_to_end_id),
+            ));
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Malformed endToEndId'
+            ), 400);
+        }
 
         // Find WooCommerce order by txid
         $order = $this->find_order_by_txid($txid);
@@ -751,8 +761,70 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             return $order;
         }
 
-        // Process payment confirmation
-        return $this->process_payment_confirmation($order, $end_to_end_id, $transaction_data);
+        // The txid in the payload must be the one stored for this order when the charge was created.
+        $stored_txid = (string) $order->get_meta('_pix_txid');
+        if ($stored_txid === '' || !hash_equals($stored_txid, $txid)) {
+            $this->log_debug_error('Rejected C6 webhook: txid does not match order', array(
+                'order_id' => $order->get_id(),
+                'provided_txid' => $txid,
+            ));
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'txid mismatch'
+            ), 403);
+        }
+
+        // SECURITY: ask C6 whether the charge was actually paid. The order only moves
+        // to processing when the bank confirms status "concluida" and returns the amount.
+        $verification = self::verify_c6_pix_status_internal($order->get_id(), 'webhook');
+
+        $order->update_meta_data('_c6_webhook_received', time());
+        $order->update_meta_data('_c6_webhook_end_to_end_id', $end_to_end_id);
+        $order->update_meta_data('_c6_webhook_remote_ip', $this->get_request_ip($request));
+        $order->save();
+
+        if (isset($verification['error'])) {
+            // Fail closed: C6 could not be reached, so we cannot confirm the payment.
+            // Return 5xx so the bank retries the notification.
+            $this->log_debug_error('C6 webhook could not be verified with the C6 API', array(
+                'order_id' => $order->get_id(),
+                'error' => $verification['error'],
+            ));
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Payment could not be verified with C6'
+            ), 502);
+        }
+
+        $verified_status = isset($verification['status']) ? $verification['status'] : 'pending';
+
+        if ($verified_status !== 'concluida') {
+            return new WP_REST_Response(array(
+                'status' => 'accepted',
+                'message' => 'Notification received; payment not confirmed by C6'
+            ), 200);
+        }
+
+        return new WP_REST_Response(array(
+            'status' => 'success',
+            'message' => 'Payment verified and completed'
+        ), 200);
+    }
+
+    /**
+     * Best-effort client IP for audit purposes.
+     */
+    private function get_request_ip($request)
+    {
+        $ip = $request->get_header('x-forwarded-for');
+        if (!empty($ip)) {
+            $parts = explode(',', $ip);
+            $ip = trim($parts[0]);
+        } else {
+            $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        }
+
+        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '';
     }
 
     /**
@@ -996,47 +1068,6 @@ class LknPaymentPixForWoocommercePixC6Endpoint
             'status' => 'error',
             'message' => 'Order found but payment method mismatch for txid: ' . $txid
         ), 404);
-    }
-
-    /**
-     * Process payment confirmation for the order
-     */
-    private function process_payment_confirmation($order, $end_to_end_id, $transaction_data)
-    {
-        // Store webhook data in order meta
-        $order->update_meta_data('_c6_webhook_received', time());
-        $order->update_meta_data('_c6_webhook_end_to_end_id', $end_to_end_id);
-        $order->update_meta_data('_c6_webhook_valor_api', $transaction_data['valor']);
-        $order->update_meta_data('_c6_webhook_horario_api', $transaction_data['horario']);
-
-        if ($order->get_status() === 'pending') {
-            // Store transaction ID for refunds
-            if (!empty($end_to_end_id)) {
-                $order->set_transaction_id($end_to_end_id);
-            }
-
-            $received_amount = isset($transaction_data['valor']) ? floatval($transaction_data['valor']) : 0;
-            $value_from_api = isset($transaction_data['valor']);
-
-            $order->update_status('processing');
-            $order->add_order_note(
-                '[lkn_pix_for_woocommerce_c6] ' . sprintf(
-                    // translators: %1$s is the received value from C6 API, %2$s is the transaction ID.
-                    __('Payment completed via PIX C6 Webhook. TxID: %2$s. Received Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
-                    wc_price($received_amount) . ($value_from_api ? ' (C6)' : ' (Check Bank)'),
-                    $transaction_data['txid']
-                )
-            );
-            $order->save();
-
-            // Stop cron job
-            self::unschedule_c6_pix_check($order->get_id());
-        }
-
-        return new WP_REST_Response(array(
-            'status' => 'success',
-            'message' => 'Payment processed successfully'
-        ), 200);
     }
 
     /**

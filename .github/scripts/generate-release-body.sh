@@ -14,9 +14,11 @@ set -euo pipefail
 
 TEMPLATE=".github/release-body-template.md"
 
-# Lê um campo do cabeçalho do README.txt (ex.: "Tested up to", "Requires PHP", "Stable tag").
+# Lê um campo do cabeçalho do readme.txt (ex.: "Tested up to", "Requires PHP", "Stable tag").
 read_meta() {
-  grep -m1 -i "^$1:" README.txt \
+  local file="readme.txt"
+  [ -f "$file" ] || file="README.txt"
+  grep -m1 -i "^$1:" "$file" \
     | sed -E 's/^[^:]+:[[:space:]]*//; s/[[:space:]]+$//' \
     | tr -d '\r'
 }
