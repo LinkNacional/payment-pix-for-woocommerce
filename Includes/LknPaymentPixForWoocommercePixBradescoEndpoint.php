@@ -474,11 +474,11 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
             return; // Pedido já processado
         }
 
-        $order->update_status('cancelled', __('Bradesco PIX expired.', 'payment-pix-for-woocommerce'));
+        $order->update_status('cancelled', __('Bradesco PIX expired.', 'payment-gateway-pix-for-woocommerce'));
         $order->add_order_note(
             '[lkn_pix_for_woocommerce_bradesco] ' . sprintf(
                 // translators: %s is the reason for automatic cancellation
-                __('Order automatically cancelled: %s', 'payment-pix-for-woocommerce'),
+                __('Order automatically cancelled: %s', 'payment-gateway-pix-for-woocommerce'),
                 $reason
             )
         );
@@ -2028,11 +2028,11 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
                 if ($api_status === 'CONCLUIDA' || $api_status === 'PAID') {
                     if ($order->get_status() === 'pending') {
                         $order->payment_complete();
-                        $order->update_status('processing', __('PIX payment confirmed via Bradesco API query.', 'payment-pix-for-woocommerce'));
+                        $order->update_status('processing', __('PIX payment confirmed via Bradesco API query.', 'payment-gateway-pix-for-woocommerce'));
                         $order->add_order_note(
                             sprintf(
                                 // translators: %1$s is the payment gateway name, %2$s is the PIX transaction ID
-                                __('[%1$s] PIX payment confirmed via API query. TXID: %2$s', 'payment-pix-for-woocommerce'),
+                                __('[%1$s] PIX payment confirmed via API query. TXID: %2$s', 'payment-gateway-pix-for-woocommerce'),
                                 'bradesco',
                                 $txid
                             )
@@ -2041,21 +2041,21 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
                     
                     return rest_ensure_response(array(
                         'status' => 'completed',
-                        'message' => __('PIX payment confirmed', 'payment-pix-for-woocommerce')
+                        'message' => __('PIX payment confirmed', 'payment-gateway-pix-for-woocommerce')
                     ));
                 }
 
                 // Retornar status da API
                 return rest_ensure_response(array(
                     'status' => strtolower($api_status),
-                    'message' => __('PIX status updated', 'payment-pix-for-woocommerce')
+                    'message' => __('PIX status updated', 'payment-gateway-pix-for-woocommerce')
                 ));
                 
             } else {
                 // Erro na consulta API - retornar status local
                 return rest_ensure_response(array(
                     'status' => $order->get_status(),
-                    'message' => __('PIX status check unavailable', 'payment-pix-for-woocommerce')
+                    'message' => __('PIX status check unavailable', 'payment-gateway-pix-for-woocommerce')
                 ));
             }
             
@@ -2063,7 +2063,7 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
             
             return rest_ensure_response(array(
                 'status' => $order->get_status(),
-                'message' => __('PIX status check error', 'payment-pix-for-woocommerce')
+                'message' => __('PIX status check error', 'payment-gateway-pix-for-woocommerce')
             ));
         }
     }

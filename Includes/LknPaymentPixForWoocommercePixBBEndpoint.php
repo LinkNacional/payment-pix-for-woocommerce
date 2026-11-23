@@ -587,11 +587,11 @@ class LknPaymentPixForWoocommercePixBBEndpoint
             return; // Pedido já processado
         }
 
-        $order->update_status('cancelled', __('BB PIX expired.', 'payment-pix-for-woocommerce'));
+        $order->update_status('cancelled', __('BB PIX expired.', 'payment-gateway-pix-for-woocommerce'));
         $order->add_order_note(
             '[lkn_pix_bb] ' . sprintf(
                 // translators: %s is the reason for automatic cancellation
-                __('Order automatically cancelled: %s', 'payment-pix-for-woocommerce'),
+                __('Order automatically cancelled: %s', 'payment-gateway-pix-for-woocommerce'),
                 $reason
             )
         );
@@ -2259,14 +2259,14 @@ class LknPaymentPixForWoocommercePixBBEndpoint
                     );
                     if (!in_array('wc-' . $order->get_status(), $paid_statuses, true)) {
                         $order->payment_complete();
-                        $order->update_status($complete_status, __('PIX payment confirmed via BB API query.', 'payment-pix-for-woocommerce'));
+                        $order->update_status($complete_status, __('PIX payment confirmed via BB API query.', 'payment-gateway-pix-for-woocommerce'));
                         $order->add_order_note(
                             sprintf(
                                 '[lkn_pix_bb] %s - %s: %s - %s: %s',
-                                __('PIX payment confirmed via API query', 'payment-pix-for-woocommerce'),
-                                __('TXID', 'payment-pix-for-woocommerce'),
+                                __('PIX payment confirmed via API query', 'payment-gateway-pix-for-woocommerce'),
+                                __('TXID', 'payment-gateway-pix-for-woocommerce'),
                                 $txid,
-                                __('Amount', 'payment-pix-for-woocommerce'),
+                                __('Amount', 'payment-gateway-pix-for-woocommerce'),
                                 wc_price($order->get_total())
                             )
                         );
@@ -2274,21 +2274,21 @@ class LknPaymentPixForWoocommercePixBBEndpoint
                     
                     return rest_ensure_response(array(
                         'status' => 'completed',
-                        'message' => __('PIX payment confirmed', 'payment-pix-for-woocommerce')
+                        'message' => __('PIX payment confirmed', 'payment-gateway-pix-for-woocommerce')
                     ));
                 }
 
                 // Retornar status da API
                 return rest_ensure_response(array(
                     'status' => strtolower($api_status),
-                    'message' => __('PIX status updated', 'payment-pix-for-woocommerce')
+                    'message' => __('PIX status updated', 'payment-gateway-pix-for-woocommerce')
                 ));
                 
             } else {
                 // Erro na consulta API - retornar status local
                 return rest_ensure_response(array(
                     'status' => $order->get_status(),
-                    'message' => __('PIX status check unavailable', 'payment-pix-for-woocommerce')
+                    'message' => __('PIX status check unavailable', 'payment-gateway-pix-for-woocommerce')
                 ));
             }
             
@@ -2296,7 +2296,7 @@ class LknPaymentPixForWoocommercePixBBEndpoint
             
             return rest_ensure_response(array(
                 'status' => $order->get_status(),
-                'message' => __('PIX status check error', 'payment-pix-for-woocommerce')
+                'message' => __('PIX status check error', 'payment-gateway-pix-for-woocommerce')
             ));
         }
     }
