@@ -255,7 +255,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
 
     public static function verify_c6_pix_status($request)
     {
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('c6_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 60, 60, 600)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('c6_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 40, 60, 600)) {
             return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
         }
 
@@ -748,7 +748,7 @@ class LknPaymentPixForWoocommercePixC6Endpoint
     {
         // SECURITY: public route that triggers an outbound bank API call.
         // Throttle per IP so a caller cannot amplify load against C6.
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('c6_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 40, 60, 600)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('c6_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60, 600)) {
             return new WP_REST_Response(array(
                 'status' => 'error',
                 'message' => 'Too many requests'
