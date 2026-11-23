@@ -220,7 +220,7 @@ If you need help or have questions, please post them in the [support forum](http
 
 == Changelog ==
 = 1.14.2 - 2026/11/23 =
-* Security: inbound rate limiting on public routes, a sliding window of 20 requests per minute per IP on the webhooks (C6, Bradesco, Banco do Brasil, Sicoob, PagHiper and Getnet) and 30 per minute on the status check routes, answering HTTP 429 when exceeded.
+* Security: inbound rate limiting on public routes, a sliding window of 40 requests per minute per IP on the webhooks (C6, Bradesco, Banco do Brasil, Sicoob, PagHiper and Getnet) and 60 per minute on the status check routes, answering HTTP 429 when exceeded. When the limit is crossed the IP is blocked for 10 minutes and the site administrators receive an alert email.
 * Security: the amount reported by the institution is compared with the order total before confirmation (C6, Bradesco, Banco do Brasil, Sicoob and Asaas). An amount below the total keeps the order pending, writes an order note and stores the `_<gateway>_amount_mismatch` metadata.
 * Fix: the Pix Rede `pixCompleteStatus()` read the Cielo settings (`woocommerce_lkn_cielo_pix_for_woocommerce_settings`) and used the wrong completion status.
 * Fix: the `clearOrderLogs` route only sanitized `gateway_id` as text; an empty value wiped the log metadata for every gateway. It now has an allowlist of gateways and answers 400 for an invalid value.

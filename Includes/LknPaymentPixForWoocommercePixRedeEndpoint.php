@@ -24,7 +24,7 @@ class LknPaymentPixForWoocommercePixRedeEndpoint
      */
     public function verify_rede_pix_status($request) 
     {
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('rede_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('rede_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 60, 60, 600)) {
             return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
         }
 

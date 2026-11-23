@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Pix for WooCommerce v1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 17:01-0300\n"
+"POT-Creation-Date: 2026-11-23 17:26-0300\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: Link Nacional <contato@linknacional.com>\n"
@@ -101,6 +101,66 @@ msgstr "A cada 1 minuto"
 #: Includes/LknPaymentPixForWoocommerce.php:526
 msgid "Settings"
 msgstr "Configurações"
+
+#. translators: %s: site name
+#: Includes/LknPaymentPixForWoocommerceHelper.php:225
+#, php-format
+msgid "[%s] Possible attack: request limit exceeded"
+msgstr "[%s] Possível ataque: limite de requisições excedido"
+
+#: Includes/LknPaymentPixForWoocommerceHelper.php:228
+msgid ""
+"The request limit for a public route of the Pix for WooCommerce plugin was "
+"exceeded."
+msgstr ""
+"O limite de requisições de uma rota pública do plugin Pix for WooCommerce foi excedido."
+
+#. translators: %s: route bucket
+#: Includes/LknPaymentPixForWoocommerceHelper.php:231
+#, php-format
+msgid "Route: %s"
+msgstr "Rota: %s"
+
+#. translators: %s: HTTP method
+#: Includes/LknPaymentPixForWoocommerceHelper.php:233
+#, php-format
+msgid "Method: %s"
+msgstr "Método: %s"
+
+#. translators: %s: request URI
+#: Includes/LknPaymentPixForWoocommerceHelper.php:235
+#, php-format
+msgid "URL: %s"
+msgstr "URL: %s"
+
+#. translators: %s: client IP
+#: Includes/LknPaymentPixForWoocommerceHelper.php:237
+#, php-format
+msgid "Source IP: %s"
+msgstr "IP de origem: %s"
+
+#: Includes/LknPaymentPixForWoocommerceHelper.php:237
+msgid "unknown"
+msgstr "desconhecido"
+
+#. translators: %d: requests allowed per minute
+#: Includes/LknPaymentPixForWoocommerceHelper.php:239
+#, php-format
+msgid "Limit: %d requests per minute"
+msgstr "Limite: %d requisições por minuto"
+
+#. translators: %d: ban duration in minutes
+#: Includes/LknPaymentPixForWoocommerceHelper.php:241
+#, php-format
+msgid "Block applied: %d minutes"
+msgstr "Bloqueio aplicado: %d minutos"
+
+#: Includes/LknPaymentPixForWoocommerceHelper.php:243
+msgid ""
+"No payment is confirmed by this route without validating it with the bank. "
+"If this volume is legitimate, review the limit."
+msgstr ""
+"Nenhuma cobrança é confirmada por esta rota sem a validação no banco. Se o volume for legítimo, revise o limite."
 
 #: Includes/LknPaymentPixForWoocommercePix.php:22
 #: Includes/LknPaymentPixForWoocommercePix.php:102

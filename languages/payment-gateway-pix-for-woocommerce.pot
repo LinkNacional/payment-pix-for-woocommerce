@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Pix for WooCommerce 1.14.2\n"
 "Report-Msgid-Bugs-To: Link Nacional <contato@linknacional.com>\n"
-"POT-Creation-Date: 2026-11-23 17:05-0300\n"
+"POT-Creation-Date: 2026-11-23 17:30-0300\n"
 "PO-Revision-Date: \n"
 "Last-Translator: Link Nacional <contato@linknacional.com>\n"
 "Language-Team: Link Nacional <contato@linknacional.com>\n"
@@ -100,6 +100,64 @@ msgstr ""
 
 #: Includes/LknPaymentPixForWoocommerce.php:526
 msgid "Settings"
+msgstr ""
+
+#. translators: %s: site name
+#: Includes/LknPaymentPixForWoocommerceHelper.php:225
+#, php-format
+msgid "[%s] Possible attack: request limit exceeded"
+msgstr ""
+
+#: Includes/LknPaymentPixForWoocommerceHelper.php:228
+msgid ""
+"The request limit for a public route of the Pix for WooCommerce plugin was "
+"exceeded."
+msgstr ""
+
+#. translators: %s: route bucket
+#: Includes/LknPaymentPixForWoocommerceHelper.php:231
+#, php-format
+msgid "Route: %s"
+msgstr ""
+
+#. translators: %s: HTTP method
+#: Includes/LknPaymentPixForWoocommerceHelper.php:233
+#, php-format
+msgid "Method: %s"
+msgstr ""
+
+#. translators: %s: request URI
+#: Includes/LknPaymentPixForWoocommerceHelper.php:235
+#, php-format
+msgid "URL: %s"
+msgstr ""
+
+#. translators: %s: client IP
+#: Includes/LknPaymentPixForWoocommerceHelper.php:237
+#, php-format
+msgid "Source IP: %s"
+msgstr ""
+
+#: Includes/LknPaymentPixForWoocommerceHelper.php:237
+msgid "unknown"
+msgstr ""
+
+#. translators: %d: requests allowed per minute
+#: Includes/LknPaymentPixForWoocommerceHelper.php:239
+#, php-format
+msgid "Limit: %d requests per minute"
+msgstr ""
+
+#. translators: %d: ban duration in minutes
+#: Includes/LknPaymentPixForWoocommerceHelper.php:241
+#, php-format
+msgid "Block applied: %d minutes"
+msgstr ""
+
+#: Includes/LknPaymentPixForWoocommerceHelper.php:243
+msgid ""
+"No payment is confirmed by this route without validating it with the bank. "
+"If this volume is legitimate, review the limit."
 msgstr ""
 
 #: Includes/LknPaymentPixForWoocommercePix.php:22

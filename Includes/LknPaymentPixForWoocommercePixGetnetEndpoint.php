@@ -525,7 +525,7 @@ class LknPaymentPixForWoocommercePixGetnetEndpoint
      */
     public function verify_getnet_pix_status($request)
     {
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('getnet_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('getnet_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 60, 60, 600)) {
             return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
         }
 
@@ -586,7 +586,7 @@ class LknPaymentPixForWoocommercePixGetnetEndpoint
     public function handle_getnet_pix_webhook($request)
     {
         // SECURITY: public route that triggers an outbound bank API call.
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('getnet_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 20, 60)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('getnet_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 40, 60, 600)) {
             return new WP_REST_Response(array(
                 'status' => 'error',
                 'message' => 'Too many requests'

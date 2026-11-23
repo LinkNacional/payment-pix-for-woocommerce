@@ -24,7 +24,7 @@ class LknPaymentPixForWoocommercePixCieloEndpoint
      */
     public function verify_cielo_pix_status($request) 
     {
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('cielo_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('cielo_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 60, 60, 600)) {
             return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
         }
 
