@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Pix for WooCommerce v1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-23 16:44-0300\n"
+"POT-Creation-Date: 2026-11-23 17:01-0300\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: Link Nacional <contato@linknacional.com>\n"
@@ -1249,7 +1249,7 @@ msgstr "ID do pagamento"
 #: Includes/LknPaymentPixForWoocommercePixBB.php:717
 #: Includes/LknPaymentPixForWoocommercePixBB.php:1403
 #: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:338
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2294
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2298
 #: Includes/LknPaymentPixForWoocommercePixBradesco.php:671
 #: Includes/LknPaymentPixForWoocommercePixBradesco.php:1328
 #: Includes/LknPaymentPixForWoocommercePixC6.php:605
@@ -1507,20 +1507,22 @@ msgstr "Tempo de expiração do Pix atingido."
 msgid "Order automatically cancelled: %s"
 msgstr "Pedido cancelado automaticamente: %s"
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:531
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:535
 msgid "Pix expiration detected on status check."
 msgstr "Expiração do Pix detectada na verificação de status."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:636
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:640
 #: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:823
 #: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:694
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:456
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:527
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:460
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:531
 #, php-format
 msgid "Payment NOT confirmed: bank reported %1$s but the order total is %2$s."
-msgstr "Pagamento NÃO confirmado: o banco informou %1$s, mas o total do pedido é %2$s."
+msgstr ""
+"Pagamento NÃO confirmado: o banco informou %1$s, mas o total do pedido é "
+"%2$s."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:649
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:653
 #, php-format
 msgid ""
 "Payment completed via Asaas Pix cron. Payment ID: %2$s. Received value: %1$s"
@@ -1528,7 +1530,7 @@ msgstr ""
 "Pagamento concluído via cron do Pix Asaas. ID do pagamento: %2$s. Valor "
 "recebido: %1$s"
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:650
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:654
 #, php-format
 msgid ""
 "Payment completed via Asaas Pix status check. Payment ID: %2$s. Received "
@@ -1537,7 +1539,7 @@ msgstr ""
 "Pagamento concluído via verificação de status do Pix Asaas. ID do pagamento: "
 "%2$s. Valor recebido: %1$s"
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:651
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:655
 #, php-format
 msgid ""
 "Payment completed via Asaas Pix webhook. Payment ID: %2$s. Received value: "
@@ -1546,27 +1548,27 @@ msgstr ""
 "Pagamento concluído via webhook do Pix Asaas. ID do pagamento: %2$s. Valor "
 "recebido: %1$s"
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:801
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:805
 msgid "Failed to register the webhook with Asaas."
 msgstr "Falha ao registrar o webhook no Asaas."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:808
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:812
 msgid "Webhook registered successfully with Asaas."
 msgstr "Webhook registrado com sucesso no Asaas."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:837
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:841
 msgid "No Asaas payment id found for this order."
 msgstr "Nenhum ID de pagamento do Asaas encontrado para este pedido."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:849
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:853
 msgid "Asaas API key is not configured."
 msgstr "A chave de API do Asaas não está configurada."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:856
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:860
 msgid "Refund requested from WooCommerce."
 msgstr "Estorno solicitado pelo WooCommerce."
 
-#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:872
+#: Includes/LknPaymentPixForWoocommercePixAsaasEndpoint.php:876
 msgid "The refund could not be processed by Asaas."
 msgstr "O estorno não pôde ser processado pelo Asaas."
 
@@ -1895,7 +1897,7 @@ msgid "Awaiting Pix payment."
 msgstr "Aguardando pagamento Pix."
 
 #: Includes/LknPaymentPixForWoocommercePixBB.php:715
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2292
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2296
 #: Includes/LknPaymentPixForWoocommercePixBradesco.php:669
 #: Includes/LknPaymentPixForWoocommercePixC6.php:603
 #: Includes/LknPaymentPixForWoocommercePixSicoob.php:523
@@ -2245,35 +2247,35 @@ msgid "⚠️ Webhook not registered yet. Please register your webhook first."
 msgstr ""
 "⚠️ Webhook ainda não registrado. Por favor, registre seu webhook primeiro."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2287
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2291
 msgid "PIX payment confirmed via BB API query."
 msgstr "Pagamento PIX confirmado via consulta à API do BB."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2291
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2295
 msgid "PIX payment confirmed via API query"
 msgstr "Pagamento PIX confirmado via consulta à API"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2302
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2068
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2306
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2072
 msgid "PIX payment confirmed"
 msgstr "Pagamento PIX confirmado"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2309
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2075
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2313
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2079
 msgid "PIX status updated"
 msgstr "Status do PIX atualizado"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2316
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2082
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2320
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2086
 msgid "PIX status check unavailable"
 msgstr "Verificação de status do PIX indisponível"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2324
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2090
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2328
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2094
 msgid "PIX status check error"
 msgstr "Erro na verificação de status do PIX"
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2475
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2479
 msgid ""
 "No endToEndId found for this order. The payment may not have been confirmed "
 "via BB webhook yet. A manual refund may be required."
@@ -2281,7 +2283,7 @@ msgstr ""
 "Nenhum endToEndId encontrado para este pedido. O pagamento pode ainda não "
 "ter sido confirmado via webhook do BB. Pode ser necessário um estorno manual."
 
-#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2484
+#: Includes/LknPaymentPixForWoocommercePixBBEndpoint.php:2488
 msgid "Failed to authenticate with Banco do Brasil API: "
 msgstr "Falha ao autenticar na API do Banco do Brasil: "
 
@@ -2541,17 +2543,17 @@ msgstr ""
 "✅ Webhook registrado localmente em %s\\n⚠️ Configure as credenciais para "
 "verificar com a API do Bradesco"
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2055
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2059
 msgid "PIX payment confirmed via Bradesco API query."
 msgstr "Pagamento PIX confirmado via consulta à API do Bradesco."
 
 #. translators: %1$s is the payment gateway name, %2$s is the PIX transaction ID
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2059
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2063
 #, php-format
 msgid "[%1$s] PIX payment confirmed via API query. TXID: %2$s"
 msgstr "[%1$s] Pagamento PIX confirmado via consulta à API. TXID: %2$s"
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2214
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2218
 msgid ""
 "No endToEndId found for this order. The payment may not have been confirmed "
 "via Bradesco webhook yet. A manual refund may be required."
@@ -2560,7 +2562,7 @@ msgstr ""
 "ter sido confirmado via webhook do Bradesco. Pode ser necessário um estorno "
 "manual."
 
-#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2223
+#: Includes/LknPaymentPixForWoocommercePixBradescoEndpoint.php:2227
 msgid "Failed to authenticate with Bradesco API: "
 msgstr "Falha ao autenticar na API do Bradesco: "
 
@@ -2748,20 +2750,20 @@ msgid "No token received from C6 API."
 msgstr "Nenhum token recebido da API do C6."
 
 #. translators: %1$s is the received value from C6 API, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:467
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:471
 #, php-format
 msgid "Payment completed via PIX C6 Cron. TxID: %2$s. Received Value: %1$s"
 msgstr "Pagamento concluído via PIX C6 Cron. TxID: %2$s. Valor Recebido: %1$s"
 
 #. translators: %1$s is the received value from C6 API, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:469
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:473
 #, php-format
 msgid "Payment completed via PIX C6 Layout. TxID: %2$s. Received Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX C6 Layout. TxID: %2$s. Valor Recebido: %1$s"
 
 #. translators: %1$s is the received value from C6 API, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:471
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:475
 #, php-format
 msgid ""
 "Payment completed via PIX C6 Webhook (verified with C6). TxID: %2$s. "
@@ -2771,21 +2773,21 @@ msgstr ""
 "recebido: %1$s"
 
 #. translators: This message will be followed by the specific webhook registration error message
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1202
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1206
 msgid "Webhook registration error: "
 msgstr "Erro no registro de webhook: "
 
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1212
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1216
 msgid "Webhook registered successfully with C6 Bank."
 msgstr "Webhook registrado com sucesso no Banco C6."
 
 #. translators: %1$d is the HTTP response code, %2$s is the response body.
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1220
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1224
 #, php-format
 msgid "Failed to register webhook (HTTP %1$d): %2$s"
 msgstr "Falha ao registrar webhook (HTTP %1$d): %2$s"
 
-#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1264
+#: Includes/LknPaymentPixForWoocommercePixC6Endpoint.php:1268
 msgid ""
 "No endToEndId found for this order. The payment may not have been confirmed "
 "via C6 webhook yet. A manual refund may be required."
@@ -3039,8 +3041,8 @@ msgstr ""
 msgid "PIX refund processed via Cielo"
 msgstr "Estorno PIX processado via Cielo"
 
-#: Includes/LknPaymentPixForWoocommercePixCieloEndpoint.php:94
-#: Includes/LknPaymentPixForWoocommercePixRedeEndpoint.php:82
+#: Includes/LknPaymentPixForWoocommercePixCieloEndpoint.php:98
+#: Includes/LknPaymentPixForWoocommercePixRedeEndpoint.php:86
 msgid "PIX payment confirmed via API verification."
 msgstr "Pagamento PIX confirmado via verificação na API."
 
@@ -3060,6 +3062,10 @@ msgstr "Credencial(is) inválida(s)."
 #: Includes/LknPaymentPixForWoocommercePixCieloRequest.php:193
 msgid "PIX payment confirmed via Cielo API verification."
 msgstr "Pagamento PIX confirmado via verificação na API da Cielo."
+
+#: Includes/LknPaymentPixForWoocommercePixEndpoint.php:53
+msgid "Invalid or missing gateway_id."
+msgstr "gateway_id inválido ou ausente."
 
 #: Includes/LknPaymentPixForWoocommercePixGetnet.php:35
 #: Includes/LknPaymentPixForWoocommercePixGetnet.php:184
@@ -3217,20 +3223,20 @@ msgstr "O Pix não foi gerado corretamente. Tente novamente."
 msgid "Getnet PIX expiration time reached"
 msgstr "Tempo de expiração do PIX Getnet atingido"
 
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:545
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:549
 msgid "Getnet PIX expiration detected on status check"
 msgstr "Expiração do PIX Getnet detectada na verificação de status"
 
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:670
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:674
 msgid "Getnet payment was denied or returned an error."
 msgstr "O pagamento Getnet foi negado ou retornou um erro."
 
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:675
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:679
 msgid "Getnet payment was cancelled."
 msgstr "O pagamento Getnet foi cancelado."
 
 #. translators: %1$s is the received value, %2$s is the Getnet payment id
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:770
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:774
 #, php-format
 msgid ""
 "Payment completed via Pix Getnet. Payment ID: %2$s. Received Value: %1$s"
@@ -3238,9 +3244,9 @@ msgstr ""
 "Pagamento concluído via Pix Getnet. ID do pagamento: %2$s. Valor recebido: "
 "%1$s"
 
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:796
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:837
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:852
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:800
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:841
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:856
 msgid ""
 "Invalid credentials, please check the filled data or save the settings and "
 "try again."
@@ -3248,7 +3254,7 @@ msgstr ""
 "Credenciais inválidas. Verifique os dados preenchidos ou salve as "
 "configurações e tente novamente."
 
-#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:860
+#: Includes/LknPaymentPixForWoocommercePixGetnetEndpoint.php:864
 msgid "PIX successfully created."
 msgstr "PIX criado com sucesso."
 
@@ -3360,11 +3366,11 @@ msgid "PIX payment confirmed via PagHiper webhook (verified with PagHiper)."
 msgstr ""
 "Pagamento PIX confirmado via webhook do PagHiper (verificado no PagHiper)."
 
-#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:271
+#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:275
 msgid "Payment confirmed via PagHiper API"
 msgstr "Pagamento confirmado via API PagHiper"
 
-#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:272
+#: Includes/LknPaymentPixForWoocommercePixPagHiperEndpoint.php:276
 msgid "PIX payment confirmed via PagHiper API query."
 msgstr "Pagamento PIX confirmado via consulta à API do PagHiper."
 
@@ -3598,7 +3604,7 @@ msgid "PIX Key is required when SICOOB is enabled."
 msgstr "Chave PIX é obrigatória quando o SICOOB está ativado."
 
 #: Includes/LknPaymentPixForWoocommercePixSicoob.php:676
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:894
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:898
 msgid "Access token not configured."
 msgstr "Access token não configurado."
 
@@ -3607,7 +3613,7 @@ msgid "Client ID not configured."
 msgstr "Client ID não configurado."
 
 #: Includes/LknPaymentPixForWoocommercePixSicoob.php:684
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:898
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:902
 msgid "PIX key not configured."
 msgstr "Chave PIX não configurada."
 
@@ -3665,49 +3671,49 @@ msgid "Invalid response from SICOOB API: missing QR code"
 msgstr "Resposta inválida da API do SICOOB: QR code ausente"
 
 #. translators: %1$s is the formatted payment value, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:610
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:614
 #, php-format
 msgid "Payment completed via PIX SICOOB Cron. TxID: %2$s. Order Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX SICOOB Cron. TxID: %2$s. Valor do Pedido: %1$s"
 
 #. translators: %1$s is the formatted payment value, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:612
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:616
 #, php-format
 msgid "Payment completed via PIX SICOOB Layout. TxID: %2$s. Order Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX SICOOB Layout. TxID: %2$s. Valor do Pedido: %1$s"
 
 #. translators: %1$s is the formatted payment value, %2$s is the transaction ID
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:614
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:618
 #, php-format
 msgid "Payment completed via PIX SICOOB Webhook. TxID: %2$s. Order Value: %1$s"
 msgstr ""
 "Pagamento concluído via PIX SICOOB Webhook. TxID: %2$s. Valor do Pedido: %1$s"
 
 #. translators: %s is the PIX transaction ID
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:849
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:853
 #, php-format
 msgid "PIX payment rejected via webhook. TxID: %s"
 msgstr "Pagamento PIX rejeitado via webhook. TxID: %s"
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:965
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:969
 msgid "Credentials not configured."
 msgstr "Credenciais não configuradas."
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1018
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1022
 msgid "Access token required."
 msgstr "Access token obrigatório."
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1097
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1101
 msgid "Sicoob access token not configured."
 msgstr "Token de acesso do Sicoob não configurado."
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1110
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1114
 msgid "No PIX transaction ID found for this order."
 msgstr "Nenhum ID de transação PIX encontrado para este pedido."
 
-#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1159
+#: Includes/LknPaymentPixForWoocommerceSicoobEndpoint.php:1163
 msgid ""
 "Could not retrieve endToEndId from Sicoob. The PIX payment may not have been "
 "completed yet."

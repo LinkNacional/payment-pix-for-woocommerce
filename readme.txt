@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 1.14.1
+Stable tag: 1.14.2
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -219,6 +219,13 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+= 1.14.2 - 2026/11/23 =
+* Security: inbound rate limiting on public routes, a sliding window of 30 requests per minute per IP on the webhooks (C6, Bradesco, Banco do Brasil, Sicoob, PagHiper and Getnet) and 120 per minute on the status check routes, answering HTTP 429 when exceeded.
+* Security: the amount reported by the institution is compared with the order total before confirmation (C6, Bradesco, Banco do Brasil, Sicoob and Asaas). An amount below the total keeps the order pending, writes an order note and stores the `_<gateway>_amount_mismatch` metadata.
+* Fix: the Pix Rede `pixCompleteStatus()` read the Cielo settings (`woocommerce_lkn_cielo_pix_for_woocommerce_settings`) and used the wrong completion status.
+* Fix: the `clearOrderLogs` route only sanitized `gateway_id` as text; an empty value wiped the log metadata for every gateway. It now has an allowlist of gateways and answers 400 for an invalid value.
+* Tweak: `clearOrderLogs` processes orders in batches of 200 instead of loading every order at once, and returns only the number of cleared entries.
+
 = 1.14.1 - 2026/11/23 =
 * Security fix: C6, Bradesco, Banco do Brasil, Sicoob and PagHiper webhooks no longer confirm a payment based solely on the request body.
 * Security fix: the payment status is queried from the bank API before the order is changed, and confirmation only happens when the institution reports the payment as completed.
@@ -344,6 +351,9 @@ If you need help or have questions, please post them in the [support forum](http
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.14.2 =
+Security update: inbound rate limiting on the public webhook and status routes, plus the amount reported by the bank is compared with the order total before a payment is confirmed. Update as soon as possible.
+
 = 1.14.1 =
 Security update: payment confirmation webhooks now verify the transaction with the bank API before changing the order status. Update as soon as possible.
 
