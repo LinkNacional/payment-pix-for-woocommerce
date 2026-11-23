@@ -27,49 +27,168 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
     public function verifyPix($request)
     {
         $logger = new WC_Logger();
+
+        // SECURITY: this REST route is public. Everything in the request is untrusted input.
+        $transaction_id = $request->get_param('transaction_id');
+        $transaction_id = !empty($transaction_id)
+            ? sanitize_text_field(wp_unslash($transaction_id))
+            : '';
+        $api_key = $request->get_param('apiKey');
+        $api_key = !empty($api_key) ? sanitize_text_field(wp_unslash($api_key)) : '';
+        $notification_id = $request->get_param('notification_id');
+        $notification_id = !empty($notification_id) ? sanitize_text_field(wp_unslash($notification_id)) : '';
+
+        if ('' === $transaction_id || '' === $api_key) {
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Missing transaction_id or apiKey'
+            ), 400);
+        }
+
+        $settings = get_option('woocommerce_lkn_pix_for_woocommerce_paghiper_settings', array());
+        $api_token = isset($settings['api_token']) ? $settings['api_token'] : '';
+
+        if ('' === $api_token) {
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'PagHiper credentials not configured'
+            ), 500);
+        }
+
+        // Reject notifications for a transaction that does not belong to a PagHiper order here.
+        $orders = wc_get_orders(array(
+            'meta_key' => '_pix_transaction_id',
+            'meta_value' => $transaction_id,
+            'meta_compare' => '=',
+            'limit' => 1,
+        ));
+
+        if (empty($orders)) {
+            $logger->log('error', 'plugin-payment-pix-for-woocommerce-endpoint', array(
+                'message' => 'PagHiper webhook rejected: unknown transaction_id',
+                'transaction_id' => $transaction_id,
+            ));
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Unknown transaction'
+            ), 404);
+        }
+
+        $order = $orders[0];
+
+        if ('lkn_pix_for_woocommerce_paghiper' !== $order->get_payment_method()) {
+            $logger->log('error', 'plugin-payment-pix-for-woocommerce-endpoint', array(
+                'message' => 'PagHiper webhook rejected: payment method mismatch',
+                'order_id' => $order->get_id(),
+                'payment_method' => $order->get_payment_method(),
+            ));
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Payment method mismatch'
+            ), 403);
+        }
+
         $data = array(
-            'token' => get_option('woocommerce_lkn_pix_for_woocommerce_paghiper_settings')['api_token'],
-            'apiKey' => isset($_POST['apiKey']) ? sanitize_text_field(wp_unslash($_POST['apiKey'])) : '',
-            'transaction_id' => isset($_POST['transaction_id']) ? sanitize_text_field(wp_unslash($_POST['transaction_id'])) : '',
-            'notification_id' => isset($_POST['notification_id']) ? sanitize_text_field(wp_unslash($_POST['notification_id'])) : '',
+            'token' => $api_token,
+            'apiKey' => $api_key,
+            'transaction_id' => $transaction_id,
+            'notification_id' => $notification_id,
         );
 
-        $url = "https://pix.paghiper.com/invoice/notification";
+        $url = 'https://pix.paghiper.com/invoice/notification';
 
         $response = wp_remote_post(
             $url,
             array(
-            'method' => 'POST',
-            'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
-            'body' => wp_json_encode($data)
+                'method' => 'POST',
+                'headers' => array('Content-Type' => 'application/json; charset=utf-8'),
+                'body' => wp_json_encode($data),
+                'timeout' => 20,
             )
         );
-
 
         if (is_wp_error($response)) {
             $error_message = $response->get_error_message();
             $logger->log('error', 'plugin-payment-pix-for-woocommerce-endpoint', array(
                 'error_message' => $error_message,
             ));
-            return new WP_Error($error_message, array('status' => 404));
-        } else {
-            $bodyResponse = json_decode(wp_remote_retrieve_body($response))->status_request;
-            if ($bodyResponse->status == 'paid' || $bodyResponse->status == 'completed') {
-                $order = new WC_Order($bodyResponse->order_id);
-                $order->update_status('processing');
-                $order->add_order_note('[lkn_pix_for_woocommerce_paghiper] ' . __('PIX payment confirmed via PagHiper webhook.', 'payment-gateway-pix-for-woocommerce'));
-                $order->save();
-                $logger->log('info', 'plugin-payment-pix-for-woocommerce-endpoint', array(
-                    'id' => $bodyResponse->order_id,
-                    'status' => $bodyResponse->status,
-                ));
-            } else {
-                $logger->log('error', 'plugin-payment-pix-for-woocommerce-endpoint', array(
-                    'error_message' => ($bodyResponse->response_message),
-                ));
-                return new WP_Error($bodyResponse->response_message, array('status' => 404));
-            }
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Could not reach PagHiper'
+            ), 502);
         }
+
+        $body = json_decode(wp_remote_retrieve_body($response));
+
+        if (empty($body) || empty($body->status_request)) {
+            $logger->log('error', 'plugin-payment-pix-for-woocommerce-endpoint', array(
+                'message' => 'PagHiper returned an unreadable response',
+            ));
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Unreadable PagHiper response'
+            ), 502);
+        }
+
+        $status_request = $body->status_request;
+
+        // Never trust anything but PagHiper's own verdict, and only when it points at this order.
+        $paid = isset($status_request->status)
+            && in_array($status_request->status, array('paid', 'completed'), true);
+
+        if (!$paid) {
+            $logger->log('error', 'plugin-payment-pix-for-woocommerce-endpoint', array(
+                'message' => 'PagHiper reported a non-paid status',
+                'status' => isset($status_request->status) ? $status_request->status : 'unknown',
+            ));
+            return new WP_REST_Response(array(
+                'status' => 'accepted',
+                'message' => 'Notification received; payment not confirmed by PagHiper'
+            ), 200);
+        }
+
+        if (!isset($status_request->order_id) || (string) $status_request->order_id !== (string) $order->get_id()) {
+            $logger->log('error', 'plugin-payment-pix-for-woocommerce-endpoint', array(
+                'message' => 'PagHiper response points to a different order',
+                'expected_order_id' => $order->get_id(),
+                'response_order_id' => isset($status_request->order_id) ? $status_request->order_id : null,
+            ));
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Order mismatch'
+            ), 403);
+        }
+
+        // Reject replays: only a still-pending order may be completed.
+        if ('pending' !== $order->get_status()) {
+            return new WP_REST_Response(array(
+                'status' => 'success',
+                'message' => 'Already processed'
+            ), 200);
+        }
+
+        $remote_ip = isset($_SERVER['REMOTE_ADDR'])
+            ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']))
+            : '';
+
+        $order->update_meta_data('_paghiper_webhook_received', time());
+        $order->update_meta_data('_paghiper_webhook_remote_ip', $remote_ip);
+        $order->update_status('processing');
+        $order->add_order_note(
+            '[lkn_pix_for_woocommerce_paghiper] '
+            . __('PIX payment confirmed via PagHiper webhook (verified with PagHiper).', 'payment-gateway-pix-for-woocommerce')
+        );
+        $order->save();
+
+        $logger->log('info', 'plugin-payment-pix-for-woocommerce-endpoint', array(
+            'id' => $order->get_id(),
+            'status' => $status_request->status,
+        ));
+
+        return new WP_REST_Response(array(
+            'status' => 'success',
+            'message' => 'Payment verified and completed'
+        ), 200);
     }
 
     public function checkPaymentStatus($request)

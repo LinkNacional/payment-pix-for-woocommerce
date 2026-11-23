@@ -2951,3 +2951,15 @@ msgstr "Suporte WP"
 #: Includes/templates/woocommercePaymentAdminSettingLinkCard.php:36
 msgid "Rate the plugin"
 msgstr "Avalie o plugin"
+
+#: includes/lknpaymentpixforwoocommercepixc6endpoint.php
+msgid "Payment completed via PIX C6 Webhook (verified with C6). TxID: %2$s. Received Value: %1$s"
+msgstr "Pagamento concluído via PIX C6 Webhook (verificado no C6). TxID: %2$s. Valor recebido: %1$s"
+
+#: includes/lknpaymentpixforwoocommercepixbradescoendpoint.php
+msgid "Payment completed via PIX Bradesco Webhook (verified with Bradesco). TxID: %2$s. Order Value: %1$s"
+msgstr "Pagamento concluído via PIX Bradesco Webhook (verificado no Bradesco). TxID: %2$s. Valor do pedido: %1$s"
+
+#: includes/lknpaymentpixforwoocommercepixpaghiperendpoint.php
+msgid "PIX payment confirmed via PagHiper webhook (verified with PagHiper)."
+msgstr "Pagamento PIX confirmado via webhook do PagHiper (verificado no PagHiper)."

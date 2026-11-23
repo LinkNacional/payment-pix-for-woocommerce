@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 1.14.0
+Stable tag: 1.14.1
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -219,6 +219,13 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+# 1.14.1 - 2026/11/23
+* Security fix: C6, Bradesco, Banco do Brasil, Sicoob and PagHiper webhooks no longer confirm a payment based solely on the request body.
+* Security fix: the payment status is queried from the bank API before the order is changed, and confirmation only happens when the institution reports the payment as completed.
+* Security fix: transaction identifier is validated against the one stored on the order, rejecting repeated notifications.
+* Tweak: webhook source IP is recorded in the order metadata for auditing.
+* Tweak: when the bank API cannot be reached the notification is refused and the order stays pending.
+
 # 1.14.0 - 2026/09/18
 * New: Asaas Pix payment gateway.
 * New: Getnet Pix payment gateway.

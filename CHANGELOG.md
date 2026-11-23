@@ -1,3 +1,10 @@
+# 1.14.1 - 23/11/2026
+* Correção de segurança: os webhooks do C6, Bradesco, Banco do Brasil, Sicoob e PagHiper não confirmam mais o pagamento com base apenas no conteúdo da requisição.
+* Correção de segurança: o status do pagamento passa a ser consultado na API da instituição antes de alterar o pedido, e a confirmação só ocorre com o status de pagamento concluído.
+* Correção de segurança: validação do identificador da transação contra o gravado no pedido e rejeição de notificações repetidas.
+* Ajuste: registro do IP de origem do webhook nos metadados do pedido, para auditoria.
+* Ajuste: quando a consulta à API falha, a notificação é recusada e o pedido permanece pendente.
+
 # 1.14.0 - 18/09/2026
 * Novo: Gateway de pagamento Pix Asaas.
 * Novo: Gateway de pagamento Pix Getnet.

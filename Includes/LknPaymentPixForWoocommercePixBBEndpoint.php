@@ -207,6 +207,18 @@ class LknPaymentPixForWoocommercePixBBEndpoint
         // Detect devolution (refund) notification — BB sends it in the same webhook envelope
         // BACEN PIX spec: devolution notifications contain a "devolucao" object inside the pix item
         if (isset($pix_data['devolucao']) && is_array($pix_data['devolucao'])) {
+            // SECURITY: a refund only makes sense for an order that was already paid.
+            // Without this, anyone could push a pending order straight to "refunded".
+            $paid_statuses_for_refund = $this->get_paid_statuses();
+            if (!in_array('wc-' . $current_status, $paid_statuses_for_refund, true)) {
+                $this->log_debug_conditional(sprintf(
+                    '[Banco do Brasil PIX] Ignoring devolution for order %d - order is not paid (status: %s)',
+                    $order_id,
+                    $current_status
+                ));
+                return false;
+            }
+
             return $this->process_devolution_notification($order, $txid, $endToEndId, $pix_data['devolucao']);
         }
         
@@ -218,7 +230,42 @@ class LknPaymentPixForWoocommercePixBBEndpoint
             return false;
         }
 
-        return $this->confirm_order_payment($order, $txid, $endToEndId, $valor, $horario, $pix_data);
+        // SECURITY: this REST route is public, so the notification body is only a hint.
+        // Ask BB whether the charge is actually paid before touching the order.
+        $verification = self::verify_bb_pix_status_internal($order_id, 'webhook');
+
+        if (isset($verification['error'])) {
+            $this->log_debug_conditional(sprintf(
+                '[Banco do Brasil PIX] Webhook could not be verified with the BB API for order %d: %s',
+                $order_id,
+                $verification['error']
+            ));
+            return false;
+        }
+
+        $verified_status = isset($verification['status']) ? $verification['status'] : '';
+
+        // Only CONCLUIDA means the money actually settled. Everything else is ignored.
+        if ($verified_status !== 'concluida') {
+            $this->log_debug_conditional(sprintf(
+                '[Banco do Brasil PIX] Webhook ignored for order %d - API status: %s',
+                $order_id,
+                $verified_status
+            ));
+            return false;
+        }
+
+        // Audit trail: which payload/ip triggered this, and what the bank said.
+        $remote_ip = isset($_SERVER['REMOTE_ADDR'])
+            ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']))
+            : '';
+
+        $order->update_meta_data('_bb_webhook_received', current_time('mysql'));
+        $order->update_meta_data('_bb_webhook_endtoendid', $endToEndId);
+        $order->update_meta_data('_bb_webhook_remote_ip', $remote_ip);
+        $order->save();
+
+        return true;
     }
 
     /**
@@ -301,65 +348,6 @@ class LknPaymentPixForWoocommercePixBBEndpoint
 
         $this->bb_log(sprintf('Devolution processed | Order #%d | Devolution ID: %s | Status: %s', $order_id, $devolution_id, $devolution_status));
 
-        return true;
-    }
-
-    /**
-     * SECURITY: Process payment confirmation with proper data validation and sanitization
-     */
-    private function confirm_order_payment($order, $txid, $endToEndId, $valor, $horario, $pix_data)
-    {
-        $order_id = $order->get_id();
-        
-        $this->log_debug_conditional(sprintf('[Banco do Brasil PIX] Confirming payment for order %d', $order_id));
-        
-        // Get configurable payment complete status
-        $settings = get_option('woocommerce_lkn_pix_bb_settings', array());
-        $complete_status = $settings['payment_complete_status'] ?? 'processing';
-        
-        // Mark payment as complete
-        $order->payment_complete();
-        $order->update_status($complete_status, __('PIX payment confirmed via BB webhook.', 'payment-gateway-pix-for-woocommerce'));
-        
-        // SECURITY: Save sanitized webhook data as order metadata
-        $order->update_meta_data('_bb_webhook_received', current_time('mysql'));
-        $order->update_meta_data('_bb_endtoendid', $endToEndId);
-        $order->update_meta_data('_bb_webhook_valor', $valor);
-        $order->update_meta_data('_bb_webhook_horario', $horario);
-        
-        // SECURITY: Process pagador data with proper sanitization (mask sensitive fields)
-        if (isset($pix_data['pagador']) && is_array($pix_data['pagador'])) {
-            $pagador = $pix_data['pagador'];
-            if (isset($pagador['nome'])) {
-                $order->update_meta_data('_bb_pagador_nome', sanitize_text_field($pagador['nome']));
-            }
-            if (isset($pagador['cpf'])) {
-                $order->update_meta_data('_bb_pagador_cpf', self::mask_cpf_cnpj(sanitize_text_field($pagador['cpf'])));
-            }
-            if (isset($pagador['cnpj'])) {
-                $order->update_meta_data('_bb_pagador_cnpj', self::mask_cpf_cnpj(sanitize_text_field($pagador['cnpj'])));
-            }
-        }
-        
-        $order->save();
-        
-        // Add detailed order note (C6 pattern)
-        $note = sprintf(
-            '[%s] %s - %s: %s - %s: %s',
-            'lkn_pix_bb',
-            __('PIX payment confirmed via webhook', 'payment-gateway-pix-for-woocommerce'),
-            __('TXID', 'payment-gateway-pix-for-woocommerce'),
-            $txid,
-            __('Amount', 'payment-gateway-pix-for-woocommerce'),
-            wc_price($order->get_total())
-        );
-        $order->add_order_note($note);
-        
-        // SECURITY: Cancel status check cron to prevent duplicate processing
-        $this->cancel_status_check($order_id);
-        
-        $this->bb_log(sprintf('Payment confirmed via webhook | Order #%d | TXID: %s | EndToEnd: %s | Value: %s', $order_id, $txid, $endToEndId, $valor));
-        
         return true;
     }
 

@@ -223,58 +223,41 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
             return false;
         }
 
-        return $this->confirm_order_payment($order, $txid, $endToEndId, $valor, $horario, $pix_data);
-    }
+        // SECURITY: this REST route is public, so the notification body is only a hint.
+        // Ask Bradesco whether the charge is actually paid before touching the order.
+        $verification = self::verify_bradesco_pix_status_internal($order_id, 'webhook');
 
-    /**
-     * SECURITY: Process payment confirmation with proper data validation and sanitization
-     */
-    private function confirm_order_payment($order, $txid, $endToEndId, $valor, $horario, $pix_data)
-    {
-        $order_id = $order->get_id();
-        
-        $this->log_debug_conditional(sprintf('[Bradesco PIX] Confirming payment for order %d', $order_id));
-        
-        // Mark payment as complete
-        $order->payment_complete();
-        $order->update_status('processing', __('PIX payment confirmed via Bradesco webhook.', 'payment-gateway-pix-for-woocommerce'));
-        
-        // SECURITY: Save sanitized webhook data as order metadata
-        $order->update_meta_data('_bradesco_webhook_received', current_time('mysql'));
-        $order->update_meta_data('_bradesco_endtoendid', $endToEndId);
-        $order->update_meta_data('_bradesco_webhook_valor', $valor);
-        $order->update_meta_data('_bradesco_webhook_horario', $horario);
-        
-        // SECURITY: Process pagador data with proper sanitization
-        if (isset($pix_data['pagador']) && is_array($pix_data['pagador'])) {
-            $pagador = $pix_data['pagador'];
-            if (isset($pagador['nome'])) {
-                $order->update_meta_data('_bradesco_pagador_nome', sanitize_text_field($pagador['nome']));
-            }
-            if (isset($pagador['cpf'])) {
-                $order->update_meta_data('_bradesco_pagador_cpf', sanitize_text_field($pagador['cpf']));
-            }
-            if (isset($pagador['cnpj'])) {
-                $order->update_meta_data('_bradesco_pagador_cnpj', sanitize_text_field($pagador['cnpj']));
-            }
+        if (isset($verification['error'])) {
+            $this->log_debug_conditional(sprintf(
+                '[Bradesco PIX] Webhook could not be verified with the Bradesco API for order %d: %s',
+                $order_id,
+                $verification['error']
+            ));
+            return false;
         }
-        
+
+        $verified_status = isset($verification['status']) ? $verification['status'] : '';
+
+        // Only CONCLUIDA means the money actually settled. Everything else is ignored.
+        if ($verified_status !== 'concluida') {
+            $this->log_debug_conditional(sprintf(
+                '[Bradesco PIX] Webhook ignored for order %d - API status: %s',
+                $order_id,
+                $verified_status
+            ));
+            return false;
+        }
+
+        // Audit trail: which payload/ip triggered this, and what the bank said.
+        $remote_ip = isset($_SERVER['REMOTE_ADDR'])
+            ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']))
+            : '';
+
+        $order->update_meta_data('_bradesco_webhook_received', current_time('mysql'));
+        $order->update_meta_data('_bradesco_webhook_endtoendid', $endToEndId);
+        $order->update_meta_data('_bradesco_webhook_remote_ip', $remote_ip);
         $order->save();
-        
-        // Add detailed order note
-        $note = sprintf(
-            '[lkn_pix_for_woocommerce_bradesco] ' . __('Payment completed via PIX Bradesco Webhook. TxID: %1$s. EndToEnd: %2$s. Value: %3$s', 'payment-gateway-pix-for-woocommerce'),
-            $txid,
-            $endToEndId,
-            $valor
-        );
-        $order->add_order_note($note);
-        
-        // SECURITY: Cancel status check cron to prevent duplicate processing
-        $this->cancel_status_check($order_id);
-        
-        $this->log_debug_conditional(sprintf('[Bradesco PIX] Payment confirmed for order %d', $order_id));
-        
+
         return true;
     }
 
@@ -723,9 +706,11 @@ class LknPaymentPixForWoocommercePixBradescoEndpoint
             // Define a mensagem baseada na origem da confirmação (igual ao C6)
             $messages = array(
                 // translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
-                'cron'   => __('Payment completed via PIX Bradesco Cron. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                'cron'    => __('Payment completed via PIX Bradesco Cron. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
                 // translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
-                'layout' => __('Payment completed via PIX Bradesco Layout. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                'layout'  => __('Payment completed via PIX Bradesco Layout. TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
+                // translators: %1$s is the order value, %2$s is the PIX transaction ID (TxID)
+                'webhook' => __('Payment completed via PIX Bradesco Webhook (verified with Bradesco). TxID: %2$s. Order Value: %1$s', 'payment-gateway-pix-for-woocommerce'),
             );
             
             $message_template = isset($messages[$source]) ? $messages[$source] : $messages['layout'];

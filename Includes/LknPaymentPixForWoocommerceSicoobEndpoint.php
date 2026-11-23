@@ -781,20 +781,46 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
      */
     private function process_sicoob_payment_webhook($order, $transaction_data)
     {
-        // Store webhook data in order meta
+        // SECURITY: this REST route is public, so the notification body is only a hint.
+        // Ask Sicoob whether the charge is actually settled before touching the order.
+        // When the PIX is found, verify_sicoob_pix_status_internal() itself completes the
+        // payment (source !== 'cron'), so we must not complete it again here.
+        $verification = self::verify_sicoob_pix_status_internal($order->get_id(), 'webhook');
+
+        if (isset($verification['error'])) {
+            // Fail closed: return 5xx so the bank retries the notification.
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Payment could not be verified with Sicoob'
+            ), 502);
+        }
+
+        $verified_estado = isset($verification['estado']) ? $verification['estado'] : '';
+
+        // Audit trail: what the caller claimed vs what the bank actually returned.
+        $remote_ip = isset($_SERVER['REMOTE_ADDR'])
+            ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']))
+            : '';
+
         $order->update_meta_data('_sicoob_webhook_received', time());
-        $order->update_meta_data('_sicoob_webhook_estado', $transaction_data['estado']);
+        $order->update_meta_data('_sicoob_webhook_estado', $verified_estado);
+        $order->update_meta_data('_sicoob_webhook_claimed_estado', $transaction_data['estado']);
         $order->update_meta_data('_sicoob_webhook_valor', $transaction_data['valor']);
+        $order->update_meta_data('_sicoob_webhook_remote_ip', $remote_ip);
+        $order->save();
 
-        if ($order->get_status() === 'pending') {
-            if ($transaction_data['estado'] === 'FINALIZADO_SUCESSO') {
-                // Use unified complete_payment method
-                self::complete_payment($order->get_id(), $transaction_data['txid'], 'webhook');
+        if ('FINALIZADO_SUCESSO' === $verified_estado) {
+            // Payment was completed by the verification call above.
+            self::unschedule_sicoob_pix_check($order->get_id());
 
-                // Stop cron job
-                self::unschedule_sicoob_pix_check($order->get_id());
-                
-            } elseif ($transaction_data['estado'] === 'FINALIZADO_REJEICAO') {
+            return new WP_REST_Response(array(
+                'status' => 'success',
+                'message' => 'Payment verified and completed'
+            ), 200);
+        }
+
+        if ('FINALIZADO_REJEICAO' === $verified_estado) {
+            if ($order->get_status() === 'pending') {
                 $order->update_status('cancelled');
                 $order->add_order_note(
                     '[lkn_pix_for_woocommerce_sicoob] ' . sprintf(
@@ -805,14 +831,18 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
                 );
                 $order->save();
 
-                // Stop cron job
                 self::unschedule_sicoob_pix_check($order->get_id());
             }
+
+            return new WP_REST_Response(array(
+                'status' => 'success',
+                'message' => 'Payment rejection processed'
+            ), 200);
         }
 
         return new WP_REST_Response(array(
-            'status' => 'success',
-            'message' => 'Payment processed successfully'
+            'status' => 'accepted',
+            'message' => 'Notification received; payment not confirmed by Sicoob'
         ), 200);
     }
 
