@@ -24,6 +24,10 @@ class LknPaymentPixForWoocommercePixRedeEndpoint
      */
     public function verify_rede_pix_status($request) 
     {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('rede_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 40, 60, 600)) {
+            return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
+        }
+
         $order_id = sanitize_text_field($request->get_param('orderId'));
         
         if (empty($order_id)) {

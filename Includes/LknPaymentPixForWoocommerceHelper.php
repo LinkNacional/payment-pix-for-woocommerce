@@ -139,20 +139,32 @@ class LknPaymentPixForWoocommerceHelper
     }
 
     /**
-     * Sliding-window rate limiter backed by transients.
+     * Sliding-window rate limiter backed by transients, with a temporary ban.
      *
      * Used on public REST routes that trigger outbound bank API calls, so a
      * caller cannot hammer the endpoint and amplify load against the bank.
      *
-     * @param string $bucket Unique bucket key (e.g. "c6_order_123" / "c6_ip_1.2.3.4").
-     * @param int    $limit  Max hits allowed inside the window.
-     * @param int    $window Window size in seconds.
+     * When the limit is reached the bucket is banned for $ban_for seconds and
+     * the site administrators get one alert email. While banned the request is
+     * rejected without being counted, so the attacker cannot reset the window
+     * by continuing to call the route.
+     *
+     * @param string $bucket  Unique bucket key (e.g. "c6_status_ip_1.2.3.4").
+     * @param int    $limit   Max hits allowed inside the window.
+     * @param int    $window  Window size in seconds.
+     * @param int    $ban_for How long the bucket stays blocked, in seconds.
      * @return bool True when the caller should be rejected.
      */
-    public static function isRateLimited($bucket, $limit = 20, $window = 60): bool
+    public static function isRateLimited($bucket, $limit = 40, $window = 60, $ban_for = 600): bool
     {
         $key = 'lkn_pix_rl_' . md5((string) $bucket);
+        $ban_key = 'lkn_pix_ban_' . md5((string) $bucket);
         $now = time();
+
+        // Active ban: reject without counting.
+        if (false !== get_transient($ban_key)) {
+            return true;
+        }
 
         $hits = get_transient($key);
         $hits = is_array($hits) ? $hits : array();
@@ -163,7 +175,9 @@ class LknPaymentPixForWoocommerceHelper
         }));
 
         if (count($hits) >= $limit) {
-            set_transient($key, $hits, $window);
+            set_transient($ban_key, $now, (int) $ban_for);
+            delete_transient($key);
+            self::notifyRateLimitExceeded($bucket, $limit, $ban_for);
             return true;
         }
 
@@ -171,6 +185,161 @@ class LknPaymentPixForWoocommerceHelper
         set_transient($key, $hits, $window);
 
         return false;
+    }
+
+    /**
+     * Email the site administrators that a public route is being hammered.
+     *
+     * At most one email per ban window, so a flood across many buckets cannot
+     * turn into a mail bomb.
+     *
+     * @param string $bucket  Bucket that hit the limit.
+     * @param int    $limit   Configured limit.
+     * @param int    $ban_for Ban duration in seconds.
+     */
+    private static function notifyRateLimitExceeded($bucket, $limit, $ban_for): void
+    {
+        $alert_key = 'lkn_pix_rl_alert';
+        if (false !== get_transient($alert_key)) {
+            return;
+        }
+        set_transient($alert_key, 1, max(600, (int) $ban_for));
+
+        if (!self::isAlertEmailEnabled()) {
+            self::logAlertFallback($bucket, $limit, $ban_for);
+            return;
+        }
+
+        $emails = self::getAdminEmails();
+        if (empty($emails)) {
+            self::logAlertFallback($bucket, $limit, $ban_for);
+            return;
+        }
+
+        $ip = self::getRequestIp();
+        $route = isset($_SERVER['REQUEST_URI'])
+            ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI']))
+            : '';
+        $method = isset($_SERVER['REQUEST_METHOD'])
+            ? sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD']))
+            : '';
+
+        $site_name = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+        $minutes = (int) round(((int) $ban_for) / 60);
+
+        /* translators: %s: site name */
+        $subject = sprintf(__('[%s] Possible attack: request limit exceeded', 'payment-gateway-pix-for-woocommerce'), $site_name);
+
+        $lines = array(
+            __('The request limit for a public route of the Pix for WooCommerce plugin was exceeded.', 'payment-gateway-pix-for-woocommerce'),
+            '',
+            /* translators: %s: route bucket */
+            sprintf(__('Route: %s', 'payment-gateway-pix-for-woocommerce'), $bucket),
+            /* translators: %s: HTTP method */
+            sprintf(__('Method: %s', 'payment-gateway-pix-for-woocommerce'), $method),
+            /* translators: %s: request URI */
+            sprintf(__('URL: %s', 'payment-gateway-pix-for-woocommerce'), $route),
+            /* translators: %s: client IP */
+            sprintf(__('Source IP: %s', 'payment-gateway-pix-for-woocommerce'), '' !== $ip ? $ip : __('unknown', 'payment-gateway-pix-for-woocommerce')),
+            /* translators: %d: requests allowed per minute */
+            sprintf(__('Limit: %d requests per minute', 'payment-gateway-pix-for-woocommerce'), (int) $limit),
+            /* translators: %d: ban duration in minutes */
+            sprintf(__('Block applied: %d minutes', 'payment-gateway-pix-for-woocommerce'), $minutes),
+            '',
+            __('No payment is confirmed by this route without validating it with the bank. If this volume is legitimate, review the limit.', 'payment-gateway-pix-for-woocommerce'),
+        );
+
+        try {
+            $sent = wp_mail($emails, $subject, implode("\n", $lines));
+        } catch (\Throwable $e) {
+            $sent = false;
+        }
+
+        // Mail is often broken on shared hosting; never let the alert path
+        // throw into the request that is already being rejected.
+        if (!$sent) {
+            self::logAlertFallback($bucket, $limit, $ban_for);
+        }
+    }
+
+    /**
+     * Whether the abuse alert email may be attempted.
+     *
+     * WordPress cannot be assumed to have a working mailer: many hosts block
+     * sendmail and the site has no SMTP plugin. Two ways out, both opt-in:
+     *
+     * - filter `lkn_pix_rate_limit_alert_enabled` returning false;
+     * - option `lkn_pix_rl_alert_email` set to `no`.
+     *
+     * The ban itself never depends on this, only the notification does.
+     */
+    private static function isAlertEmailEnabled(): bool
+    {
+        if (!function_exists('wp_mail')) {
+            return false;
+        }
+
+        if ('no' === get_option('lkn_pix_rl_alert_email', 'yes')) {
+            return false;
+        }
+
+        return (bool) apply_filters('lkn_pix_rate_limit_alert_enabled', true);
+    }
+
+    /**
+     * Record the alert when email cannot be used, so the block is still auditable.
+     *
+     * @param string $bucket  Bucket that hit the limit.
+     * @param int    $limit   Configured limit.
+     * @param int    $ban_for Ban duration in seconds.
+     */
+    private static function logAlertFallback($bucket, $limit, $ban_for): void
+    {
+        $message = sprintf(
+            '[lkn_pix_for_woocommerce] rate limit exceeded on %s (limit %d/%ds, ban %ds, ip %s). Alert email skipped.',
+            $bucket,
+            (int) $limit,
+            60,
+            (int) $ban_for,
+            '' !== self::getRequestIp() ? self::getRequestIp() : 'unknown'
+        );
+
+        if (function_exists('wc_get_logger')) {
+            $logger = wc_get_logger();
+            $logger->warning($message, array('source' => 'lkn-pix-rate-limit'));
+            return;
+        }
+
+        error_log($message);
+    }
+
+    /**
+     * Administrators that should receive the abuse alerts.
+     *
+     * @return array<int, string>
+     */
+    private static function getAdminEmails(): array
+    {
+        $emails = array();
+
+        $admin_email = get_option('admin_email');
+        if (is_string($admin_email) && is_email($admin_email)) {
+            $emails[] = $admin_email;
+        }
+
+        $users = get_users(array(
+            'role' => 'administrator',
+            'fields' => 'user_email',
+            'number' => 20,
+        ));
+
+        foreach ((array) $users as $email) {
+            if (is_string($email) && is_email($email)) {
+                $emails[] = $email;
+            }
+        }
+
+        return array_values(array_unique($emails));
     }
 
     /**
