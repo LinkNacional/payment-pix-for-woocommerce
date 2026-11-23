@@ -35,8 +35,10 @@ jobs:
           find ./build -type f -exec chmod 0644 {} +
           find ./build -type d -exec chmod 0755 {} +
 
-      # O .pot é o arquivo original e é o único que vai no pacote; .po e .mo ficam no repositório
-      - name: Keep only the .pot in the package
+      # O .pot é o original e é o único arquivo de idioma no pacote; .po e .mo ficam no repositório.
+      # Atenção: o readme.txt NÃO pode sair daqui — é o arquivo que o wp.org lê no trunk
+      # para renderizar a página do plugin (descrição, changelog e Stable tag).
+      - name: Strip repository-only files from the package
         run: |
           rm -f ./build/languages/*.mo ./build/languages/*.po
 

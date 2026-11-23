@@ -4,6 +4,11 @@
 * Correção de segurança: validação do identificador da transação contra o gravado no pedido e rejeição de notificações repetidas.
 * Ajuste: registro do IP de origem do webhook nos metadados do pedido, para auditoria.
 * Ajuste: quando a consulta à API falha, a notificação é recusada e o pedido permanece pendente.
+* Ajuste: catálogo de tradução regenerado — o .pot estava defasado desde a 1.14.0 e faltavam 127 strings (Asaas, Getnet, estornos e devoluções).
+* Correção: 19 strings usavam o domínio de texto errado (`payment-pix-for-woocommerce`) e nunca eram traduzidas.
+* Ajuste: tradução pt_BR completa (614/614, sem fuzzy e sem obsoletas) e .mo regerado.
+* Ajuste: readme.txt renomeado para minúsculas e mantido em inglês no repositório como documentação enxuta, com a linha do tempo do changelog no formato oficial e as datas restauradas.
+* Ajuste: o pacote do release leva apenas o .pot; .po e .mo continuam versionados no repositório.
 
 # 1.14.0 - 18/09/2026
 * Novo: Gateway de pagamento Pix Asaas.
