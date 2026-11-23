@@ -137,4 +137,94 @@ class LknPaymentPixForWoocommerceHelper
         }
         return in_array($gateway_id, $valid_gateway_ids, true);
     }
+
+    /**
+     * Sliding-window rate limiter backed by transients.
+     *
+     * Used on public REST routes that trigger outbound bank API calls, so a
+     * caller cannot hammer the endpoint and amplify load against the bank.
+     *
+     * @param string $bucket Unique bucket key (e.g. "c6_order_123" / "c6_ip_1.2.3.4").
+     * @param int    $limit  Max hits allowed inside the window.
+     * @param int    $window Window size in seconds.
+     * @return bool True when the caller should be rejected.
+     */
+    public static function isRateLimited($bucket, $limit = 20, $window = 60): bool
+    {
+        $key = 'lkn_pix_rl_' . md5((string) $bucket);
+        $now = time();
+
+        $hits = get_transient($key);
+        $hits = is_array($hits) ? $hits : array();
+
+        // Drop hits that fell out of the window.
+        $hits = array_values(array_filter($hits, function ($timestamp) use ($now, $window) {
+            return ($now - (int) $timestamp) < $window;
+        }));
+
+        if (count($hits) >= $limit) {
+            set_transient($key, $hits, $window);
+            return true;
+        }
+
+        $hits[] = $now;
+        set_transient($key, $hits, $window);
+
+        return false;
+    }
+
+    /**
+     * Best-effort client IP, used only as a rate-limit bucket.
+     *
+     * @return string Empty string when no valid IP is available.
+     */
+    public static function getRequestIp(): string
+    {
+        $ip = isset($_SERVER['REMOTE_ADDR'])
+            ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR']))
+            : '';
+
+        return filter_var($ip, FILTER_VALIDATE_IP) ? $ip : '';
+    }
+
+    /**
+     * Compare the amount the bank reports as paid against the order total.
+     *
+     * The webhook body is never trusted for this; callers must pass the value
+     * returned by the bank API query. Overpayment is accepted, underpayment is
+     * rejected so the order stays pending for manual review.
+     *
+     * @param \WC_Order  $order    WooCommerce order.
+     * @param mixed      $received Amount reported by the bank (string or float).
+     * @return array{ok: bool, received: float|string, expected: float}
+     */
+    public static function checkPaidAmount($order, $received): array
+    {
+        $expected = (float) $order->get_total();
+
+        $received_numeric = null;
+        if (is_numeric($received)) {
+            $received_numeric = (float) $received;
+        } elseif (is_string($received)) {
+            // Accept localized "1.234,56" as well as "1234.56".
+            $normalized = str_replace(array(' ', 'R$'), '', $received);
+            if (strpos($normalized, ',') !== false) {
+                $normalized = str_replace('.', '', $normalized);
+                $normalized = str_replace(',', '.', $normalized);
+            }
+            if (is_numeric($normalized)) {
+                $received_numeric = (float) $normalized;
+            }
+        }
+
+        if (null === $received_numeric) {
+            // No usable amount from the bank: do not block, but let the caller record it.
+            return array('ok' => true, 'received' => '', 'expected' => $expected);
+        }
+
+        // One cent of tolerance for rounding differences.
+        $ok = $received_numeric >= ($expected - 0.01);
+
+        return array('ok' => $ok, 'received' => $received_numeric, 'expected' => $expected);
+    }
 }

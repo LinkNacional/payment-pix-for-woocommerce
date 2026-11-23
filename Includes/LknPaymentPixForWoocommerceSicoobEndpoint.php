@@ -519,6 +519,19 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
                     }
                     // PIX foi pago
                     if ($source !== 'cron') {
+                        // SECURITY: the value reported by Sicoob must cover the order total.
+                        $amount_check = LknPaymentPixForWoocommerceHelper::checkPaidAmount($order, isset($pix['valor']) ? $pix['valor'] : null);
+                        if (!$amount_check['ok']) {
+                            $order->update_meta_data('_sicoob_amount_mismatch', 1);
+                            $order->add_order_note(sprintf(
+                                '[lkn_pix_for_woocommerce_sicoob] ' . __('Payment NOT confirmed: bank reported %1$s but the order total is %2$s.', 'payment-gateway-pix-for-woocommerce'),
+                                wc_price($amount_check['received']),
+                                wc_price($amount_check['expected'])
+                            ));
+                            $order->save();
+                            return array('estado' => $status, 'amount_mismatch' => true);
+                        }
+
                         $txid = $order->get_meta('_pix_txid');
                         self::complete_payment($order->get_id(), $txid, $source);
                     }
@@ -634,6 +647,14 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
      */
     public function handle_sicoob_pix_webhook($request)
     {
+        // SECURITY: public route that triggers an outbound bank API call.
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('sicoob_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
+            return new WP_REST_Response(array(
+                'status' => 'error',
+                'message' => 'Too many requests'
+            ), 429);
+        }
+
         // Log webhook for debugging
         $this->log_webhook_received($request);
 
