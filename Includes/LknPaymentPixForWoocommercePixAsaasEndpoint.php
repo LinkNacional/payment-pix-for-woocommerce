@@ -516,7 +516,7 @@ class LknPaymentPixForWoocommercePixAsaasEndpoint
      */
     public function verify_asaas_pix_status($request)
     {
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('asaas_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 120, 60)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('asaas_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
             return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
         }
 

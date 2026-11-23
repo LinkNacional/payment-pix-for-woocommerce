@@ -1,5 +1,5 @@
 # 1.14.2 - 23/11/2026
-* Segurança: rate limit de entrada nas rotas públicas — janela deslizante de 30 requisições por minuto por IP nos webhooks (C6, Bradesco, Banco do Brasil, Sicoob, PagHiper e Getnet) e de 120 por minuto nas rotas de consulta de status, com resposta HTTP 429.
+* Segurança: rate limit de entrada nas rotas públicas — janela deslizante de 20 requisições por minuto por IP nos webhooks (C6, Bradesco, Banco do Brasil, Sicoob, PagHiper e Getnet) e de 30 por minuto nas rotas de consulta de status, com resposta HTTP 429.
 * Segurança: o valor informado pela instituição passa a ser comparado com o total do pedido antes da confirmação (C6, Bradesco, Banco do Brasil, Sicoob e Asaas). Divergência para menos mantém o pedido pendente, registra a nota e grava a meta `_<gateway>_amount_mismatch`.
 * Correção: `pixCompleteStatus()` do Pix Rede lia a configuração do Cielo (`woocommerce_lkn_cielo_pix_for_woocommerce_settings`) e usava o status de conclusão errado.
 * Correção: a rota `clearOrderLogs` validava apenas o `gateway_id` como texto; um valor vazio apagava a meta de log de todos os gateways. Agora há lista de gateways permitidos e resposta 400 para valor inválido.

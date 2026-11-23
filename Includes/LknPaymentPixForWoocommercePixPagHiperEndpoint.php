@@ -27,7 +27,7 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
     public function verifyPix($request)
     {
         // SECURITY: public route that triggers an outbound PagHiper API call.
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('paghiper_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('paghiper_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 20, 60)) {
             return new WP_REST_Response(array(
                 'status' => 'error',
                 'message' => 'Too many requests'
@@ -201,7 +201,7 @@ class LknPaymentPixForWoocommercePixPagHiperEndpoint
 
     public function checkPaymentStatus($request)
     {
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('paghiper_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 120, 60)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('paghiper_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
             return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
         }
 

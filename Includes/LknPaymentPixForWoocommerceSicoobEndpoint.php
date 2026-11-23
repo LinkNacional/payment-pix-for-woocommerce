@@ -410,7 +410,7 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
      */
     public function verify_sicoob_pix_status($request)
     {
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('sicoob_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 120, 60)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('sicoob_status_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
             return new WP_REST_Response(array('status' => 'error', 'message' => 'Too many requests'), 429);
         }
 
@@ -652,7 +652,7 @@ class LknPaymentPixForWoocommerceSicoobEndpoint
     public function handle_sicoob_pix_webhook($request)
     {
         // SECURITY: public route that triggers an outbound bank API call.
-        if (LknPaymentPixForWoocommerceHelper::isRateLimited('sicoob_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 30, 60)) {
+        if (LknPaymentPixForWoocommerceHelper::isRateLimited('sicoob_webhook_ip_' . LknPaymentPixForWoocommerceHelper::getRequestIp(), 20, 60)) {
             return new WP_REST_Response(array(
                 'status' => 'error',
                 'message' => 'Too many requests'
