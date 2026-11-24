@@ -65,7 +65,7 @@ Start selling with Pix today and boost your conversions in the Brazilian market!
 
 == Recommended Integrations ==
 
-Please note that this plugin provides a direct integration for Pix Key, PagHiper, C6 Bank, SICOOB Bank, and Bradesco Bank. If you need to process Pix payments through other major Brazilian gateways, we recommend the following official plugins:
+The plugin ships direct integrations for Pix Key, PagHiper, C6, SICOOB, Bradesco, Cielo, Rede, Banco do Brasil, Asaas and Getnet. If you need to process Pix payments through other major Brazilian gateways, we recommend the following official plugins:
 
 * **Payment Method Discounts:** To configure discounts based on payment methods, we recommend using the [Link Invoice for WooCommerce](https://br.wordpress.org/plugins/invoice-payment-for-woocommerce/) plugin.
 * **Cielo:** To accept Pix payments through the Cielo gateway, we recommend using the [Cielo para WooCommerce](https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/) plugin.
@@ -78,7 +78,7 @@ For this plugin to work correctly, you will need:
 
 * WordPress version 5.0 or later.
 * WooCommerce version 5.0 or later.
-* PHP version 7.4 or later.
+* PHP version 8.2 or later.
 * An active SSL Certificate is highly recommended for secure transactions.
 
 
