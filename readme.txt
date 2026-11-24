@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 1.14.2
+Stable tag: 1.14.3
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -219,6 +219,14 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+= 1.14.3 - 2026/11/24 =
+* Fix: the certificate upload for C6, Bradesco and Banco do Brasil validates the file content instead of its extension. The banks deliver the certificate and key with no extension in the name, and the previous validation rejected them with "Invalid file extension". The certificate is now recognized by `openssl_x509_read()` and the key by `openssl_pkey_get_private()`; files that are not valid PEM are still rejected.
+* Fix: saving the settings with the certificates filled in wiped the other fields (credentials, Pix key, environment). The save replaced the whole option with whatever arrived in the request. Settings are now merged with the existing ones and an empty payload is rejected with HTTP 400 instead of overwriting everything (C6, Bradesco and Banco do Brasil).
+* Fix: the settings page reloaded when clicking "Save changes" because the script looked for a form with `id="mainform"` that the plugin does not render. The submit is now intercepted and sent over AJAX (C6, Cielo, Rede, Sicoob, Bradesco, Banco do Brasil, Asaas, Getnet, PagHiper and Pix).
+* Security: filename validation, the 2 MB limit and the PHP code block on the content remain active on the certificate upload.
+* Tweak: removed the extension and MIME parameters that were no longer used by the validation functions.
+* Tests: new feature test suite covering the certificate validation on the three gateways, with cases for a file without extension, plain text, disguised PHP code, empty file and path traversal.
+
 = 1.14.2 - 2026/11/23 =
 * Security: inbound rate limiting on public routes, a sliding window of 30 requests per minute per IP on the webhooks (C6, Bradesco, Banco do Brasil, Sicoob, PagHiper and Getnet) and 40 per minute on the status check routes, answering HTTP 429 when exceeded. When the limit is crossed the IP is blocked for 10 minutes and the site administrators receive an alert email.
 * Security: the amount reported by the institution is compared with the order total before confirmation (C6, Bradesco, Banco do Brasil, Sicoob and Asaas). An amount below the total keeps the order pending, writes an order note and stores the `_<gateway>_amount_mismatch` metadata.
@@ -351,6 +359,9 @@ If you need help or have questions, please post them in the [support forum](http
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.14.3 =
+Fix: uploading the certificates no longer wipes the other gateway settings, the settings page no longer reloads on save, and the certificate files sent by the banks without an extension are now accepted. Update recommended.
+
 = 1.14.2 =
 Security update: inbound rate limiting on the public webhook and status routes, plus the amount reported by the bank is compared with the order total before a payment is confirmed. Update as soon as possible.
 

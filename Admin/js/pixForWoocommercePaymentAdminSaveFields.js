@@ -1,6 +1,14 @@
 jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e) {
+    // Intercepta o submit imediatamente: sem isto o form é enviado e a página recarrega
+    e.preventDefault();
+
+    // O formulário do gateway não tem id="mainform"; usa o form mais próximo do botão
+    var form = jQuery(this).closest('form')[0] || document.querySelector('form#mainform');
+    if (!form) {
+        return;
+    }
+
     // Primeiro verifica validação HTML5
-    var form = jQuery('form#mainform')[0];
     if (form.checkValidity && !form.checkValidity()) {
         var firstInvalidField = form.querySelector(':invalid');
         document.documentElement.style.scrollBehavior = 'smooth';
@@ -15,9 +23,6 @@ jQuery(document).on('click', '.admin-gateway-submit-wrapper button', function (e
         }
         return;
     }
-
-    // Se chegou até aqui, a validação HTML5 passou
-    e.preventDefault();
 
     var settings = {};
     var formData = new FormData();

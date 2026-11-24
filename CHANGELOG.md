@@ -1,3 +1,11 @@
+# 1.14.3 - 24/11/2026
+* Correção: o upload de certificados do C6, Bradesco e Banco do Brasil valida o conteúdo do arquivo em vez da extensão. Os bancos enviam o certificado e a chave sem extensão no nome, e a validação anterior recusava esses arquivos com a mensagem "Extensão de arquivo inválida". Agora o certificado é reconhecido por `openssl_x509_read()` e a chave por `openssl_pkey_get_private()`; arquivos que não são PEM válido continuam sendo recusados.
+* Correção: salvar as configurações com os certificados preenchidos zerava os demais campos (credenciais, chave Pix, ambiente). O save gravava a opção inteira apenas com o que chegava na requisição. Agora as configurações são mescladas com as já existentes e um envio sem dados é recusado com HTTP 400, em vez de sobrescrever tudo (C6, Bradesco e Banco do Brasil).
+* Correção: a página de configurações dava refresh ao clicar em "Salvar alterações", porque o script procurava um formulário com `id="mainform"` que o plugin não gera. O envio passou a ser interceptado e enviado por AJAX (C6, Cielo, Rede, Sicoob, Bradesco, Banco do Brasil, Asaas, Getnet, PagHiper e Pix).
+* Segurança: validação de nome, limite de 2 MB e bloqueio de código PHP no conteúdo continuam ativos no upload dos certificados.
+* Ajuste: removidos os parâmetros de extensão e MIME que deixaram de ser usados nas funções de validação.
+* Testes: nova suíte de testes de feature cobrindo a validação de certificado nos três gateways, com casos de arquivo sem extensão, texto comum, código PHP disfarçado, arquivo vazio e path traversal.
+
 # 1.14.2 - 23/11/2026
 * Segurança: rate limit de entrada nas rotas públicas — janela deslizante de 30 requisições por minuto por IP nos webhooks (C6, Bradesco, Banco do Brasil, Sicoob, PagHiper e Getnet) e de 40 por minuto nas rotas de consulta de status, com resposta HTTP 429. Ao exceder, o IP fica bloqueado por 10 minutos e os administradores do site recebem um e-mail de alerta.
 * Segurança: o valor informado pela instituição passa a ser comparado com o total do pedido antes da confirmação (C6, Bradesco, Banco do Brasil, Sicoob e Asaas). Divergência para menos mantém o pedido pendente, registra a nota e grava a meta `_<gateway>_amount_mismatch`.
