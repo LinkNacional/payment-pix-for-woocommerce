@@ -12,6 +12,9 @@
         <testsuite name="unit">
             <directory suffix=".php">tests/unit</directory>
         </testsuite>
+        <testsuite name="feature">
+            <directory suffix=".php">tests/feature</directory>
+        </testsuite>
     </testsuites>
 
     <php>

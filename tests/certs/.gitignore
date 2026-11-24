@@ -1,0 +1,5 @@
+# Bloqueia qualquer certificado/chave local nesta pasta.
+# So o README e este .gitignore sao versionados.
+*
+!.gitignore
+!README.md
