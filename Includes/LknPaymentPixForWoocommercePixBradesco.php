@@ -740,6 +740,14 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
         // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
         $settings = isset($_POST['settings']) ? json_decode(wp_unslash($_POST['settings']), true) : [];
 
+        // Rejeita payload ausente/vazio ANTES de sanitizar.
+        // Sem esta checagem o foreach nao roda, o guard nao pega array
+        // vazio e o update_option grava a option inteira apenas com os
+        // certificados, apagando credenciais e demais campos.
+        if (!is_array($settings) || empty($settings)) {
+            wp_send_json_error(['message' => __('Invalid settings data', 'payment-gateway-pix-for-woocommerce')], 400);
+        }
+
         foreach ($settings as $key => $value) {
             if (is_string($value)) {
                 $settings[$key] = sanitize_text_field($value);
@@ -822,7 +830,13 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
         }
 
         // Save settings to database
-        update_option('woocommerce_lkn_pix_bradesco_settings', $settings);
+        $existing_settings = get_option('woocommerce_lkn_pix_bradesco_settings', []);
+        if (!is_array($existing_settings)) {
+            $existing_settings = [];
+        }
+        // Merge: campos ausentes no payload (certificados legados, opcoes
+        // novas) nao podem ser zerados pelo save.
+        update_option('woocommerce_lkn_pix_bradesco_settings', array_merge($existing_settings, $settings));
 
         wp_send_json_success(['message' => __('Settings saved successfully!', 'payment-gateway-pix-for-woocommerce')]);
     }
@@ -1164,12 +1178,10 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     
     /**
      * SECURITY: Validate certificate file uploads
-     * Prevents upload of malicious files by checking extensions and MIME types
+     * Prevents upload of malicious files by validating the file content
      */
     private function validate_certificate_uploads() 
     {
-        $allowed_extensions = ['pem', 'key', 'crt', 'txt'];
-        
         // Validate .pem/.crt file if uploaded
         $cert_filename = sanitize_text_field(wp_unslash($_FILES['certificate_cert']['name'] ?? ''));
         if (!empty($cert_filename)) {
@@ -1181,8 +1193,7 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
             ];
             $this->validate_single_certificate_file(
                 $cert_file_data,
-                'cert',
-                $allowed_extensions
+                'cert'
             );
         }
 
@@ -1197,8 +1208,7 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
             ];
             $this->validate_single_certificate_file(
                 $key_file_data,
-                'key',
-                $allowed_extensions
+                'key'
             );
         }
     }
@@ -1206,57 +1216,71 @@ class LknPaymentPixForWoocommercePixBradesco extends WC_Payment_Gateway
     /**
      * SECURITY: Validate a single certificate file
      */
-    private function validate_single_certificate_file($file, $expected_type, $allowed_extensions)
+    private function validate_single_certificate_file($file, $expected_type)
     {
-        // Check file size limit (2MB max)
+        $error = $this->certificate_upload_error($file, $expected_type);
+        if ($error !== '') {
+            wp_send_json_error(['message' => $error], 400);
+        }
+    }
+
+    /**
+     * SECURITY: Validate a certificate upload and return the error message.
+     *
+     * Returns an empty string when the file is acceptable. The rules are kept
+     * apart from the AJAX response so they can be covered by tests.
+     */
+    private function certificate_upload_error($file, $expected_type)
+    {
         $max_size = 2 * 1024 * 1024; // 2MB in bytes
-        if ($file['size'] > $max_size) {
-            wp_send_json_error(['message' => __('Certificate file is too large. Maximum size is 2MB.', 'payment-gateway-pix-for-woocommerce')], 400);
+        if (!empty($file['size']) && $file['size'] > $max_size) {
+            return __('Certificate file is too large. Maximum size is 2MB.', 'payment-gateway-pix-for-woocommerce');
         }
 
-        // Validate file extension (file data already sanitized)
-        $filename = $file['name'];
-        $file_extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-        
-        if (!in_array($file_extension, $allowed_extensions)) {
-            wp_send_json_error([
-                'message' => __('Invalid file extension. Only .pem, .crt, .key, and .txt files are allowed.', 'payment-gateway-pix-for-woocommerce')
-            ], 400);
+        // Reject filenames that try to escape the upload directory
+        $filename = isset($file['name']) ? $file['name'] : '';
+        if (strpos($filename, '..') !== false || strpos($filename, '/') !== false || strpos($filename, '\\') !== false) {
+            return __('Invalid filename.', 'payment-gateway-pix-for-woocommerce');
         }
 
-        // Validate expected type matches extension
-        $valid_extension = false;
-        if ($expected_type === 'cert' && in_array($file_extension, ['pem', 'crt', 'txt'])) {
-            $valid_extension = true;
-        } elseif ($expected_type === 'key' && in_array($file_extension, ['key', 'pem', 'txt'])) {
-            $valid_extension = true;
+        $file_content = isset($file['tmp_name']) ? @file_get_contents($file['tmp_name']) : false;
+        if ($file_content === false || trim($file_content) === '') {
+            return __('Could not read the uploaded certificate file.', 'payment-gateway-pix-for-woocommerce');
         }
-        
-        if (!$valid_extension) {
-            if ($expected_type === 'cert') {
-                wp_send_json_error([
-                    'message' => __('File type mismatch. Expected .pem, .crt or .txt file for certificate.', 'payment-gateway-pix-for-woocommerce')
-                ], 400);
+
+        // Additional security: reject embedded PHP code
+        if (preg_match('/<\?php|<\?=/i', $file_content)) {
+            return __('Invalid certificate file content detected.', 'payment-gateway-pix-for-woocommerce');
+        }
+
+        // SECURITY: identify the file by its content, not by its extension.
+        // Banks deliver the certificate and key without any extension in the name.
+        $openssl_available = function_exists('openssl_x509_read') && function_exists('openssl_pkey_get_private');
+        $is_certificate = in_array($expected_type, ['crt', 'cert'], true);
+
+        if ($is_certificate) {
+            if ($openssl_available) {
+                $valid = @openssl_x509_read($file_content) !== false;
             } else {
-                wp_send_json_error([
-                    'message' => __('File type mismatch. Expected .key, .pem or .txt file for private key.', 'payment-gateway-pix-for-woocommerce')
-                ], 400);
+                $valid = stripos($file_content, '-----BEGIN CERTIFICATE-----') !== false;
+            }
+            if (!$valid) {
+                return __('The uploaded file is not a valid X.509 certificate in PEM format.', 'payment-gateway-pix-for-woocommerce');
+            }
+        } else {
+            if ($openssl_available) {
+                $valid = @openssl_pkey_get_private($file_content) !== false;
+            } else {
+                $valid = stripos($file_content, 'PRIVATE KEY-----') !== false;
+            }
+            if (!$valid) {
+                return __('The uploaded file is not a valid PEM private key.', 'payment-gateway-pix-for-woocommerce');
             }
         }
 
-        // Validate filename doesn't contain path traversal attempts
-        if (strpos($filename, '..') !== false || strpos($filename, '/') !== false || strpos($filename, '\\') !== false) {
-            wp_send_json_error(['message' => __('Invalid filename.', 'payment-gateway-pix-for-woocommerce')], 400);
-        }
-
-        // Additional security: Check for PHP code in the file content
-        $file_content = file_get_contents($file['tmp_name']);
-        if ($file_content && preg_match('/<\?php|<\?=/i', $file_content)) {
-            wp_send_json_error([
-                'message' => __('Invalid certificate file content detected.', 'payment-gateway-pix-for-woocommerce')
-            ], 400);
-        }
+        return '';
     }
+
 
     /**
      * Substitui o ID do gateway pelo título nas notas dos pedidos
