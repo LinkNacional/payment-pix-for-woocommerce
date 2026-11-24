@@ -254,20 +254,6 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_sub_title' => esc_attr__('Your registered Pix key at C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Your Pix key registered at C6 Bank.', 'payment-gateway-pix-for-woocommerce'),
             ),
-            'client_id' => array(
-                'title' => esc_attr__('C6 Client ID', 'payment-gateway-pix-for-woocommerce'),
-                'type' => 'password',
-                'custom_attributes' => array(
-                    'required' => 'required'
-                ),
-                'description' => esc_attr__('Enter your C6 Client ID.', 'payment-gateway-pix-for-woocommerce'),
-                'desc_tip' => true,
-                'default' => '',
-                'block_title' => esc_attr__('Client ID', 'payment-gateway-pix-for-woocommerce'),
-                'block_sub_title' => esc_attr__('Provided by C6 Bank for API access.', 'payment-gateway-pix-for-woocommerce'),
-                'input_description' => esc_attr__('Your C6 Bank Client ID.', 'payment-gateway-pix-for-woocommerce'),
-                'join' => 'pix_key'
-            ),
             'client_secret' => array(
                 'title' => esc_attr__('C6 Client Secret', 'payment-gateway-pix-for-woocommerce'),
                 'type' => 'password',
@@ -280,6 +266,20 @@ class LknPaymentPixForWoocommercePixC6 extends WC_Payment_Gateway
                 'block_title' => esc_attr__('Client Secret', 'payment-gateway-pix-for-woocommerce'),
                 'block_sub_title' => esc_attr__('Provided by C6 Bank for API access.', 'payment-gateway-pix-for-woocommerce'),
                 'input_description' => esc_attr__('Your C6 Bank Client Secret.', 'payment-gateway-pix-for-woocommerce'),
+                'join' => 'pix_key'
+            ),
+            'client_id' => array(
+                'title' => esc_attr__('C6 Client ID', 'payment-gateway-pix-for-woocommerce'),
+                'type' => 'password',
+                'custom_attributes' => array(
+                    'required' => 'required'
+                ),
+                'description' => esc_attr__('Enter your C6 Client ID.', 'payment-gateway-pix-for-woocommerce'),
+                'desc_tip' => true,
+                'default' => '',
+                'block_title' => esc_attr__('Client ID', 'payment-gateway-pix-for-woocommerce'),
+                'block_sub_title' => esc_attr__('Provided by C6 Bank for API access.', 'payment-gateway-pix-for-woocommerce'),
+                'input_description' => esc_attr__('Your C6 Bank Client ID.', 'payment-gateway-pix-for-woocommerce'),
                 'join' => 'pix_key'
             ),
             'certificate_crt_path' => array(
