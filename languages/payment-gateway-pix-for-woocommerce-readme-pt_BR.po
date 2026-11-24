@@ -1,0 +1,1059 @@
+# Translation of Plugins - Pix for WooCommerce - Stable Readme (latest release) in Portuguese (Brazil)
+# This file is distributed under the same license as the Plugins - Pix for WooCommerce - Stable Readme (latest release) package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-11-24 16:58:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: pt_BR\n"
+"Project-Id-Version: Plugins - Pix for WooCommerce - Stable Readme (latest release)\n"
+
+#. Short description.
+#, gp-priority: high
+msgid "Accept Pix payments via Key, PagHiper, C6, SICOOB, Bradesco, Cielo, Rede, Banco do Brasil, Asaas, or Getnet. The complete Pix solution for WooCommerce &hellip;"
+msgstr "Receba pagamentos Pix por chave Pix, PagHiper, C6, SICOOB, Bradesco, Cielo, Rede, Banco do Brasil, Asaas ou Getnet. A solução completa de Pix para o WooCommerce &hellip;"
+
+#. Plugin name.
+#, gp-priority: high
+msgid "Pix for WooCommerce"
+msgstr "PIX para WooCommerce"
+
+#. Found in description list item.
+msgid "<strong>Getnet Pix Gateway:</strong> Accept Pix payments through Getnet (Santander), with automatic order confirmation driven by the Getnet payment notification."
+msgstr "<strong>Gateway Getnet Pix:</strong> receba pagamentos Pix pela Getnet (Santander), com confirmação automática disparada pela notificação de pagamento da Getnet."
+
+#. Found in description list item.
+msgid "<strong>Asaas Pix Gateway:</strong> Accept Pix payments through <a href=\"https://www.asaas.com\">Asaas</a>, a Brazilian payments platform, with automatic order confirmation."
+msgstr "<strong>Gateway Asaas Pix:</strong> receba pagamentos Pix pela <a href=\"https://www.asaas.com\">Asaas</a>, plataforma brasileira de pagamentos, com confirmação automática do pedido."
+
+#. Found in description list item.
+msgid "<strong>Banco do Brasil Bank Integration:</strong> Perfect for Banco do Brasil BB Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation."
+msgstr "<strong>Integração Banco do Brasil:</strong> ideal para clientes do Banco do Brasil. Conecte sua conta para gerar cobranças Pix e ter confirmação automática do pagamento em tempo real."
+
+#. Found in description list item.
+msgid "<strong>Getnet Pix Gateway</strong>"
+msgstr "<strong>Gateway Getnet Pix</strong>"
+
+#. Found in description list item.
+msgid "<strong>Asaas Pix Gateway</strong>"
+msgstr "<strong>Gateway Asaas Pix</strong>"
+
+#. Found in description list item.
+msgid "<strong>Bank BB Integration - Banco do Brasil Pix API</strong>"
+msgstr "<strong>Integração Banco do Brasil - API Pix do BB</strong>"
+
+#. Found in faq list item.
+msgid "<strong>For Bradesco Bank:</strong> You will need to generate <code>Client ID</code> and <code>Client Secret</code> credentials for API access, as well as upload mTLS certificates (.cert and .key files). This process is done within your Bradesco Bank business account portal. Please refer to Bradesco Bank's official documentation for API credentials."
+msgstr "<strong>Para o Banco Bradesco:</strong> Você precisará gerar as credenciais <code>ID do Cliente</code> e <code>Segredo do Cliente</code> para acesso à API, além de enviar certificados mTLS (.cert e .key). Esse processo é concluído dentro do portal de sua conta comercial do Banco Bradesco. Consulte a documentação oficial do Banco Bradesco para obter as credenciais da API."
+
+#. Found in faq list item.
+msgid "<strong>Bradesco Bank:</strong> This is the perfect choice if you are a Bradesco Bank client. It offers a direct, secure, and automated integration with your bank account, also with automatic payment confirmation."
+msgstr "<strong>Banco Bradesco:</strong> Esta é a escolha perfeita se você é cliente do Banco Bradesco. Ele oferece uma integração direta, segura e automatizada com sua conta bancária, além de confirmação automática de pagamento."
+
+#. Found in faq header.
+msgid "Where do I find my API credentials for PagHiper, C6 Bank, SICOOB Bank, or Bradesco Bank?"
+msgstr "Onde encontro minhas credenciais de API para PagHiper, C6 Bank, Banco SICOOB ou Banco Bradesco?"
+
+#. Found in faq header.
+msgid "Which integration method should I use: Pix Key, PagHiper, C6 Bank, SICOOB Bank, or Bradesco Bank?"
+msgstr "Qual método de integração devo usar: Pix Key, PagHiper, C6 Bank, Banco SICOOB ou Banco Bradesco?"
+
+#. Found in description paragraph.
+msgid "<strong>For Pix Bradesco:</strong>"
+msgstr "<strong>Para Pix Bradesco:</strong>"
+
+#. Found in description list item.
+msgid "Enter your registered <strong>Pix Key</strong> at Bradesco."
+msgstr "Digite sua <strong>Chave Pix</strong> cadastrada no Bradesco."
+
+#. Found in description list item.
+msgid "Upload your Bradesco mTLS certificates (.cert and .key files)."
+msgstr "Envie seus certificados mTLS do Bradesco (.cert e arquivos .key)."
+
+#. Found in description list item.
+msgid "Input your Bradesco Bank API credentials: <strong>Client ID</strong> and <strong>Client Secret</strong>."
+msgstr "Insira suas credenciais da API do Banco Bradesco: <strong>ID do Cliente</strong> e <strong>Segredo do Cliente</strong>."
+
+#. Found in description list item.
+msgid "<strong>Pix Bradesco</strong>"
+msgstr "<strong>Pix Bradesco</strong>"
+
+#. Found in description list item.
+msgid "<strong>Bradesco Bank Integration:</strong> Perfect for Bradesco Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation."
+msgstr "<strong>Integração com o Banco Bradesco:</strong> Perfeito para os clientes do Banco Bradesco. Conecte sua conta diretamente para geração de cobranças Pix sem interrupções e confirmação automática de pagamento em tempo real."
+
+#. Found in description list item.
+msgid "<strong>Bradesco Bank Integration</strong>"
+msgstr "<strong>Integração do Banco Bradesco</strong>"
+
+#. Found in faq list item.
+msgid "<strong>For SICOOB Bank:</strong> You will need to obtain <code>Client ID</code> and <code>Access Token</code> credentials for API access. This process is done within your SICOOB Bank business account portal. Please refer to SICOOB Bank's official documentation for API credentials."
+msgstr "<strong>Para o Banco SICOOB:</strong> Você precisará obter as credenciais de <code>ID do Cliente</code> e <code>Token de Acesso</code> para acesso à API. Esse processo é concluído dentro do portal de sua conta comercial no Banco SICOOB. Por favor, consulte a documentação oficial do Banco SICOOB para as credenciais da API."
+
+#. Found in faq list item.
+msgid "<strong>SICOOB Bank:</strong> This is the perfect choice if you are a SICOOB Bank client. It offers a direct, secure, and automated integration with your bank account, also with automatic payment confirmation."
+msgstr "<strong>Banco SICOOB:</strong> Esta é a escolha perfeita se você é cliente do Banco SICOOB. Ele oferece uma integração direta, segura e automatizada com sua conta bancária, além de confirmação automática de pagamento."
+
+#. Found in description paragraph.
+msgid "<strong>For Pix SICOOB:</strong>"
+msgstr "<strong>Para Pix SICOOB:</strong>"
+
+#. Found in description list item.
+msgid "Enter your registered <strong>Pix Key</strong> at SICOOB."
+msgstr "Digite sua <strong>Chave Pix</strong> cadastrada no SICOOB."
+
+#. Found in description list item.
+msgid "Input your SICOOB Bank API credentials: <strong>Client ID</strong> and <strong>Access Token</strong>."
+msgstr "Insira suas credenciais da API do Banco SICOOB: <strong>ID do Cliente</strong> e <strong>Token de Acesso</strong>."
+
+#. Found in description list item.
+msgid "<strong>Pix SICOOB</strong>"
+msgstr "<strong>Pix SICOOB</strong>"
+
+#. Found in description list item.
+msgid "<strong>SICOOB Bank Integration:</strong> Perfect for SICOOB Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation."
+msgstr "<strong>Integração com o Banco SICOOB:</strong> Perfeito para os clientes do Banco SICOOB. Conecte sua conta diretamente para geração de cobranças Pix sem interrupções e confirmação automática de pagamento em tempo real."
+
+#. Found in description list item.
+msgid "<strong>SICOOB Bank Integration</strong>"
+msgstr "<strong>Integração do Banco SICOOB</strong>"
+
+#. Found in description paragraph.
+msgid "<strong>For Rede Pix Gateway:</strong>"
+msgstr "<strong>Para o Gateway Rede Pix:</strong>"
+
+#. Found in description paragraph.
+msgid "<strong>For Cielo Pix Gateway:</strong>"
+msgstr "<strong>Para o Gateway Cielo Pix:</strong>"
+
+#. Found in description list item.
+msgid "Input your Rede <strong>Pv</strong> and <strong>Token</strong> (found in your Rede dashboard)."
+msgstr "Digite sua Rede <strong>Pv</strong> e <strong>Token</strong> (encontrados no painel da sua Rede)."
+
+#. Found in description list item.
+msgid "Input your Cielo <strong>Merchant Id</strong> and <strong>Merchant Key</strong> (found in your Cielo dashboard)."
+msgstr "Insira seu <strong>Merchant Id</strong> e <strong>Merchant Key</strong> (encontrados em seu painel da Cielo)."
+
+#. Found in description list item.
+msgid "<strong>Payment Method Discounts:</strong> To configure discounts based on payment methods, we recommend using the <a href=\"https://br.wordpress.org/plugins/invoice-payment-for-woocommerce/\">Link Invoice for WooCommerce</a> plugin."
+msgstr "<strong>Descontos por Método de Pagamento:</strong> Para configurar descontos com base nos métodos de pagamento, recomendamos usar o plugin <a href=\"https://br.wordpress.org/plugins/invoice-payment-for-woocommerce/\">Link Invoice for WooCommerce</a>."
+
+#. Found in description list item.
+msgid "<strong>Rede Pix Gateway:</strong> Accept Pix payments through Rede (Itaú), with automatic order confirmation and robust integration."
+msgstr "<strong>Rede Pix Gateway:</strong> Aceite pagamentos Pix através da Rede (Itaú), com confirmação automática de pedidos e integração robusta."
+
+#. Found in description list item.
+msgid "<strong>Cielo Pix Gateway:</strong> Accept Pix payments through Cielo, one of Brazil's largest payment processors, with automatic order confirmation."
+msgstr "<strong>Cielo Pix Gateway:</strong> Aceite pagamentos Pix através da Cielo, um dos maiores processadores de pagamento do Brasil, com confirmação automática de pedidos."
+
+#. Found in description list item.
+msgid "<strong>Rede Pix Gateway</strong>"
+msgstr "<strong>Rede Pix Gateway</strong>"
+
+#. Found in description list item.
+msgid "<strong>Cielo Pix Gateway</strong>"
+msgstr "<strong>Cielo Pix Gateway</strong>"
+
+#. Found in description list item.
+msgid "<strong>C6 Bank Integration</strong>"
+msgstr "<strong>Integração do Banco C6</strong>"
+
+#. Found in description list item.
+msgid "<strong>PagHiper Gateway</strong>"
+msgstr "<strong>PagHiper Gateway</strong>"
+
+#. Found in description list item.
+msgid "<strong>Direct Pix Key</strong>"
+msgstr "<strong>Chave Pix Direta</strong>"
+
+#. Found in faq list item.
+msgid "<strong>For C6 Bank:</strong> You will need to generate <code>Client ID</code> and <code>Client Secret</code> credentials for API access. This process is done within your C6 Bank business account portal. Please refer to C6 Bank's official documentation for API credentials."
+msgstr "<strong>Para o C6 Bank:</strong> Você precisará gerar as credenciais <code>ID do Cliente</code> e <code>Segredo do Cliente</code> para acesso à API. Esse processo é concluído dentro do portal da sua conta empresarial do C6 Bank. Consulte a documentação oficial do C6 Bank para obter as credenciais da API."
+
+#. Found in faq list item.
+msgid "<strong>For PagHiper:</strong> You can find your <code>apiKey</code> and <code>token</code> by logging into your PagHiper account dashboard, usually in a section called \"Credenciais\" or \"API\"."
+msgstr "<strong>Para PagHiper:</strong> Você pode encontrar sua <code>apiKey</code> e <code>token</code> ao acessar o painel da sua conta PagHiper, geralmente em uma seção chamada \"Credenciais\" ou \"API\"."
+
+#. Found in faq list item.
+msgid "<strong>Yes, absolutely.</strong> An SSL Certificate is essential for any e-commerce store. It encrypts the data between your customer's browser and your server, ensuring security and building trust. WooCommerce itself recommends (and often requires) an active SSL certificate to handle payments safely."
+msgstr "<strong>Sim, absolutamente.</strong> Um Certificado SSL é essencial para qualquer loja de comércio eletrônico. Ele criptografa os dados entre o navegador do seu cliente e o seu servidor, garantindo segurança e construindo confiança. O WooCommerce em si recomenda (e muitas vezes exige) um certificado SSL ativo para lidar com pagamentos de forma segura."
+
+#. Found in faq list item.
+msgid "However, the payment services you connect to may have their own transaction fees. C6 Bank, SICOOB Bank, Bradesco Bank, and PagHiper have their own pricing plans for processing payments. The direct Pix Key method is usually subject to the fees of your own bank account for receiving payments. Please consult your payment provider for details."
+msgstr "No entanto, os serviços de pagamento aos quais você se conecta podem ter suas próprias taxas de transação. O C6 Bank, o Banco SICOOB, o Banco Bradesco e o PagHiper têm seus próprios planos de preços para processamento de pagamentos. O método direto de Chave Pix geralmente está sujeito às taxas da sua própria conta bancária para receber pagamentos. Consulte seu provedor de pagamento para mais detalhes."
+
+#. Found in faq list item.
+msgid "The plugin itself is free and open-source, released under the GPL license."
+msgstr "O plugin em si é gratuito e de código aberto, lançado sob a licença GPL."
+
+#. Found in faq list item.
+msgid "<strong>No, for the Pix Key method.</strong> This method only generates a QR Code for your key. You will need to manually verify that you have received the payment in your bank account and then update the order status yourself in WooCommerce."
+msgstr "<strong>Não, para o método de Chave Pix.</strong> Este método apenas gera um QR Code para a sua chave. Você precisará verificar manualmente que recebeu o pagamento em sua conta bancária e então atualizar o status do pedido você mesmo no WooCommerce."
+
+#. Found in faq list item.
+msgid "<strong>Yes, for PagHiper, C6 Bank, SICOOB Bank, and Bradesco Bank integrations.</strong> These methods communicate directly with the payment provider's API to confirm payments in real-time and update the order status automatically (e.g., from \"Pending payment\" to \"Processing\")."
+msgstr "<strong>Sim, para integrações com PagHiper, C6 Bank, Banco SICOOB e Bradesco.</strong> Esses métodos se comunicam diretamente com a API do provedor de pagamento para confirmar os pagamentos em tempo real e atualizar o status do pedido automaticamente (por exemplo, de \"Pagamento pendente\" para \"Processando\")."
+
+#. Found in faq list item.
+msgid "<strong>C6 Bank:</strong> This is the perfect choice if you are a C6 Bank client. It offers a direct, secure, and automated integration with your bank account, also with automatic payment confirmation."
+msgstr "<strong>C6 Bank:</strong> Esta é a escolha perfeita se você é cliente do C6 Bank. Ele oferece uma integração direta, segura e automatizada com sua conta bancária, também com confirmação de pagamento automática."
+
+#. Found in faq list item.
+msgid "<strong>PagHiper:</strong> Choose this if you want a robust and automated solution that works with any Brazilian bank. PagHiper handles the charge generation and confirms the payment for you, automatically updating the order status in WooCommerce."
+msgstr "<strong>PagHiper:</strong> Escolha esta opção se você deseja uma solução robusta e automatizada que funcione com qualquer banco brasileiro. O PagHiper cuida da geração da cobrança e confirma o pagamento para você, atualizando automaticamente o status do pedido no WooCommerce."
+
+#. Found in faq list item.
+msgid "<strong>Pix Key:</strong> Choose this for the simplest and quickest setup. It's ideal if you are just starting or have a low volume of sales and don't mind confirming payments manually by checking your bank statement."
+msgstr "<strong>Chave Pix:</strong> Escolha esta opção para a configuração mais simples e rápida. É ideal se você está iniciando ou tem um baixo volume de vendas e não se importa em confirmar os pagamentos manualmente, marcando seu extrato bancário."
+
+#. Found in faq list item.
+msgid "This depends on your needs:"
+msgstr "Isto depende das suas necessidades:"
+
+#. Found in faq header.
+msgid "Do I need an SSL Certificate on my website?"
+msgstr "Eu preciso de um Certificado SSL no meu site?"
+
+#. Found in faq header.
+msgid "Is there any fee to use this plugin?"
+msgstr "Há alguma taxa para usar este plugin?"
+
+#. Found in faq header.
+msgid "Does the plugin automatically confirm payments and update the order status?"
+msgstr "O plugin confirma automaticamente os pagamentos e atualiza o status do pedido?"
+
+#. Found in installation paragraph.
+msgid "After activation, you can configure the plugin by navigating to <strong>WooCommerce &gt; Settings &gt; Payments</strong>."
+msgstr "Após a ativação, você pode configurar o plugin navegando até <strong>WooCommerce &gt; Configurações &gt; Pagamentos</strong>."
+
+#. Found in installation paragraph.
+msgid "There are two ways to install the Pix Payment Gateway for WooCommerce plugin:"
+msgstr "Existem duas maneiras de instalar o plugin Pix  Pagamento para o WooCommerce:"
+
+#. Found in installation list item.
+msgid "After the installation is complete, click the <strong>Activate Plugin</strong> button."
+msgstr "Após a instalação estar concluída, clique no botão <strong>Ativar Plugin</strong>."
+
+#. Found in installation list item.
+msgid "Click <strong>Install Now</strong>."
+msgstr "Clique em <strong>Instalar Agora</strong>."
+
+#. Found in installation list item.
+msgid "Click <strong>Choose File</strong> and select the <code>.zip</code> file you downloaded in step 1."
+msgstr "Clique em <strong>Escolher Arquivo</strong> e selecione o arquivo <code>.zip</code> que você baixou na etapa 1."
+
+#. Found in installation list item.
+msgid "At the top of the page, click the <strong>Upload Plugin</strong> button."
+msgstr "Na parte superior da página, clique no botão <strong>Enviar Plugin</strong>."
+
+#. Found in installation list item.
+msgid "Download the plugin's <code>.zip</code> file from the official WordPress.org plugin page."
+msgstr "Baixe o arquivo <code>.zip</code> do Plugin na página oficial do plugin no WordPress.org."
+
+#. Found in installation list item.
+msgid "Once the installation is complete, click the <strong>Activate</strong> button."
+msgstr "Assim que a instalação estiver concluída, clique no botão <strong>Ativar</strong>."
+
+#. Found in installation list item.
+msgid "Locate the plugin in the search results and click the <strong>Install Now</strong> button."
+msgstr "Localize o plugin nos resultados da pesquisa e clique no botão <strong>Instalar Agora</strong>."
+
+#. Found in installation list item.
+msgid "Use the search bar to find \"Pix Payment Gateway for WooCommerce\"."
+msgstr "Use a barra de pesquisa para encontrar \"Pix Payment Gateway for WooCommerce\"."
+
+#. Found in installation list item.
+msgid "In your WordPress admin panel, navigate to <strong>Plugins &gt; Add New</strong>."
+msgstr "No painel de administração do seu WordPress, navegue até <strong>Plugins &gt; Adicionar Novo</strong>."
+
+#. Found in installation header.
+msgid "Manual Upload via .zip File"
+msgstr "Envio manual via arquivo .zip"
+
+#. Found in installation header.
+msgid "From your WordPress Dashboard (Recommended)"
+msgstr "Do seu Painel do WordPress (Recomendado)"
+
+#. Found in description paragraph.
+msgid "If you need help or have questions, please post them in the <a href=\"https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/\">support forum</a> for the plugin on WordPress.org. We will be happy to assist you there."
+msgstr "Se você precisar de ajuda ou tiver dúvidas, por favor publique-as no <a href=\"https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/\">fórum de suporte</a> do plugin no WordPress.org. Estaremos felizes em ajudá-lo lá."
+
+#. Found in description paragraph.
+msgid "Thank you for being a part of our community!"
+msgstr "Obrigado por fazer parte da nossa comunidade!"
+
+#. Found in description paragraph.
+msgid "<a href=\"https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/reviews/#new-post\"><strong>Leave your review here!</strong></a>"
+msgstr "<a href=\"https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/reviews/#new-post\"><strong>Deixe sua avaliação aqui!</strong></a>"
+
+#. Found in description paragraph.
+msgid "Your feedback is invaluable to us. It not only helps other store owners discover the plugin but also motivates us to continue developing and improving it. A positive review is the best way to show your support for our work."
+msgstr "Seu comentário ou sugestão é inestimável para nós. Isso não apenas ajuda outros proprietários de lojas a descobrir o plugin, mas também nos motiva a continuar desenvolvendo e melhorando-o. Uma avaliação positiva é a melhor maneira de mostrar seu apoio ao nosso trabalho."
+
+#. Found in description paragraph.
+msgid "If you find the <strong>Pix Payment Gateway for WooCommerce</strong> plugin useful, please consider leaving a 5-star review on WordPress.org."
+msgstr "Se você achar o plugin <strong>Pix Payment Gateway for WooCommerce</strong> útil, por favor, considere deixar uma avaliação de 5 estrelas no WordPress.org."
+
+#. Found in description paragraph.
+msgid "Your configured Pix method will now be available for customers at checkout."
+msgstr "Seu método Pix configurado estará agora disponível para os clientes na finalização da compra."
+
+#. Found in description paragraph.
+msgid "<strong>For Pix C6:</strong>"
+msgstr "<strong>Para Pix C6:</strong>"
+
+#. Found in description paragraph.
+msgid "<strong>For Pix with PagHiper:</strong>"
+msgstr "<strong>Para Pix com PagHiper:</strong>"
+
+#. Found in description paragraph.
+msgid "<strong>For Pix Key:</strong>"
+msgstr "<strong>Para a Chave Pix:</strong>"
+
+#. Found in description paragraph.
+msgid "After clicking <strong>Manage</strong>, you will need to fill in the required information for your chosen method:"
+msgstr "Após clicar em <strong>Gerenciar</strong>, você precisará preencher as informações obrigatórias para o método escolhido:"
+
+#. Found in description paragraph.
+msgid "Configuring the plugin is straightforward. Follow these steps to set up your desired Pix payment method."
+msgstr "Configurar o plugin é simples. Siga estes passos para configurar o método de pagamento Pix desejado."
+
+#. Found in description paragraph.
+msgid "For this plugin to work correctly, you will need:"
+msgstr "Para que este plugin funcione corretamente, você precisará de:"
+
+#. Found in description paragraph.
+msgid "The plugin ships direct integrations for Pix Key, PagHiper, C6, SICOOB, Bradesco, Cielo, Rede, Banco do Brasil, Asaas and Getnet. If you need to process Pix payments through other major Brazilian gateways, we recommend the following official plugins:"
+msgstr "O plugin já traz integração direta para chave Pix, PagHiper, C6, SICOOB, Bradesco, Cielo, Rede, Banco do Brasil, Asaas e Getnet. Se você precisa processar pagamentos Pix por outros gateways brasileiros, recomendamos os plugins oficiais abaixo:"
+
+#. Found in description paragraph.
+msgid "Start selling with Pix today and boost your conversions in the Brazilian market!"
+msgstr "Inicie a venda com Pix hoje e aumente suas conversões no mercado brasileiro!"
+
+#. Found in description paragraph.
+msgid "<strong>Automatic QR Code Generation:</strong> A dynamic QR Code is generated for every order."
+msgstr "<strong>Geração automática de QR Code:</strong> Um QR Code dinâmico é gerado para cada pedido."
+
+#. Found in description paragraph.
+msgid "<strong>Ten Integration Modes:</strong> Choose the best way to receive Pix payments."
+msgstr "<strong>Dez modos de integração:</strong> escolha a melhor forma de receber pagamentos Pix."
+
+#. Found in description paragraph.
+msgid "Offer your customers a fast, secure, and modern checkout experience. This plugin allows you to receive Pix payments through ten different methods, giving you the flexibility to choose what works best for your business:"
+msgstr "Ofereça aos seus clientes uma experiência de checkout rápida, segura e moderna. O plugin permite receber pagamentos Pix por dez modalidades diferentes, para você escolher o que funciona melhor no seu negócio:"
+
+#. Found in description paragraph.
+msgid "Integrate <strong>Pix</strong>, Brazil's revolutionary instant payment system, into your <a href=\"https://www.linknacional.com.br/wordpress/woocommerce/\">WooCommerce</a> store with our powerful and flexible gateway plugin."
+msgstr "Integre o <strong>Pix</strong>, o revolucionário sistema de pagamento instantâneo do Brasil, em sua loja <a href=\"https://www.linknacional.com.br/wordpress/woocommerce/\">WooCommerce</a> com nosso poderoso e flexível plugin de gateway."
+
+#. Found in description list item.
+msgid "Adjust additional settings as needed."
+msgstr "Ajuste as configurações adicionais conforme necessário."
+
+#. Found in description list item.
+msgid "Input your C6 Bank API credentials: <strong>Client ID</strong> and <strong>Client Secret</strong>."
+msgstr "Insira suas credenciais da API do C6 Bank: <strong>ID do Cliente</strong> e <strong>Segredo do Cliente</strong>."
+
+#. Found in description list item.
+msgid "Configure any other available settings to your preference."
+msgstr "Configure outras configurações disponíveis de acordo com sua preferência."
+
+#. Found in description list item.
+msgid "Input your PagHiper <strong>API Key</strong> and <strong>Token</strong> (found in your PagHiper dashboard)."
+msgstr "Digite sua <strong>Chave de API</strong> e <strong>Token</strong> do PagHiper (encontrados no seu painel do PagHiper)."
+
+#. Found in description list item.
+msgid "Enter the <strong>Title</strong> and <strong>Description</strong>."
+msgstr "Digite o <strong>Título</strong> e a <strong>Descrição</strong>."
+
+#. Found in description list item.
+msgid "Click <strong>Save changes</strong>."
+msgstr "Clique em <strong>Salvar alterações</strong>."
+
+#. Found in description list item.
+msgid "Add your registered <strong>Pix Key</strong> (e.g., your e-mail, phone number, or CNPJ)."
+msgstr "Adicione sua <strong>Chave Pix</strong> cadastrada (por exemplo, seu e-mail, número de telefone ou CNPJ)."
+
+#. Found in description list item.
+msgid "Enter a <strong>Title</strong> and <strong>Description</strong> that will be shown to your customer at checkout."
+msgstr "Digite um <strong>Título</strong> e <strong>Descrição</strong> que serão mostrados ao seu cliente na finalização da compra."
+
+#. Found in description list item.
+msgid "Click the <strong>Manage</strong> button to enter its specific settings."
+msgstr "Clique no botão <strong>Gerenciar</strong> para digitar suas configurações específicas."
+
+#. Found in description list item.
+msgid "Enable your chosen method by using the toggle switch."
+msgstr "Ative o seu método escolhido usando o botão de alternância."
+
+#. Found in description list item.
+msgid "<strong>Pix C6</strong>"
+msgstr "<strong>Pix C6</strong>"
+
+#. Found in description list item.
+msgid "<strong>Pix with PagHiper</strong>"
+msgstr "<strong>Pix com PagHiper</strong>"
+
+#. Found in description list item.
+msgid "<strong>Pix Key</strong>"
+msgstr "<strong>Chave Pix</strong>"
+
+#. Found in description list item.
+msgid "You will see a list of all available payment gateways. Locate the one you want to configure:"
+msgstr "Você verá uma lista de todos os gateways de pagamento disponíveis. Localize aquele que deseja configurar:"
+
+#. Found in description list item.
+msgid "Click on the <strong>Payments</strong> tab."
+msgstr "Clique na aba <strong>Pagamentos</strong>."
+
+#. Found in description list item.
+msgid "In your WordPress admin area, go to <strong>WooCommerce &gt; Settings</strong>."
+msgstr "No seu painel de administração do WordPress, vá para <strong>WooCommerce &gt; Configurações</strong>."
+
+#. Found in description list item.
+msgid "An active SSL Certificate is highly recommended for secure transactions."
+msgstr "Um Certificado SSL ativo é altamente recomendado para transações seguras."
+
+#. Found in description list item.
+msgid "PHP version 8.2 or later."
+msgstr "Versão do PHP 8.2 ou posterior."
+
+#. Found in description list item.
+msgid "WooCommerce version 5.0 or later."
+msgstr "Versão 5.0 ou posterior do WooCommerce."
+
+#. Found in description list item.
+msgid "WordPress version 5.0 or later."
+msgstr "Versão do WordPress 5.0 ou posterior."
+
+#. Found in description list item.
+msgid "<strong>eRede (Itaú):</strong> For processing Pix payments with the eRede (Itaú) gateway, we recommend the <a href=\"https://wordpress.org/plugins/woo-rede/\">Rede para WooCommerce</a> plugin."
+msgstr "<strong>eRede (Itaú):</strong> Para processar pagamentos via Pix com o gateway eRede (Itaú), recomendamos o plugin <a href=\"https://wordpress.org/plugins/woo-rede/\">Rede para WooCommerce</a>."
+
+#. Found in description list item.
+msgid "<strong>Cielo:</strong> To accept Pix payments through the Cielo gateway, we recommend using the <a href=\"https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/\">Cielo para WooCommerce</a> plugin."
+msgstr "<strong>Cielo:</strong> Para aceitar pagamentos via Pix através do gateway Cielo, recomendamos o uso do plugin <a href=\"https://br.wordpress.org/plugins/lkn-wc-gateway-cielo/\">Cielo para WooCommerce</a>."
+
+#. Found in description list item.
+msgid "<strong>Easy to Configure:</strong> A clean and intuitive settings panel to get you started in minutes."
+msgstr "<strong>Fácil de Configurar:</strong> Um painel de configurações simples e intuitivo para você começar em minutos."
+
+#. Found in description list item.
+msgid "<strong>Automatic Order Confirmation:</strong> Integrations with PagHiper, C6 Bank, SICOOB Bank, Bradesco Bank, Cielo, Rede, Asaas, and Getnet handle payment confirmation automatically, updating the order status in WooCommerce."
+msgstr "<strong>Confirmação automática do pedido:</strong> as integrações com PagHiper, C6 Bank, SICOOB, Bradesco, Cielo, Rede, Asaas e Getnet confirmam o pagamento automaticamente e atualizam o status do pedido no WooCommerce."
+
+#. Found in description list item.
+msgid "<strong>\"Pix Copia e Cola\" Button:</strong> A one-click button for customers on desktop to easily copy the payment code."
+msgstr "<strong>Botão \"Pix Copia e Cola\":</strong> Um botão de um clique para clientes no desktop copiarem facilmente o código de pagamento."
+
+#. Found in description list item.
+msgid "<strong>C6 Bank Integration:</strong> Perfect for C6 Bank clients. Connect your account directly for seamless Pix charge generation and real-time automatic payment confirmation."
+msgstr "<strong>Integração com o C6 Bank:</strong> Perfeito para os clientes do C6 Bank. Conecte sua conta diretamente para geração de cobranças Pix sem interrupções e confirmação automática de pagamento em tempo real."
+
+#. Found in description list item.
+msgid "<strong>PagHiper Gateway:</strong> Automate your sales with <a href=\"https://www.paghiper.com\">PagHiper</a>. This integration provides a robust gateway to generate charges and automatically confirm payments, giving you and your customers more security and convenience."
+msgstr "<strong>Gateway PagHiper:</strong> Automatize suas vendas com <a href=\"https://www.paghiper.com\">PagHiper</a>. Essa integração fornece um gateway robusto para gerar cobranças e confirmar pagamentos automaticamente, proporcionando mais segurança e conveniência para você e seus clientes."
+
+#. Found in description list item.
+msgid "<strong>Direct Pix Key:</strong> The simplest setup. Just enter your registered Pix key (CPF/CNPJ, E-mail, Phone, Randon Code) and you're ready to sell. The plugin generates a \"copy and paste\" code and a QR Code for your customers."
+msgstr "<strong>Chave Pix Direta:</strong> A configuração mais simples. Basta digitar sua chave Pix cadastrada (CPF/CNPJ, E-mail, Telefone, Código Aleatório) e você estará pronto para vender. O plugin gera um código de \"copiar e colar\" e um QR Code para seus clientes."
+
+#. Found in description header.
+msgid "Support"
+msgstr "Suporte"
+
+#. Found in description header.
+msgid "Enjoying the Plugin?"
+msgstr "Está gostando do Plugin?"
+
+#. Found in description header.
+msgid "Configuration Details"
+msgstr "Detalhes da Configuração"
+
+#. Found in description header.
+msgid "Activating the Payment Method"
+msgstr "Ativando o Método de Pagamento"
+
+#. Found in description header.
+msgid "Minimum Requirements"
+msgstr "Requisitos mínimos"
+
+#. Found in description header.
+msgid "Recommended Integrations"
+msgstr "Integrações Recomendadas"
+
+#. Found in description header.
+msgid "Features"
+msgstr "Recursos"
+
+#. Screenshot description.
+msgid "PagHiper Pix gateway configuration page in the admin panel."
+msgstr "Página de configuração do gateway PagHiper Pix no painel de administração."
+
+#. Screenshot description.
+msgid "PagHiper Pix gateway payment option on the WooCommerce checkout page."
+msgstr "Opção de pagamento do gateway PagHiper Pix na página de finalização de compra do WooCommerce."
+
+#. Screenshot description.
+msgid "PagHiper Pix payment template on checkout."
+msgstr "Modelo de pagamento PagHiper Pix na finalização de compra."
+
+#. Screenshot description.
+msgid "Basic Pix gateway configuration page in the admin panel."
+msgstr "Página de configuração do gateway Pix básico no painel de administração."
+
+#. Screenshot description.
+msgid "Basic Pix gateway payment option on the WooCommerce checkout page."
+msgstr "Opção de pagamento do gateway Pix básico na página de finalização de compra do WooCommerce."
+
+#. Screenshot description.
+msgid "Basic Pix payment template on checkout."
+msgstr "Modelo básico de pagamento Pix na finalização de compra."
+
+#. Screenshot description.
+msgid "C6 Pix gateway configuration page in the admin panel."
+msgstr "Página de configuração do gateway C6 Pix no painel de administração."
+
+#. Screenshot description.
+msgid "C6 Pix gateway payment option on the WooCommerce checkout page."
+msgstr "Opção de pagamento do gateway C6 Pix na página de finalização de compra do WooCommerce."
+
+#. Screenshot description.
+msgid "C6 Pix payment template on checkout."
+msgstr "Modelo de pagamento Pix C6 na finalização de compra."
+
+#. Found in description header.
+msgid "Usage"
+msgstr "Uso"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: <code>clearOrderLogs</code> processes orders in batches of 200 instead of loading every order at once, and returns only the number of cleared entries."
+msgstr "Ajuste: <code>clearOrderLogs</code> processa os pedidos em lotes de 200 em vez de carregar todos de uma vez, e devolve apenas a contagem de registros limpos."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: the <code>clearOrderLogs</code> route only sanitized <code>gateway_id</code> as text; an empty value wiped the log metadata for every gateway. It now has an allowlist of gateways and answers 400 for an invalid value."
+msgstr "Correção: a rota <code>clearOrderLogs</code> validava apenas o <code>gateway_id</code> como texto; um valor vazio apagava a meta de log de todos os gateways. Agora há lista de gateways permitidos e resposta 400 para valor inválido."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: the Pix Rede <code>pixCompleteStatus()</code> read the Cielo settings (<code>woocommerce_lkn_cielo_pix_for_woocommerce_settings</code>) and used the wrong completion status."
+msgstr "Correção: <code>pixCompleteStatus()</code> do Pix Rede lia a configuração do Cielo (<code>woocommerce_lkn_cielo_pix_for_woocommerce_settings</code>) e usava o status de conclusão errado."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Security: the amount reported by the institution is compared with the order total before confirmation (C6, Bradesco, Banco do Brasil, Sicoob and Asaas). An amount below the total keeps the order pending, writes an order note and stores the <code>_&lt;gateway&gt;_amount_mismatch</code> metadata."
+msgstr "Segurança: o valor informado pela instituição passa a ser comparado com o total do pedido antes da confirmação (C6, Bradesco, Banco do Brasil, Sicoob e Asaas). Divergência para menos mantém o pedido pendente, registra a nota e grava a meta <code>_&lt;gateway&gt;_amount_mismatch</code>."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Security: inbound rate limiting on public routes, a sliding window of 30 requests per minute per IP on the webhooks (C6, Bradesco, Banco do Brasil, Sicoob, PagHiper and Getnet) and 40 per minute on the status check routes, answering HTTP 429 when exceeded. When the limit is crossed the IP is blocked for 10 minutes and the site administrators receive an alert email."
+msgstr "Segurança: rate limit de entrada nas rotas públicas — janela deslizante de 30 requisições por minuto por IP nos webhooks (C6, Bradesco, Banco do Brasil, Sicoob, PagHiper e Getnet) e de 40 por minuto nas rotas de consulta de status, com resposta HTTP 429. Ao exceder, o IP fica bloqueado por 10 minutos e os administradores do site recebem um e-mail de alerta."
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.14.2 - 2026/11/23"
+msgstr "1.14.2 - 2026/11/23"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Plugin launch."
+msgstr "Lançamento do plugin."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Add setting to hide Pix code when the order is paid."
+msgstr "Opção para ocultar o código Pix quando o pedido estiver pago."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Add Pix QRCode in the administrator settings;"
+msgstr "QR Code Pix nas configurações do administrador;"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Add modal to share Pix code;"
+msgstr "Modal para compartilhar o código Pix;"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Verified attribute and URL escaping in template content."
+msgstr "Verificado o escape de atributos e URLs no conteúdo dos templates."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added checks for $_POST and $_GET variables."
+msgstr "Adicionadas verificações das variáveis $_POST e $_GET."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Corrected translation variable name."
+msgstr "Correção no nome da variável de tradução."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Updated PagHiper documentation."
+msgstr "Documentação do PagHiper atualizada."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fixed script insertion."
+msgstr "Correção na inserção de scripts."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Added composer.json file in main.yml."
+msgstr "Arquivo composer.json adicionado no main.yml."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change in the default template of the PIX payment method."
+msgstr "Alteração no template padrão do método de pagamento Pix."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change in actions to enable automatic updates."
+msgstr "Alteração nas ações para habilitar atualizações automáticas."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New C6 PIX template."
+msgstr "Novo template C6 Pix."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New C6 PIX payment gateway."
+msgstr "Novo gateway de pagamento C6 Pix."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "README.md update."
+msgstr "Atualização do README.md."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Translation fixes."
+msgstr "Correções de tradução."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adjustments for the WordPress environment."
+msgstr "Ajustes para o ambiente WordPress."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: readme.txt renamed to lowercase and kept in English in the repository as lean documentation, with the changelog timeline in the official format and dates restored."
+msgstr "Ajuste: readme.txt em minúsculas e mantido em inglês no repositório como documentação enxuta, com a linha do tempo do changelog no formato oficial e as datas restauradas."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: release package ships only the .pot, while .po and .mo stay versioned in the repository."
+msgstr "Ajuste: o pacote do release leva apenas o .pot; .po e .mo continuam versionados no repositório."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: pt_BR translation completed (614/614, no fuzzy and no obsolete entries) and the .mo rebuilt."
+msgstr "Ajuste: tradução pt_BR completa (614/614, sem fuzzy e sem obsoletas) e .mo gerado novamente."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: 19 strings used the wrong text domain (<code>payment-pix-for-woocommerce</code>) and were never translated."
+msgstr "Correção: 19 strings usavam o domínio de texto errado (<code>payment-pix-for-woocommerce</code>) e nunca eram traduzidas."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: translation catalog regenerated, the .pot was outdated since 1.14.0 and 127 strings were missing (Asaas, Getnet, refunds and devolutions)."
+msgstr "Ajuste: catálogo de tradução regenerado — o .pot estava defasado desde a 1.14.0 e faltavam 127 strings (Asaas, Getnet, estornos e devoluções)."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: when the bank API cannot be reached the notification is refused and the order stays pending."
+msgstr "Ajuste: quando a consulta à API falha, a notificação é recusada e o pedido permanece pendente."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: webhook source IP is recorded in the order metadata for auditing."
+msgstr "Ajuste: registro do IP de origem do webhook nos metadados do pedido, para auditoria."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Security fix: transaction identifier is validated against the one stored on the order, rejecting repeated notifications."
+msgstr "Correção de segurança: validação do identificador da transação contra o gravado no pedido e rejeição de notificações repetidas."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Security fix: the payment status is queried from the bank API before the order is changed, and confirmation only happens when the institution reports the payment as completed."
+msgstr "Correção de segurança: o status do pagamento passa a ser consultado na API da instituição antes de alterar o pedido, e a confirmação só ocorre com o status de pagamento concluído."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Security fix: C6, Bradesco, Banco do Brasil, Sicoob and PagHiper webhooks no longer confirm a payment based solely on the request body."
+msgstr "Correção de segurança: os webhooks do C6, Bradesco, Banco do Brasil, Sicoob e PagHiper não confirmam mais o pagamento com base apenas no conteúdo da requisição."
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.0.0 - 2024/08/19"
+msgstr "1.0.0 - 2024/08/19"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.1.0 - 2024/09/04"
+msgstr "1.1.0 - 2024/09/04"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.1.1 - 2024/11/04"
+msgstr "1.1.1 - 2024/11/04"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.1.2 - 2025/02/25"
+msgstr "1.1.2 - 2025/02/25"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.1.3 - 2025/04/23"
+msgstr "1.1.3 - 2025/04/23"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.2.0 - 2025/09/22"
+msgstr "1.2.0 - 2025/09/22"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.2.1 - 2025/09/25"
+msgstr "1.2.1 - 2025/09/25"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.2.2 - 2025/10/29"
+msgstr "1.2.2 - 2025/10/29"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.3.0 - 2025/11/17"
+msgstr "1.3.0 - 2025/11/17"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.4.0 - 2025/12/24"
+msgstr "1.4.0 - 2025/12/24"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.5.0 - 2026/03/09"
+msgstr "1.5.0 - 2026/03/09"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.6.0 - 2026/03/11"
+msgstr "1.6.0 - 2026/03/11"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.6.1 - 2026/03/12"
+msgstr "1.6.1 - 2026/03/12"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.6.2 - 2026/03/16"
+msgstr "1.6.2 - 2026/03/16"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.6.3 - 2026/03/19"
+msgstr "1.6.3 - 2026/03/19"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.7.0 - 2026/03/23"
+msgstr "1.7.0 - 2026/03/23"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.8.0 - 2026/03/26"
+msgstr "1.8.0 - 2026/03/26"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.9.0 - 2026/05/04"
+msgstr "1.9.0 - 2026/05/04"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.10.0 - 2026/05/05"
+msgstr "1.10.0 - 2026/05/05"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.10.1 - 2026/05/08"
+msgstr "1.10.1 - 2026/05/08"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.10.2 - 2026/05/08"
+msgstr "1.10.2 - 2026/05/08"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.10.3 - 2026/05/14"
+msgstr "1.10.3 - 2026/05/14"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.11.0 - 2026/06/23"
+msgstr "1.11.0 - 2026/06/23"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.11.1 - 2026/07/03"
+msgstr "1.11.1 - 2026/07/03"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.11.2 - 2026/07/06"
+msgstr "1.11.2 - 2026/07/06"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.11.3 - 2026/07/20"
+msgstr "1.11.3 - 2026/07/20"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.11.4 - 2026/07/20"
+msgstr "1.11.4 - 2026/07/20"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.12.0 - 2026/07/31"
+msgstr "1.12.0 - 2026/07/31"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.13.0 - 2026/08/04"
+msgstr "1.13.0 - 2026/08/04"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.14.0 - 2026/09/18"
+msgstr "1.14.0 - 2026/09/18"
+
+#. Found in changelog header.
+#, gp-priority: low
+msgid "1.14.1 - 2026/11/23"
+msgstr "1.14.1 - 2026/11/23"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: C6 Pix generation button on checkout."
+msgstr "Correção: botão de geração de Pix do C6 no checkout."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: Payment gateway styling for better theme compatibility."
+msgstr "Ajuste: estilo dos gateways de pagamento para maior compatibilidade com temas."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New: Getnet Pix payment gateway."
+msgstr "Novo: gateway de pagamento Pix Getnet."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New: Asaas Pix payment gateway."
+msgstr "Novo: gateway de pagamento Pix Asaas."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: Remaining texts for translation."
+msgstr "Ajuste: textos pendentes de tradução."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New: Banco do Brasil payment gateway."
+msgstr "Novo: gateway de pagamento do Banco do Brasil."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New: Auto-refresh upon detecting C6 PIX order completion on the front-end."
+msgstr "Novo: atualização automática ao detectar a conclusão do pedido Pix C6 no front-end."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: C6 callback label."
+msgstr "Correção: rótulo do callback do C6."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: Request parameter for Bradesco + C6."
+msgstr "Correção: parâmetro de requisição do Bradesco + C6."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: Bradesco payment gateway constructor loading."
+msgstr "Correção: carregamento do construtor do gateway Bradesco."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: Payment gateway image in the shortcode checkout version."
+msgstr "Correção: imagem do gateway de pagamento na versão shortcode do checkout."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: CPF/CNPJ component detection."
+msgstr "Correção: detecção do componente CPF/CNPJ."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adjustments to payment gateways for CPF/CNPJ field detection."
+msgstr "Ajustes nos gateways de pagamento para detecção do campo de CPF/CNPJ."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New standardized template for PIX payment gateways."
+msgstr "Novo modelo padronizado para gateways de pagamento PIX."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New icon and banner for the plugin."
+msgstr "Novo ícone e banner para o plugin."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adjustment to the Cielo layout."
+msgstr "Ajuste no layout da Cielo."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adjustment to the Bradesco field ID."
+msgstr "Ajuste do campo ID do Bradesco."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adjustment to the script on the classic checkout page."
+msgstr "Ajuste no script na página clássica de finalização de compra."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New Bradesco PIX payment gateway."
+msgstr "Novo gateway de pagamento Bradesco PIX."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New SICOOB PIX payment gateway."
+msgstr "Novo gateway de pagamento SICOOB PIX."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adjustments to the C6 payment gateway."
+msgstr "Ajustes no gateway de pagamento C6."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Improvements to order notes in C6."
+msgstr "Melhorias nas notas do pedido em C6."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New webhook system for C6."
+msgstr "Novo sistema de webhook para C6."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Removed MIME validation for certificate files."
+msgstr "Removida a validação MIME para arquivos de certificado."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adjustment in CRT + KEY file validation."
+msgstr "Ajuste na validação do arquivo CRT + KEY."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adjustment to error messages when saving data on the gateway configuration page."
+msgstr "Ajuste nas mensagens de erro ao salvar dados na página de configuração do gateway."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Security improvements to request routes."
+msgstr "Melhorias de segurança para rotas de solicitação."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Template adjustments for C6, Rede, Cielo, and PagHiper."
+msgstr "Ajustes de modelo para C6, Rede, Cielo e PagHiper."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Adjustment to the C6 certificate upload system."
+msgstr "Ajuste no sistema de envio do certificado C6."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New cron system for C6 PIX payment."
+msgstr "Novo sistema de cron para pagamento PIX do C6."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New PIX template for PagHiper."
+msgstr "Novo modelo PIX para PagHiper."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New PIX template for basic PIX."
+msgstr "Novo modelo de PIX para PIX básico."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New Rede Pix payment gateway."
+msgstr "Novo gateway de pagamento Rede Pix."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New Cielo Pix payment gateway."
+msgstr "Novo gateway de pagamento Cielo Pix."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix in basic PIX + PagHiper payment methods."
+msgstr "Correção nos métodos de pagamento básicos PIX + PagHiper."
+
+#. Found in changelog header.
+msgid "1.14.3 - 2026/11/24"
+msgstr "1.14.3 - 2026/11/24"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: the certificate upload for C6, Bradesco and Banco do Brasil validates the file content instead of its extension. The banks deliver the certificate and key with no extension in the name, and the previous validation rejected them with \"Invalid file extension\". The certificate is now recognized by <code>openssl_x509_read()</code> and the key by <code>openssl_pkey_get_private()</code>; files that are not valid PEM are still rejected."
+msgstr "Correção: o upload de certificados do C6, Bradesco e Banco do Brasil valida o conteúdo do arquivo em vez da extensão. Os bancos enviam o certificado e a chave sem extensão no nome, e a validação anterior recusava esses arquivos com a mensagem \"Extensão de arquivo inválida\". Agora o certificado é reconhecido por <code>openssl_x509_read()</code> e a chave por <code>openssl_pkey_get_private()</code>; arquivos que não são PEM válido continuam sendo recusados."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: saving the settings with the certificates filled in wiped the other fields (credentials, Pix key, environment). The save replaced the whole option with whatever arrived in the request. Settings are now merged with the existing ones and an empty payload is rejected with HTTP 400 instead of overwriting everything (C6, Bradesco and Banco do Brasil)."
+msgstr "Correção: salvar as configurações com os certificados preenchidos zerava os demais campos (credenciais, chave Pix, ambiente). O save gravava a opção inteira apenas com o que chegava na requisição. Agora as configurações são mescladas com as já existentes e um envio sem dados é recusado com HTTP 400, em vez de sobrescrever tudo (C6, Bradesco e Banco do Brasil)."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: the settings page reloaded when clicking \"Save changes\" because the script looked for a form with <code>id=\"mainform\"</code> that the plugin does not render. The submit is now intercepted and sent over AJAX (C6, Cielo, Rede, Sicoob, Bradesco, Banco do Brasil, Asaas, Getnet, PagHiper and Pix)."
+msgstr "Correção: a página de configurações dava refresh ao clicar em \"Salvar alterações\", porque o script procurava um formulário com <code>id=\"mainform\"</code> que o plugin não gera. O envio passou a ser interceptado e enviado por AJAX (C6, Cielo, Rede, Sicoob, Bradesco, Banco do Brasil, Asaas, Getnet, PagHiper e Pix)."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Security: filename validation, the 2 MB limit and the PHP code block on the content remain active on the certificate upload."
+msgstr "Segurança: validação de nome, limite de 2 MB e bloqueio de código PHP no conteúdo continuam ativos no upload dos certificados."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tweak: removed the extension and MIME parameters that were no longer used by the validation functions."
+msgstr "Ajuste: removidos os parâmetros de extensão e MIME que deixaram de ser usados nas funções de validação."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tests: new feature test suite covering the certificate validation on the three gateways, with cases for a file without extension, plain text, disguised PHP code, empty file and path traversal."
+msgstr "Testes: nova suíte de testes de feature cobrindo a validação de certificado nos três gateways, com casos de arquivo sem extensão, texto comum, código PHP disfarçado, arquivo vazio e path traversal."
