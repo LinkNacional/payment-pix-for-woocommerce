@@ -6,7 +6,7 @@ on:
 env:
   PLUGIN_NAME: payment-gateway-pix-for-woocommerce
   PHP_VERSION: "7.4"
-  DEPLOY_TAG: "1.14.2"
+  DEPLOY_TAG: "1.14.3"
 
 jobs:
   deploy-to-wp:
@@ -40,7 +40,11 @@ jobs:
       # para renderizar a página do plugin (descrição, changelog e Stable tag).
       - name: Strip repository-only files from the package
         run: |
-          rm -f ./build/languages/*.mo ./build/languages/*.po
+          rm -f ./build/languages/*.mo ./build/languages/*.po ./build/languages/*.po~
+          rm -f ./build/readme-pt_BR.txt
+          # Arquivo de configuracao dos testes: nunca vai no pacote.
+          rm -f ./build/wp-tests-config.php ./build/phpunit.xml.dist
+          rm -rf ./build/tests
 
       - name: Deploy para WordPress.org
         uses: 10up/action-wordpress-plugin-deploy@stable
