@@ -67,3 +67,12 @@ wordpress/
 wp-content/
 # Backups do Poedit/msgmerge
 languages/*.po~
+
+# ========================
+# Certificados e chaves privadas (nunca versionar)
+# ========================
+*.key
+*.pem
+*.crt
+*.pfx
+*.p12
