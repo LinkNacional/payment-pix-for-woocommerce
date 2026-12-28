@@ -1057,3 +1057,22 @@ msgstr "Ajuste: removidos os parâmetros de extensão e MIME que deixaram de ser
 #, gp-priority: low
 msgid "Tests: new feature test suite covering the certificate validation on the three gateways, with cases for a file without extension, plain text, disguised PHP code, empty file and path traversal."
 msgstr "Testes: nova suíte de testes de feature cobrindo a validação de certificado nos três gateways, com casos de arquivo sem extensão, texto comum, código PHP disfarçado, arquivo vazio e path traversal."
+
+#. Found in changelog header.
+msgid "1.14.4 - 2026/12/28"
+msgstr "1.14.4 - 2026/12/28"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Security: the public Banco do Brasil devolution webhook no longer trusts only the payload. A <code>devolucao</code> notification now re-queries the BB API (<code>GET /pix/v2/pix/{e2eid}</code>) before touching the order and only applies <code>refunded</code> when the bank confirms the devolution with the same id, status <code>DEVOLVIDO</code> and an amount no greater than the order total."
+msgstr "Segurança: o webhook público de devolução do Banco do Brasil não confia mais só no payload. Uma notificação <code>devolucao</code> agora reconsulta a API do BB (<code>GET /pix/v2/pix/{e2eid}</code>) antes de alterar o pedido e só aplica <code>refunded</code> quando o banco confirma a devolução com o mesmo id, status <code>DEVOLVIDO</code> e valor igual ou menor que o total do pedido."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Security: the <code>txid</code> returned by the bank must match the one stored on the order; if the API query fails or there is no e2eid, the notification is ignored and the order keeps its current status."
+msgstr "Segurança: o <code>txid</code> devolvido pelo banco precisa bater com o gravado no pedido; se a consulta à API falhar ou não houver e2eid, a notificação é ignorada e o pedido permanece no status atual."
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tests: new feature suite covering a forged devolution, a bank-confirmed devolution, an amount above the order total, another order's <code>txid</code> and an unpaid order."
+msgstr "Testes: nova suíte de feature cobrindo devolução forjada, devolução confirmada pelo banco, valor acima do total, <code>txid</code> de outro pedido e pedido não pago."

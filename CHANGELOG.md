@@ -1,3 +1,8 @@
+# 1.14.4 - 28/12/2026
+* Segurança: o webhook público de devolução do Banco do Brasil não confia mais só no payload. Uma notificação `devolucao` agora reconsulta a API do BB (`GET /pix/v2/pix/{e2eid}`) antes de alterar o pedido e só aplica `refunded` quando o banco confirma a devolução com o mesmo id, status `DEVOLVIDO` e valor igual ou menor que o total do pedido.
+* Segurança: o `txid` devolvido pelo banco precisa bater com o gravado no pedido; se a consulta à API falhar ou não houver e2eid, a notificação é ignorada e o pedido permanece no status atual.
+* Testes: nova suíte de feature cobrindo devolução forjada, devolução confirmada pelo banco, valor acima do total, `txid` de outro pedido e pedido não pago.
+
 # 1.14.3 - 24/11/2026
 * Correção: o upload de certificados do C6, Bradesco e Banco do Brasil valida o conteúdo do arquivo em vez da extensão. Os bancos enviam o certificado e a chave sem extensão no nome, e a validação anterior recusava esses arquivos com a mensagem "Extensão de arquivo inválida". Agora o certificado é reconhecido por `openssl_x509_read()` e a chave por `openssl_pkey_get_private()`; arquivos que não são PEM válido continuam sendo recusados.
 * Correção: salvar as configurações com os certificados preenchidos zerava os demais campos (credenciais, chave Pix, ambiente). O save gravava a opção inteira apenas com o que chegava na requisição. Agora as configurações são mescladas com as já existentes e um envio sem dados é recusado com HTTP 400, em vez de sobrescrever tudo (C6, Bradesco e Banco do Brasil).
