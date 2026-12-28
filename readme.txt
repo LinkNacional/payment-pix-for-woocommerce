@@ -3,7 +3,7 @@ Contributors: linknacional
 Tags: woocommerce, bradesco, pix, c6, sicoob
 Requires at least: 5.0
 Tested up to: 7.1
-Stable tag: 1.14.3
+Stable tag: 1.14.4
 Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -219,6 +219,11 @@ Thank you for being a part of our community!
 If you need help or have questions, please post them in the [support forum](https://wordpress.org/support/plugin/payment-gateway-pix-for-woocommerce/) for the plugin on WordPress.org. We will be happy to assist you there.
 
 == Changelog ==
+= 1.14.4 - 2026/12/28 =
+* Security: the public Banco do Brasil devolution webhook no longer trusts only the payload. A `devolucao` notification now re-queries the BB API (`GET /pix/v2/pix/{e2eid}`) before touching the order and only applies `refunded` when the bank confirms the devolution with the same id, status `DEVOLVIDO` and an amount no greater than the order total.
+* Security: the `txid` returned by the bank must match the one stored on the order; if the API query fails or there is no e2eid, the notification is ignored and the order keeps its current status.
+* Tests: new feature suite covering a forged devolution, a bank-confirmed devolution, an amount above the order total, another order's `txid` and an unpaid order.
+
 = 1.14.3 - 2026/11/24 =
 * Fix: the certificate upload for C6, Bradesco and Banco do Brasil validates the file content instead of its extension. The banks deliver the certificate and key with no extension in the name, and the previous validation rejected them with "Invalid file extension". The certificate is now recognized by `openssl_x509_read()` and the key by `openssl_pkey_get_private()`; files that are not valid PEM are still rejected.
 * Fix: saving the settings with the certificates filled in wiped the other fields (credentials, Pix key, environment). The save replaced the whole option with whatever arrived in the request. Settings are now merged with the existing ones and an empty payload is rejected with HTTP 400 instead of overwriting everything (C6, Bradesco and Banco do Brasil).
@@ -359,6 +364,9 @@ If you need help or have questions, please post them in the [support forum](http
 * Plugin launch.
 
 == Upgrade Notice ==
+= 1.14.4 =
+Security update: the Banco do Brasil devolution webhook now verifies the refund with the bank API before changing the order status. Update as soon as possible.
+
 = 1.14.3 =
 Fix: uploading the certificates no longer wipes the other gateway settings, the settings page no longer reloads on save, and the certificate files sent by the banks without an extension are now accepted. Update recommended.
 

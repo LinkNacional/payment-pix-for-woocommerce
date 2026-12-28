@@ -227,7 +227,30 @@ class LknPaymentPixForWoocommercePixBBEndpoint
                 return false;
             }
 
-            return $this->process_devolution_notification($order, $txid, $endToEndId, $pix_data['devolucao']);
+            // SECURITY: the webhook is public, so the devolution payload is only a hint.
+            // Ask BB whether the charge actually has this devolution before touching the order.
+            $verification = self::verify_bb_devolution_internal($order, $endToEndId);
+            if (isset($verification['error'])) {
+                $this->log_debug_conditional(sprintf(
+                    '[Banco do Brasil PIX] Devolution webhook could not be verified with the BB API for order %d: %s',
+                    $order_id,
+                    $verification['error']
+                ));
+                return false;
+            }
+
+            $payload_devolution_id = isset($pix_data['devolucao']['id']) ? sanitize_text_field($pix_data['devolucao']['id']) : '';
+            $confirmed = self::find_confirmed_devolution($verification['devolucoes'], $payload_devolution_id, $order);
+            if (null === $confirmed) {
+                $this->log_debug_conditional(sprintf(
+                    '[Banco do Brasil PIX] Devolution ignored for order %d - bank did not confirm devolution "%s"',
+                    $order_id,
+                    $payload_devolution_id
+                ));
+                return false;
+            }
+
+            return $this->process_devolution_notification($order, $txid, $endToEndId, $confirmed);
         }
         
         // PAYMENT CONFIRMATION: Only process orders that haven't been marked as paid yet.
@@ -292,6 +315,189 @@ class LknPaymentPixForWoocommercePixBBEndpoint
             'wc-' . $complete_status,
             'wc-refunded',
         );
+    }
+
+    /**
+     * SECURITY: re-query BB for the PIX transaction and return its devolutions.
+     *
+     * @param WC_Order $order             WooCommerce order object.
+     * @param string   $end_to_end_id_hint endToEndId from the webhook payload (hint only).
+     * @return array Error array or ['success' => true, 'devolucoes' => array].
+     */
+    private static function verify_bb_devolution_internal($order, $end_to_end_id_hint)
+    {
+        $order_id = $order->get_id();
+        $txid = (string) $order->get_meta('_pix_txid');
+
+        $end_to_end_id = (string) $order->get_meta('_bb_webhook_endtoendid');
+        if (empty($end_to_end_id)) {
+            $end_to_end_id = (string) $end_to_end_id_hint;
+        }
+        if (empty($end_to_end_id)) {
+            return array('error' => 'Missing endToEndId for devolution verification');
+        }
+
+        $settings = get_option('woocommerce_lkn_pix_bb_settings', array());
+        $environment = isset($settings['environment']) ? $settings['environment'] : 'production';
+        $client_id = isset($settings['client_id']) ? $settings['client_id'] : '';
+        $client_secret = isset($settings['client_secret']) ? $settings['client_secret'] : '';
+        $cert_content = !empty($settings['certificate_cert_content']) ? $settings['certificate_cert_content'] : '';
+        $key_content = !empty($settings['certificate_key_content']) ? $settings['certificate_key_content'] : '';
+
+        if (empty($client_id) || empty($client_secret)) {
+            return array('error' => 'Client ID or Client Secret not configured.');
+        }
+        if ($environment !== 'sandbox' && (empty($cert_content) || empty($key_content))) {
+            return array('error' => 'Certificate not configured.');
+        }
+
+        $access_token = $order->get_meta('_bb_auth_token');
+        $token_expiration = $order->get_meta('_bb_auth_expiration');
+        $now = time();
+        if (empty($access_token) || empty($token_expiration) || ($now > $token_expiration)) {
+            $endpoint = new self();
+            $endpoint->settings = $settings;
+            $auth_result = $endpoint->get_access_token();
+            if (!$auth_result['success']) {
+                return array('error' => $auth_result['message']);
+            }
+            $access_token = $auth_result['access_token'];
+            $order->update_meta_data('_bb_auth_token', $access_token);
+            $order->update_meta_data('_bb_auth_expiration', $now + 3600);
+            $order->save();
+        }
+
+        $base_url = ($environment === 'production')
+            ? self::PRODUCTION_BASE_URL
+            : self::SANDBOX_BASE_URL;
+        $app_key = isset($settings['app_key']) ? $settings['app_key'] : '';
+        $url = $base_url . 'v2/pix/' . rawurlencode($end_to_end_id) . '?gw-dev-app-key=' . urlencode($app_key);
+
+        $cert_file = null;
+        $key_file = null;
+        if ($environment !== 'sandbox' && $cert_content && $key_content) {
+            $cert_decoded = base64_decode($cert_content);
+            $key_decoded = base64_decode($key_content);
+            if ($cert_decoded && $key_decoded) {
+                $cert_file = tempnam(sys_get_temp_dir(), 'bb_dev_cert_') . '.pem';
+                $key_file = tempnam(sys_get_temp_dir(), 'bb_dev_key_') . '.key';
+                file_put_contents($cert_file, $cert_decoded);
+                file_put_contents($key_file, $key_decoded);
+                self::set_secure_permission($cert_file);
+                self::set_secure_permission($key_file);
+            }
+        }
+
+        if ($cert_file && $key_file) {
+            add_action('http_api_curl', function (&$handle, $r) use ($cert_file, $key_file) {
+                if (is_readable($cert_file)) {
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with BB Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLCERT, $cert_file);
+                }
+                if (is_readable($key_file)) {
+                    // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with BB Bank Pix API.
+                    curl_setopt($handle, CURLOPT_SSLKEY, $key_file);
+                }
+                // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Required for mTLS integration with BB Bank Pix API.
+                curl_setopt($handle, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+            }, 10, 2);
+        }
+
+        $response = wp_remote_get($url, array(
+            'headers' => array(
+                'Authorization' => 'Bearer ' . $access_token,
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ),
+            'timeout'   => 20,
+            'sslverify' => ($environment !== 'sandbox'),
+        ));
+
+        if ($cert_file && $key_file) {
+            remove_all_actions('http_api_curl');
+        }
+        if ($cert_file && file_exists($cert_file)) {
+            wp_delete_file($cert_file);
+        }
+        if ($key_file && file_exists($key_file)) {
+            wp_delete_file($key_file);
+        }
+
+        if (is_wp_error($response)) {
+            self::log('Devolution check connection error for Order #' . $order_id . ': ' . $response->get_error_message(), 'error');
+            return array('error' => 'Pix devolution check error: ' . $response->get_error_message());
+        }
+
+        $response_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+        if ($response_code !== 200) {
+            self::log('Devolution check HTTP ' . $response_code . ' for Order #' . $order_id . ' | RAW: ' . substr($response_body, 0, 300), 'warning');
+            return array('error' => 'API returned HTTP ' . $response_code);
+        }
+
+        $data = json_decode($response_body, true);
+        if (!is_array($data)) {
+            return array('error' => 'Invalid BB API response');
+        }
+
+        // Bank must be talking about the same PIX transaction as the order.
+        if (!isset($data['txid']) || (string) $data['txid'] !== $txid) {
+            return array('error' => 'BB API txid does not match the order');
+        }
+
+        $devolucoes = isset($data['devolucoes']) && is_array($data['devolucoes']) ? $data['devolucoes'] : array();
+
+        return array('success' => true, 'devolucoes' => $devolucoes);
+    }
+
+    /**
+     * SECURITY: pick the bank-confirmed devolution matching the webhook id and
+     * valid for the order total. Returns null when nothing matches.
+     *
+     * @param array    $devolucoes   Devolution list returned by BB.
+     * @param string   $devolution_id Devolution id from the webhook payload.
+     * @param WC_Order $order         WooCommerce order object.
+     * @return array|null
+     */
+    private static function find_confirmed_devolution($devolucoes, $devolution_id, $order)
+    {
+        if ('' === $devolution_id || empty($devolucoes)) {
+            return null;
+        }
+
+        $total = (float) $order->get_total();
+
+        foreach ($devolucoes as $dev) {
+            if (!is_array($dev)) {
+                continue;
+            }
+            $bank_id = isset($dev['id']) ? sanitize_text_field($dev['id']) : '';
+            if ($bank_id !== $devolution_id) {
+                continue;
+            }
+
+            $bank_status = isset($dev['status']) ? sanitize_text_field($dev['status']) : '';
+            if ('DEVOLVIDO' !== $bank_status) {
+                return null;
+            }
+
+            $raw_value = isset($dev['valor']) ? (string) $dev['valor'] : '';
+            $normalized = str_replace(array(' ', 'R$'), '', $raw_value);
+            if (strpos($normalized, ',') !== false) {
+                $normalized = str_replace('.', '', $normalized);
+                $normalized = str_replace(',', '.', $normalized);
+            }
+            if (!is_numeric($normalized)) {
+                return null;
+            }
+            if ((float) $normalized > ($total + 0.01)) {
+                return null;
+            }
+
+            return $dev;
+        }
+
+        return null;
     }
 
     /**

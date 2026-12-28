@@ -1,4 +1,4 @@
-# 🚀 Pix Gateway de Pagamento para WooCommerce
+# 🚀 Pix WooCommerce Gateway de Pagamento para WooCommerce
 
 [![WordPress Plugin](https://img.shields.io/wordpress/plugin/v/payment-gateway-pix-for-woocommerce.svg?style=flat-square)](https://wordpress.org/plugins/payment-gateway-pix-for-woocommerce/)
 [![Downloads](https://img.shields.io/wordpress/plugin/dt/payment-gateway-pix-for-woocommerce.svg?style=flat-square)](https://wordpress.org/plugins/payment-gateway-pix-for-woocommerce/)
@@ -9,7 +9,7 @@
 **Site:** [linknacional.com.br](https://www.linknacional.com.br/)  
 **Tags:** woocommerce, pagamento, pix, c6, sicoob, bradesco, paghiper  
 **Testado até:** 7.1 
-**Versão estável:** 1.14.3
+**Versão estável:** 1.14.4
 **Licença:** GPLv2 ou posterior  
 **Traduções:** Português (Brasil) / Inglês
 
@@ -17,12 +17,12 @@ Receba pagamentos via chave Pix, Pix com PagHiper, Pix C6, Pix SICOOB ou Pix Bra
 
 ---
 
-## ✨ Funcionalidades
+## ✨ Funcionalidades Pix WooCoomerce
 
-- 🏦 **Gateway Pix C6:** Integração direta com o banco C6 para geração de cobranças Pix.
-- 🏦 **Gateway Pix SICOOB:** Integração direta com o banco SICOOB para geração de cobranças Pix.
-- 🏦 **Gateway Pix Bradesco:** Integração direta com o banco Bradesco para geração de cobranças Pix.
-- 💳 **Gateway Pix PagHiper:** Processamento seguro e eficiente de Pix via PagHiper.
+- 🏦 **Pix C6 WooCommerce:** Integração direta com o banco C6 para geração de cobranças Pix.
+- 🏦 **Pix SICOOB WooCommerce:** Integração direta com o banco SICOOB para geração de cobranças Pix.
+- 🏦 **Pix Bradesco WooCommerce:** Integração direta com o banco Bradesco para geração de cobranças Pix.
+- 💳 **Pix PagHiper WooCommerce:** Processamento seguro e eficiente de Pix via PagHiper.
 - ⚡ **Pix Nativo WooCommerce:** Pagamentos Pix simples e rápidos.
 - 🔄 **Regeneração automática de Pix:** Opção para gerar uma nova cobrança Pix caso o pagamento expire e o pedido volte ao status pendente (C6 PIX, SICOOB PIX e Bradesco PIX).
 - 🛡️ **Validação de CPF/CNPJ:** Validação automática dos dados do pagador.
@@ -35,7 +35,7 @@ Receba pagamentos via chave Pix, Pix com PagHiper, Pix C6, Pix SICOOB ou Pix Bra
 
 ## 📝 Descrição
 
-O **Pix Gateway de Pagamento para WooCommerce** é um plugin [WordPress](https://www.linknacional.com.br/wordpress/) completo para integrar pagamentos via Pix à sua loja [WooCommerce](https://www.linknacional.com.br/wordpress/woocommerce/). Ofereça aos seus clientes opção de pagamento por chave Pix, Pix PagHiper, Pix C6, Pix SICOOB e Pix Bradesco, garantindo flexibilidade, segurança e agilidade nas transações.
+O **Pix WoocCommerce Gateway de Pagamento** é um plugin [WordPress](https://www.linknacional.com.br/wordpress/) completo para integrar pagamentos via Pix à sua loja [WooCommerce](https://www.linknacional.com.br/wordpress/woocommerce/). Ofereça aos seus clientes opção de pagamento por chave Pix, Pix PagHiper, Pix C6, Pix SICOOB e Pix Bradesco, garantindo flexibilidade, segurança e agilidade nas transações.
 
 Ao selecionar Pix com PagHiper, C6, SICOOB ou Bradesco como método de pagamento, os dados da transação são enviados com segurança para o gateway escolhido (PagHiper, C6, SICOOB ou Bradesco), que processa o pagamento e confirma o pagamento automaticamente alterando o status do pedido diretamente dentro da sua loja.
 
