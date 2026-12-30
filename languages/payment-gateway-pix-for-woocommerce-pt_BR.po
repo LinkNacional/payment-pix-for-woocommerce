@@ -29,7 +29,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: payment-pix-for-woocommerce.php
-msgid "https://linknacional.com.br/wordpress"
+msgid "https://www.linknacional.com/wordpress"
 msgstr ""
 
 #. Description of the plugin
@@ -49,7 +49,7 @@ msgstr ""
 
 #. Author URI of the plugin
 #: payment-pix-for-woocommerce.php
-msgid "https://linknacional.com.br/"
+msgid "https://www.linknacional.com/"
 msgstr ""
 
 #: Admin/LknPaymentPixForWoocommerceAdmin.php:162

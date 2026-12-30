@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-GPLv2-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
 **Contribuidores:** [linknacional](https://github.com/LinkNacional)
-**Site:** [linknacional.com.br](https://www.linknacional.com.br/)  
+**Site:** [linknacional.com](https://www.linknacional.com/)  
 **Tags:** woocommerce, pagamento, pix, c6, sicoob, bradesco, paghiper  
 **Testado até:** 7.1 
 **Versão estável:** 1.14.4
@@ -35,7 +35,7 @@ Receba pagamentos via chave Pix, Pix com PagHiper, Pix C6, Pix SICOOB ou Pix Bra
 
 ## 📝 Descrição
 
-O **Pix WoocCommerce Gateway de Pagamento** é um plugin [WordPress](https://www.linknacional.com.br/wordpress/) completo para integrar pagamentos via Pix à sua loja [WooCommerce](https://www.linknacional.com.br/wordpress/woocommerce/). Ofereça aos seus clientes opção de pagamento por chave Pix, Pix PagHiper, Pix C6, Pix SICOOB e Pix Bradesco, garantindo flexibilidade, segurança e agilidade nas transações.
+O **Pix WoocCommerce Gateway de Pagamento** é um plugin [WordPress](https://www.linknacional.com/wordpress/) completo para integrar pagamentos via Pix à sua loja [WooCommerce](https://www.linknacional.com/wordpress/woocommerce/). Ofereça aos seus clientes opção de pagamento por chave Pix, Pix PagHiper, Pix C6, Pix SICOOB e Pix Bradesco, garantindo flexibilidade, segurança e agilidade nas transações.
 
 Ao selecionar Pix com PagHiper, C6, SICOOB ou Bradesco como método de pagamento, os dados da transação são enviados com segurança para o gateway escolhido (PagHiper, C6, SICOOB ou Bradesco), que processa o pagamento e confirma o pagamento automaticamente alterando o status do pedido diretamente dentro da sua loja.
 
@@ -70,8 +70,8 @@ Pronto! Seus clientes já podem pagar via Pix.
 ## 📖 Documentação & Suporte
 
 - [Documentação do Plugin](https://wordpress.org/plugins/payment-gateway-pix-for-woocommerce/)
-- [Link Nacional Especialista em WordPress](https://www.linknacional.com.br/wordpress/)
-- [Suporte](https://www.linknacional.com.br/wordpress/suporte/)
+- [Link Nacional Especialista em WordPress](https://www.linknacional.com/wordpress/)
+- [Suporte](https://www.linknacional.com/wordpress/suporte/)
 
 ---
 

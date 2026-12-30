@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  *
  * This file is used to markup the admin-facing aspects of the plugin.
  *
- * @link       https://linknacional.com.br
+ * @link       https://www.linknacional.com
  * @since      1.0.0
  *
  * @package    LknPaymentPixForWoocommerce

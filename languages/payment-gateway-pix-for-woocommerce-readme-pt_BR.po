@@ -346,8 +346,8 @@ msgid "Offer your customers a fast, secure, and modern checkout experience. This
 msgstr "Ofereça aos seus clientes uma experiência de checkout rápida, segura e moderna. O plugin permite receber pagamentos Pix por dez modalidades diferentes, para você escolher o que funciona melhor no seu negócio:"
 
 #. Found in description paragraph.
-msgid "Integrate <strong>Pix</strong>, Brazil's revolutionary instant payment system, into your <a href=\"https://www.linknacional.com.br/wordpress/woocommerce/\">WooCommerce</a> store with our powerful and flexible gateway plugin."
-msgstr "Integre o <strong>Pix</strong>, o revolucionário sistema de pagamento instantâneo do Brasil, em sua loja <a href=\"https://www.linknacional.com.br/wordpress/woocommerce/\">WooCommerce</a> com nosso poderoso e flexível plugin de gateway."
+msgid "Integrate <strong>Pix</strong>, Brazil's revolutionary instant payment system, into your <a href=\"https://www.linknacional.com/wordpress/woocommerce/\">WooCommerce</a> store with our powerful and flexible gateway plugin."
+msgstr "Integre o <strong>Pix</strong>, o revolucionário sistema de pagamento instantâneo do Brasil, em sua loja <a href=\"https://www.linknacional.com/wordpress/woocommerce/\">WooCommerce</a> com nosso poderoso e flexível plugin de gateway."
 
 #. Found in description list item.
 msgid "Adjust additional settings as needed."

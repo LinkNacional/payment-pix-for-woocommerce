@@ -8,7 +8,7 @@ namespace Lkn\PaymentPixForWoocommerce\Includes;
  * Loads and defines the internationalization files for this plugin
  * so that it is ready for translation.
  *
- * @link       https://linknacional.com.br
+ * @link       https://www.linknacional.com
  * @since      1.0.0
  *
  * @package    LknPaymentPixForWoocommerce

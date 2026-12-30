@@ -17,15 +17,15 @@ if (!defined('ABSPATH')) {
                 <a target="_blank" href="<?php echo esc_url('https://wordpress.org/plugins/woo-better-shipping-calculator-for-brazil/'); ?>">
                     <b>•</b><?php echo esc_attr__('Documentation', 'payment-gateway-pix-for-woocommerce'); ?>
                 </a>
-                <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com.br/wordpress/'); ?>">
+                <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com/wordpress/'); ?>">
                     <b>•</b><?php echo esc_attr__('Hosting', 'payment-gateway-pix-for-woocommerce'); ?>
                 </a>
             </div>
             <div>
-                <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com.br/wordpress/plugins/'); ?>">
+                <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com/wordpress/plugins/'); ?>">
                     <b>•</b><?php echo esc_attr__('WP Plugin', 'payment-gateway-pix-for-woocommerce'); ?>
                 </a>
-                <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com.br/wordpress/suporte/'); ?>">
+                <a target="_blank" href="<?php echo esc_url('https://www.linknacional.com/wordpress/suporte/'); ?>">
                     <b>•</b><?php echo esc_attr__('WP Support', 'payment-gateway-pix-for-woocommerce'); ?>
                 </a>
             </div>
@@ -44,7 +44,7 @@ if (!defined('ABSPATH')) {
                 </a>
             </div>
             <div class="pixforwoo-contact-links">
-                <a href="<?php echo esc_url('https://www.linknacional.com.br/assets/whatsapp-grupo-wordpress'); ?>" target="_blank">
+                <a href="<?php echo esc_url('https://www.linknacional.com/assets/whatsapp-grupo-wordpress'); ?>" target="_blank">
                     <img src="<?php echo esc_url($whatsapp); ?>" alt="Whatsapp Icon" class="pixforwoo-contact-icon">
                 </a>
                 <a href="<?php echo esc_url('https://t.me/wpprobr'); ?>" target="_blank">

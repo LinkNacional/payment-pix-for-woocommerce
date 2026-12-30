@@ -8,18 +8,18 @@
  * registers the activation and deactivation functions, and defines a function
  * that starts the plugin.
  *
- * @link              https://linknacional.com.br
+ * @link              https://www.linknacional.com
  * @since             1.0.0
  * @package           LknPaymentPixForWoocommerce
  *
  * @wordpress-plugin
  * Plugin Name:       Pix for WooCommerce
- * Plugin URI:        https://linknacional.com.br/wordpress
+ * Plugin URI:        https://www.linknacional.com/wordpress
  * Description:       This payment method offers your customers the convenience of making quick and secure payments using PIX, Brazil's instant payment system.
  * Version:           1.14.4
  * Requires PHP:      8.2
  * Author:            Link Nacional
- * Author URI:        https://linknacional.com.br/
+ * Author URI:        https://www.linknacional.com/
  * License:           GPL-2.0+
  * License URI:       http://www.gnu.org/licenses/gpl-2.0.txt
  * Text Domain:       payment-gateway-pix-for-woocommerce

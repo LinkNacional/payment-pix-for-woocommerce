@@ -4,7 +4,7 @@ namespace Lkn\PaymentPixForWoocommerce\PublicView;
 /**
  * The public-facing functionality of the plugin.
  *
- * @link       https://linknacional.com.br
+ * @link       https://www.linknacional.com
  * @since      1.0.0
  *
  * @package    LknPaymentPixForWoocommerce

@@ -14,7 +14,7 @@ Accept Pix payments via Key, PagHiper, C6, SICOOB, Bradesco, Cielo, Rede, Banco 
 
 == Description ==
 
-Integrate **Pix**, Brazil's revolutionary instant payment system, into your [WooCommerce](https://www.linknacional.com.br/wordpress/woocommerce/) store with our powerful and flexible gateway plugin.
+Integrate **Pix**, Brazil's revolutionary instant payment system, into your [WooCommerce](https://www.linknacional.com/wordpress/woocommerce/) store with our powerful and flexible gateway plugin.
 
 Offer your customers a fast, secure, and modern checkout experience. This plugin allows you to receive Pix payments through ten different methods, giving you the flexibility to choose what works best for your business:
 

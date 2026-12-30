@@ -1,6 +1,6 @@
 # Pix Payment Gateway for WooCommerce
 Contribuidores: linknacional
-Link: https://www.linknacional.com.br/wordpress/
+Link: https://www.linknacional.com/wordpress/
 Tags: woocommerce, pagamento, pix, c6, sicoob, bradesco, paghiper, Cielo
 Testado até: ${TESTED_UP}
 Versão estável: ${STABLE_TAG}
